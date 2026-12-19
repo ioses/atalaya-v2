@@ -62,7 +62,7 @@ miles de documentos por tema y año, ≤ 10 señales propuestas por tema y recog
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-Constitución v1.0.0. Resultado inicial: **PASA** (sin violaciones). Re-comprobación tras la
+Constitución v1.0.1. Resultado inicial: **PASA** (sin violaciones). Re-comprobación tras la
 fase 1: **PASA** (ver última columna).
 
 | Principio | Cómo lo cumple el plan | Tras diseño |
@@ -76,7 +76,7 @@ fase 1: **PASA** (ver última columna).
 | VII. Rigor prospectivo | Pregunta focal, horizonte, ≥ 1 supuesto y ≥ 1 indicador obligatorios. La plausibilidad no existe en el esquema del modelo: la asigna siempre el analista con justificación. Hecho/tendencia/juicio en datos y presentación. Solo lo validado entra en informes. Empate STEEP → revisión del analista, sin dimensión forzada. | PASA |
 | VIII. Fuentes | Licencia, fiabilidad A–F e idioma por fuente; credibilidad 1–6 por señal, por separado. Respeto de robots.txt y condiciones de uso confirmadas. Aviso de fuente dominante (> 60 %) en el tema y en la nota metodológica. | PASA |
 | IX. Bilingüe | Interfaz con gettext ES/EN; informes en español o inglés; fuentes en cualquier idioma (palabras clave por idioma, embeddings multilingües). | PASA |
-| X. Una sola verdad documental | `docs/ESTADO.md` como documento único de estado; se actualiza al cerrar cada bloque con evidencia. Resuelve `TODO(STATE_DOC)`; falta enmendar la constitución (PATCH) con `/speckit-constitution`. | PASA, con la enmienda pendiente |
+| X. Una sola verdad documental | `docs/ESTADO.md` como documento único de estado; se actualiza al cerrar cada bloque con evidencia. Es la ruta que fija la constitución desde la v1.0.1. | PASA |
 
 Notas:
 
@@ -204,10 +204,8 @@ para embeddings y las bibliotecas de sistema de WeasyPrint) están justificadas 
 
 ## Pendientes fuera de este comando
 
-- Enmendar la constitución con `/speckit-constitution` para sustituir `TODO(STATE_DOC)` por
-  `docs/ESTADO.md` (versión 1.0.1, PATCH).
-- Ajustar en la spec el escenario 4 de la Historia 5 ("cambia su cita por un texto que no está
-  en el documento"): con citas por fragmento el analista ya no escribe citas. Propuesta: "elige
-  como cita frases de un documento recogido después de la fecha de corte, o una petición con un
-  identificador de frase inexistente → la comprobación falla". La regla sigue protegida por el
-  verificador.
+Ninguno. Resueltos:
+
+- La constitución se enmendó a la v1.0.1: el documento único de estado es `docs/ESTADO.md`.
+- El escenario 4 de la Historia 5 de la spec ya usa citas por frases: el analista elige frases
+  y la regla se prueba también con peticiones manipuladas.

@@ -280,9 +280,8 @@ justificar y se resuelven los puntos que el stack dejaba abiertos.
 
 ## 15. Documento único de estado
 
-- **Decisión**: `docs/ESTADO.md` (lo indica el usuario). Resuelve `TODO(STATE_DOC)` de la
-  constitución; la constitución se debe enmendar con `/speckit-constitution` (PATCH 1.0.1) para
-  sustituir el TODO por la ruta. El plan no modifica la constitución.
+- **Decisión**: `docs/ESTADO.md` (lo indica el usuario). La constitución lo recoge desde la
+  v1.0.1 (principio X).
 
 ## 16. Valores que el plan fija y la spec no
 
