@@ -250,16 +250,21 @@ y consultar la instantánea del informe.
 3. **Given** una afirmación cuya evidencia no existe, cuya cita no aparece en el documento o
    cuya referencia es genérica o de relleno, **When** se intenta emitir el informe, **Then** el
    informe no se emite y el analista ve qué afirmaciones fallan y por qué.
-4. **Given** un informe verificado, **When** el analista edita una afirmación y cambia su
-   cita por un texto que no está en el documento, **Then** la comprobación falla y el informe
-   no se puede exportar hasta corregirlo.
+4. **Given** un informe verificado, **When** el analista edita una afirmación y, como cita,
+   elige frases de un documento recogido después de la fecha de corte (el analista elige
+   frases del documento; nunca escribe el texto de la cita, que copia el sistema), **Then** la
+   comprobación falla y el informe no se puede exportar hasta corregirlo. La misma regla se
+   prueba también con peticiones manipuladas que llegan sin pasar por la interfaz: un
+   identificador de frase inexistente, frases de un documento de otro tema o un texto de cita
+   enviado en la petición (que el sistema ignora) dejan el informe bloqueado o sin cambios en
+   la cita, nunca aceptan una cita que no esté en el documento.
 5. **Given** un informe verificado, **When** el analista elimina una afirmación, **Then** la
    afirmación desaparece del informe y la comprobación se repite sobre el resto.
 6. **Given** un informe verificado, **When** el analista añade un hecho con una cita literal
    de un documento recogido del tema, **Then** la afirmación pasa la comprobación y aparece
    identificada como escrita por el analista.
-7. **Given** un informe verificado, **When** el analista añade un hecho sin cita, con una cita
-   que no está en el documento o con un documento recogido después de la fecha de corte,
+7. **Given** un informe verificado, **When** el analista añade un hecho sin cita o con frases
+   de un documento recogido después de la fecha de corte,
    **Then** la comprobación falla y el informe no se puede exportar hasta corregirlo.
 8. **Given** un informe verificado, **When** el analista añade un juicio sin nivel de
    confianza, **Then** el sistema lo rechaza.

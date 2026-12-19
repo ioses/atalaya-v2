@@ -1,3 +1,15 @@
+<!--
+Sync Impact Report
+- Cambio de versión: 1.0.0 → 1.0.1 (PATCH: concreción sin cambio de significado)
+- Principios modificados:
+  - X. Una sola verdad documental: TODO(STATE_DOC) sustituido por `docs/ESTADO.md`.
+- Secciones modificadas: Flujo de desarrollo y puertas de calidad (condición 5 de cierre
+  nombra `docs/ESTADO.md`).
+- Secciones añadidas: ninguna. Secciones eliminadas: ninguna.
+- Plantillas: no se tocan.
+- TODO aplazados: ninguno.
+-->
+
 # Constitución de Atalaya
 
 Atalaya es una plataforma de inteligencia prospectiva y geoestratégica para administraciones
@@ -129,7 +141,7 @@ control, y la normativa europea lo exige.
 ### X. Una sola verdad documental
 
 - El estado del proyecto se documenta en un único lugar y MUST coincidir con el código.
-  TODO(STATE_DOC): la ubicación de ese documento se fija en el plan de la funcionalidad 001.
+  Ese documento es `docs/ESTADO.md`.
 - Una discrepancia entre documentación y código es un defecto y se corrige como tal.
 - Nada se documenta como funcionando sin la evidencia exigida por el principio II.
 
@@ -163,7 +175,8 @@ control, y la normativa europea lo exige.
   2. Lint y comprobación de tipos sin errores.
   3. El `quickstart.md` se ha ejecutado a mano de principio a fin.
   4. El CI está en verde y el escaneo de secretos no encuentra nada.
-  5. El documento único de estado está actualizado y coincide con lo verificado.
+  5. El documento único de estado (`docs/ESTADO.md`) está actualizado y coincide con lo
+     verificado.
 - La integración en `main` se hace mediante Pull Request desde la rama de la funcionalidad.
 
 ## Gobernanza
@@ -185,4 +198,4 @@ control, y la normativa europea lo exige.
   - `atalaya-trazabilidad` → principio I.
   - `atalaya-verificacion` → principio II.
 
-**Versión**: 1.0.0 | **Ratificada**: 2026-12-19 | **Última enmienda**: 2026-12-19
+**Versión**: 1.0.1 | **Ratificada**: 2026-12-19 | **Última enmienda**: 2026-12-19
