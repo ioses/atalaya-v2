@@ -111,7 +111,7 @@ Con 8 h/semana, cada funcionalidad debería caber en 2–4 semanas. Spec Kit tra
 |---|---|---|
 | **001** | **Ciclo mínimo trazable** (los tres temas) | Que la regla de oro funciona de verdad de principio a fin |
 | 002 | Login seguro y despliegue en VPS europeo con HTTPS | Que funciona fuera de tu PC |
-| 003 | Señales débiles mejoradas (novedad, diversidad de fuentes, alertas) | Calidad del radar |
+| 003 | Señales débiles mejoradas (novedad, diversidad de fuentes, alertas) e ingesta manual de documentos por URL, que pasan por las mismas reglas de procedencia y relevancia y cuentan para el aviso de fuente dominante | Calidad del radar |
 | 004 | Escenarios avanzados: matriz de impactos cruzados (CIB) y morfológico con filtro de consistencia | Rigor prospectivo |
 | 005 | Indicadores de alerta temprana vinculados a escenarios | El puente entre vigilancia y escenarios |
 | 006 | Backtesting: ¿habría detectado Atalaya eventos ya ocurridos? | Credibilidad ante clientes |
