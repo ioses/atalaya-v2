@@ -87,15 +87,41 @@ La primera tarea de implementación (research §19) comprueba que cada tema pilo
 3 fuentes públicas con RSS o API, con robots.txt y condiciones de uso compatibles, y rellena
 esta tabla. Si algún tema no llega a 3, la implementación se detiene y se consulta al usuario.
 
+Comprobación del 2026-12-20 (T001). "Canal": el canal respondió y tenía elementos de los
+últimos días. "robots.txt": resultado de `urllib.robotparser` con el User-Agent de Atalaya.
+"Condiciones": lectura del aviso legal; "sin leer" significa que la página bloquea el acceso
+automático y hay que revisarla en el navegador.
+
 | Tema | Fuente | Canal (RSS/API) y URL | Idioma | Licencia | robots.txt | Condiciones de uso |
 |---|---|---|---|---|---|---|
-| Programa Marco europeo | Pendiente de la tarea de verificación | | | | | |
-| IA en la administración pública | Pendiente | | | | | |
-| EE. UU.–Cuba | Pendiente | | | | | |
+| Programa Marco | Comisión Europea, noticias de I+D e innovación | RSS `https://research-and-innovation.ec.europa.eu/node/2/rss_en` | en | CC BY 4.0 | Permitido | Válidas: reutilización con atribución; ninguna cláusula contra la recogida automática |
+| Programa Marco | Parlamento Europeo, notas de prensa | RSS `https://www.europarl.europa.eu/rss/doc/press-releases/en.xml` | en | Reutilización autorizada citando la fuente | Permitido | Válidas (revisadas por el analista en el navegador): reutilización citando la fuente y, en reproducción parcial, con enlace a la página original |
+| Programa Marco | Parlamento Europeo, comisión ITRE | RSS `https://www.europarl.europa.eu/rss/committee/itre/en.xml` | en | Reutilización autorizada citando la fuente | Permitido | Válidas (mismo aviso legal) |
+| Programa Marco | European University Association (EUA) | RSS `https://www.eua.eu/?format=feed&type=rss` | en | Uso no comercial citando "© European University Association" | Permitido | Válidas: uso y copia solo con fines no comerciales y citando la fuente; nada sobre recogida automática. Si Atalaya pasa a uso comercial, revisar |
+| Programa Marco | EARTO | RSS `https://www.earto.eu/feed/` | en | Desconocida (© en el pie) | Permitido | No publica condiciones de uso; no consta ninguna prohibición. Uso local y privado; solo citas breves con enlace; revisar en la funcionalidad 002 |
+| IA en la administración pública | Comisión Europea, estrategia digital | RSS `https://digital-strategy.ec.europa.eu/en/rss.xml` | en | CC BY 4.0 | Permitido | Válidas (mismo aviso legal de la Comisión) |
+| IA en la administración pública | GOV.UK, noticias (búsqueda "artificial intelligence") | Atom `https://www.gov.uk/search/news-and-communications.atom?keywords=artificial+intelligence` | en | OGL v3.0 | Permitido | Válidas: OGL; GOV.UK ofrece sus feeds para que otras aplicaciones los usen |
+| IA en la administración pública | Federal Register (EE. UU.), búsqueda "artificial intelligence" | API JSON `https://www.federalregister.gov/api/v1/documents.json` | en | Dominio público (documentos del Gobierno federal) | Permitido | Válidas (decisión del analista): API pública documentada. Se usa solo la API, nunca las páginas web |
+| EE. UU.–Cuba | Federal Register (EE. UU.), búsqueda "Cuba" | API JSON `https://www.federalregister.gov/api/v1/documents.json` | en | Dominio público (documentos del Gobierno federal) | Permitido | Válidas (igual que arriba; solo la API) |
+| EE. UU.–Cuba | Granma | RSS `https://www.granma.cu/feed` | es | Desconocida (© en el pie) | Permitido | No publica condiciones de uso; no consta ninguna prohibición. Uso local y privado; solo citas breves con enlace; revisar en la funcionalidad 002 |
+| EE. UU.–Cuba | 14ymedio | RSS `https://www.14ymedio.com/rss/` | es | Derechos reservados | Permitido | Válidas: permite copiar y almacenar para uso personal y privado y reconoce el derecho de cita con fuente y autor; prohíbe distribuir o transformar; nada sobre recogida automática |
+| EE. UU.–Cuba | CiberCuba | RSS `https://www.cibercuba.com/rss.xml` | es | Desconocida (© en el pie) | Permitido | No publica condiciones de uso; no consta ninguna prohibición. Uso local y privado; solo citas breves con enlace; revisar en la funcionalidad 002 |
 
-Candidatas a comprobar para el Programa Marco: sala de prensa de la Comisión Europea (I+D e
-innovación), noticias de CORDIS, notas de prensa de la comisión ITRE del Parlamento Europeo,
-comunicados del Consejo de la UE y un medio especializado independiente con RSS.
+Reserva: Prensa Latina (RSS `https://www.prensa-latina.cu/feed/`, es, "Todos los derechos
+reservados", robots.txt permitido, sin condiciones publicadas). No se usa para no duplicar la
+voz oficial cubana, que ya aporta Granma.
+
+Notas:
+
+- EUA y EARTO publican poco (el último elemento de EUA es de junio de 2026 y el de EARTO de
+  agosto de 2026): aportan diversidad, no volumen.
+- Fuentes por tema: Programa Marco 5, IA en la administración pública 3, EE. UU.–Cuba 4.
+
+Descartadas: Consejo de la UE (su robots.txt responde 403, research §4); LERU (sin feed);
+Horizonte Europa España, CDTI (su feed general no publica desde 2022 y sus fechas no siguen el
+formato RSS); CORDIS, Science|Business, OCDE, Research Professional, Joinup, datos.gob.es y
+digital.gob.es (sin feed accesible); State Department (403); OFAC (feed abandonado desde 2023);
+Cubadebate (no responde a tiempo).
 
 **Resultado esperado**: el tema aparece en la lista. Si intentas guardarlo con 2 fuentes, el
 sistema lo impide y explica por qué.
