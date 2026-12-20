@@ -1,0 +1,40 @@
+# Solo dos servicios (principio IV). El puerto se publica únicamente en 127.0.0.1 (FR-037).
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: atalaya
+      POSTGRES_DB: atalaya
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atalaya -d atalaya"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://atalaya:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}@db:5432/atalaya
+      ATALAYA_IN_CONTAINER: "true"
+    ports:
+      - "127.0.0.1:${ATALAYA_PORT:-8000}:8000"
+    volumes:
+      # La calibración escribe aquí (contracts/cli.md).
+      - ./config:/app/config
+      - ./calibration:/app/calibration
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+volumes:
+  pgdata:

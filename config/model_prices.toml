@@ -1,0 +1,16 @@
+# Precios en USD por millón de tokens, para el coste estimado de cada llamada (research.md §10).
+# Fuente: referencia de modelos de la API de Anthropic, consultada el 2026-12-19
+# (tabla en caché del 2026-11-03). Revisa los precios vigentes antes de fiarte del coste.
+# Un modelo que no esté aquí se registra con coste desconocido: nunca se inventa un precio.
+
+[models."claude-opus-5-5"]
+input_per_mtok = 4.00
+output_per_mtok = 20.00
+
+[models."claude-sonnet-5-5"]
+input_per_mtok = 2.00
+output_per_mtok = 10.00
+
+[models."claude-haiku-5-5"]
+input_per_mtok = 0.10
+output_per_mtok = 0.50

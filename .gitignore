@@ -1,0 +1,33 @@
+# Secretos: nunca se versionan (principio V)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Traducciones compiladas
+*.mo
+
+# Calibración: solo se versiona la copia sin texto (contracts/cli.md)
+calibration/pares-*.csv
+!calibration/*-sin-texto.csv
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/

@@ -38,15 +38,15 @@ Antes de marcar cualquier tarea como `[X]`, aplica la skill `atalaya-verificacio
 **Purpose**: comprobar que el ciclo es viable con fuentes reales e inicializar el proyecto
 
 - [X] T001 Verificar, antes de escribir código, que cada tema piloto (IA en la administración pública, nuevo Programa Marco europeo, EE. UU.–Cuba) tiene al menos 3 fuentes públicas con RSS o API que responden, cuyo robots.txt permite leer el canal y cuyas condiciones de uso no prohíben la recogida automática; anotar fuente, URL del canal, idioma, licencia, resultado de robots.txt y de condiciones en la tabla "Fuentes piloto verificadas" de specs/001-ciclo-minimo-trazable/quickstart.md (research.md §19). **Si algún tema no llega a 3 fuentes válidas, detener la implementación y consultar al usuario.**
-- [ ] T002 Crear pyproject.toml y uv.lock con `uv` (Python 3.12; dependencias de plan.md "Technical Context"; PyTorch desde el índice de CPU; script `atalaya = "atalaya.cli:main"`) y la configuración de ruff y mypy (`--strict` sobre `src/`) en pyproject.toml
-- [ ] T003 Crear el esqueleto de carpetas y paquetes de plan.md "Source Code" (src/atalaya/** con `__init__.py`, tests/unit, tests/integration, tests/smoke, tests/fixtures, migrations/versions, config/, calibration/)
+- [X] T002 Crear pyproject.toml y uv.lock con `uv` (Python 3.12; dependencias de plan.md "Technical Context"; PyTorch desde el índice de CPU; script `atalaya = "atalaya.cli:main"`) y la configuración de ruff y mypy (`--strict` sobre `src/`) en pyproject.toml
+- [X] T003 Crear el esqueleto de carpetas y paquetes de plan.md "Source Code" (src/atalaya/** con `__init__.py`, tests/unit, tests/integration, tests/smoke, tests/fixtures, migrations/versions, config/, calibration/)
 - [ ] T004 [P] Crear Dockerfile (base `python:3.12-slim`; `apt` con Pango, HarfBuzz y fuentes para WeasyPrint según research.md §13; `uv sync --frozen`; descarga de `intfloat/multilingual-e5-small` en el build y `HF_HUB_OFFLINE=1` según research.md §7; entrada que aplica `alembic upgrade head` y lanza `atalaya serve`)
 - [ ] T005 [P] Crear docker-compose.yml con solo `app` y `db` (`pgvector/pgvector:pg16`, volumen con nombre, comprobaciones de salud), puerto `127.0.0.1:${ATALAYA_PORT:-8000}:8000`, `ATALAYA_IN_CONTAINER=true` solo en `app` y `POSTGRES_PASSWORD` tomado de `.env` sin valor por defecto
-- [ ] T006 [P] Crear .env.example sin valores reales (`ANTHROPIC_API_KEY=`, `POSTGRES_PASSWORD=`, `ATALAYA_PORT=8000`, `ATALAYA_LLM_PROVIDER=anthropic` y los cuatro `ATALAYA_LLM_MODEL_*` y `ATALAYA_LLM_EFFORT_*` con los valores por defecto de research.md §10) y .gitignore con `.env`
-- [ ] T007 [P] Crear .pre-commit-config.yaml con ruff (lint y formato), mypy y gitleaks
+- [X] T006 [P] Crear .env.example sin valores reales (`ANTHROPIC_API_KEY=`, `POSTGRES_PASSWORD=`, `ATALAYA_PORT=8000`, `ATALAYA_LLM_PROVIDER=anthropic` y los cuatro `ATALAYA_LLM_MODEL_*` y `ATALAYA_LLM_EFFORT_*` con los valores por defecto de research.md §10) y .gitignore con `.env`
+- [X] T007 [P] Crear .pre-commit-config.yaml con ruff (lint y formato), mypy y gitleaks
 - [ ] T008 [P] Crear .github/workflows/ci.yml con los jobs lint-tipos (ruff, mypy), tests (servicio `pgvector/pgvector:pg16`), gitleaks, pip-audit y compose-smoke (levanta el Compose y ejecuta tests/smoke)
-- [ ] T009 [P] Crear config/model_prices.toml con los precios por millón de tokens de entrada y salida de `claude-opus-5-5`, `claude-sonnet-5-5` y `claude-haiku-5-5` (research.md §10, fecha de consulta incluida)
-- [ ] T010 [P] Crear docs/ESTADO.md con las secciones "Verificado (con evidencia)", "No verificado" y "Conocido como roto", y registrar el resultado de T001
+- [X] T009 [P] Crear config/model_prices.toml con los precios por millón de tokens de entrada y salida de `claude-opus-5-5`, `claude-sonnet-5-5` y `claude-haiku-5-5` (research.md §10, fecha de consulta incluida)
+- [X] T010 [P] Crear docs/ESTADO.md con las secciones "Verificado (con evidencia)", "No verificado" y "Conocido como roto", y registrar el resultado de T001
 
 ---
 

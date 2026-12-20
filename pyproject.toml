@@ -1,0 +1,84 @@
+[project]
+name = "atalaya"
+version = "0.1.0"
+description = "Plataforma de inteligencia prospectiva con trazabilidad verificable"
+readme = "docs/atalaya-v2-guia-spec-kit.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "sqlalchemy>=2.0.30",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.2",
+    "pgvector>=0.3",
+    "httpx>=0.27",
+    "feedparser>=6.0",
+    "trafilatura>=1.12",
+    "apscheduler>=3.10,<4",
+    "anthropic>=0.40",
+    "sentence-transformers>=3.0",
+    "torch>=2.4",
+    "jinja2>=3.1",
+    "babel>=2.15",
+    "weasyprint>=62",
+    "python-multipart>=0.0.9",
+]
+
+[project.scripts]
+atalaya = "atalaya.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "respx>=0.21",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pre-commit>=3.8",
+    "pip-audit>=2.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/atalaya"]
+
+# PyTorch solo para CPU (research.md §7): sin CUDA en la imagen.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+# Scripts de Spec Kit: herramienta de terceros, no se reformatean.
+extend-exclude = [".specify"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["atalaya"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "slow: tests que cargan el modelo de embeddings real",
+    "smoke: tests que necesitan el Compose levantado",
+]
