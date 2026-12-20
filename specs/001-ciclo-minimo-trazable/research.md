@@ -138,8 +138,9 @@ justificar y se resuelven los puntos que el stack dejaba abiertos.
 
 - **Decisión**: puntuación = relevancia × novedad, ambas en [0, 1]:
   - relevancia = proporción de palabras clave del tema presentes en los documentos de la señal
-    (acotada a 1) ponderada por la fiabilidad de las fuentes (A=1,0 … E=0,5; F=0,7, "no se puede
-    juzgar", tabla en configuración);
+    (acotada a 1). Sin ponderación por fiabilidad de la fuente: unos pesos por letra serían
+    constantes sin justificar, y la fiabilidad ya se muestra en cada señal para que la valore
+    el analista;
   - novedad = 1 − similitud máxima con señales ya existentes (aceptadas o descartadas) del tema.
   Se toman las 8 mejores; los 2 huecos reservados van a las mejores candidatas con
   ≤ 2 orígenes independientes que no estén ya entre las 8; si no hay suficientes, se rellena con
@@ -288,8 +289,8 @@ justificar y se resuelven los puntos que el stack dejaba abiertos.
 | Tema | Valor | Dónde se cambia |
 |---|---|---|
 | Escala de plausibilidad de escenarios | baja / media / alta, con justificación | Fijo en el modelo de datos |
-| Longitud del informe (2–4 páginas) | Aviso (no bloqueo) si el texto queda fuera de 800–2000 palabras | Configuración |
-| Longitud mínima de cita | 20 caracteres | Configuración |
+| Longitud del informe (2–4 páginas) | Aviso antes de exportar (no bloqueo) si el texto queda fuera de 800–2000 palabras (FR-026). Razón: una página A4 con la plantilla de impresión (texto a 11 pt con títulos y referencias) admite unas 400–500 palabras, así que 2–4 páginas equivalen a unas 800–2000 | Configuración |
+| Longitud mínima de cita | 20 caracteres. Razón: es aproximadamente la longitud de la frase completa más corta que sostiene un hecho ("La Comisión aprobó X"); por debajo solo caben fragmentos como "la", "and" o una cifra suelta, que no prueban nada | Configuración |
 | Umbrales de embeddings y ventana de mismo hecho | Sin valor a priori; los fija la calibración (§18) | `config/thresholds.toml` |
 | Frases por cita | De 1 a 3 frases contiguas del mismo documento | Configuración |
 | Hora de la recogida diaria | cada 24 h desde la última recogida periódica | Configuración |

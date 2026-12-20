@@ -149,6 +149,7 @@ Se crean al guardar el documento, en la misma transacción (research §17).
 | justification | text | obligatorio |
 | steep_primary | enum S,T,E,En,P,L,Sec | obligatorio |
 | steep_secondary | enum[] | |
+| steep_tie | bool | `true` si el modelo indica empate entre dimensiones: la señal se marca para que el analista elija la dimensión principal, sin forzarla (principio VII) |
 | credibility | smallint 1–6 | obligatorio (BD `CHECK`) |
 | credibility_justification | text | obligatorio; incluye nº de orígenes y casos indeterminados |
 | independent_origins | int | calculado |
@@ -256,7 +257,7 @@ Regla FR-021: con S(a) y S(b) las señales de apoyo de cada eje, aviso si
 | cutoff_at | timestamptz | obligatorio; por defecto el momento de generar — FR-027 |
 | status | enum `draft`, `blocked`, `verified`, `exported` | ver transiciones |
 | snapshot_id | fk report_snapshots | obligatorio tras generar |
-| word_count | int | aviso si fuera de rango |
+| word_count | int | palabras de las afirmaciones no eliminadas; aviso antes de exportar si queda fuera de 800–2000 (FR-026), sin bloquear |
 | dominance_warning | jsonb | fuente y % si alguna supera el 60 % de las citas — FR-034 |
 | degraded_sources | jsonb | fuentes degradadas del tema al generar — FR-004 |
 | model_call_id | fk model_calls | llamada que generó el borrador |
@@ -341,5 +342,7 @@ Solo `verified` y `exported` permiten descargar exportaciones.
 
 - **Dominancia de fuente en el tema**: por tema, proporción de `document_topics` por fuente;
   aviso si alguna > 60 % (FR-034, SC-006).
+- **Secciones vacías del informe**: secciones sin ninguna afirmación no eliminada; se avisa
+  antes de exportar, sin bloquear (caso límite de la spec).
 - **Dominancia en el informe**: proporción de citas por fuente en el informe; si alguna > 60 %,
   se guarda en `reports.dominance_warning` y aparece en la nota metodológica.

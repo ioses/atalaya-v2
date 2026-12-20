@@ -425,8 +425,10 @@ y consultar la instantánea del informe.
 
 **Informes y verificación**
 
-- **FR-026**: El analista MUST poder generar un informe de 2 a 4 páginas, en español o en
-  inglés, con las secciones de la Historia 5.
+- **FR-026**: El analista MUST poder generar un informe breve, en español o en inglés, con las
+  secciones de la Historia 5. La extensión objetivo es de 2 a 4 páginas (de 800 a 2000
+  palabras): si el informe queda fuera de ese rango, el sistema MUST avisar antes de exportar,
+  sin impedir la exportación.
 - **FR-027**: Cada informe MUST declarar su fecha de corte de la evidencia, elegida por el
   analista o, por defecto, el momento de la generación; solo puede apoyarse en documentos
   recogidos en esa fecha o antes.
@@ -477,7 +479,7 @@ y consultar la instantánea del informe.
   los idiomas de sus fuentes, cada una con su idioma), regiones, horizonte y periodo inicial de
   recogida en días (30 por defecto). Tiene de 3 a 6 fuentes.
 - **Fuente**: origen público de documentos. Licencia, idioma, fiabilidad (A–F), canal de
-  recogida (RSS, API o web), confirmación de las condiciones de uso, estado (activa o
+  recogida (RSS o API en esta funcionalidad), confirmación de las condiciones de uso, estado (activa o
   degradada) y número de recogidas fallidas seguidas. Pertenece a uno o varios temas.
 - **Recogida**: cada ejecución de la recogida. Por fuente: documentos guardados, descartados
   por irrelevantes, bloqueados por reglas de acceso y errores.
@@ -580,6 +582,9 @@ y consultar la instantánea del informe.
   cada señal (1–6) la propone el sistema con justificación y la confirma o corrige el analista.
 - La fecha de corte compara con la fecha de recogida, porque la de publicación puede ser
   desconocida.
+- Cada fuente se recoge por RSS o por API; una fuente sin ninguno de los dos no se puede
+  registrar en esta funcionalidad. El conector de páginas web queda para una funcionalidad
+  posterior.
 - El único método de escenarios es el 2×2. Los demás métodos, las alertas automáticas por
   correo y los indicadores vinculados con seguimiento automático quedan fuera de alcance.
 - Añadir a mano un documento por URL queda fuera de esta funcionalidad; se trata en la 003.
