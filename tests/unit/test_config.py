@@ -1,0 +1,77 @@
+"""T011: configuración por propósito y umbrales sin valores por defecto."""
+
+from pathlib import Path
+
+import pytest
+
+from atalaya.config import Purpose, Settings, load_thresholds
+
+DB = "postgresql+psycopg://u:p@db:5432/atalaya"
+
+
+@pytest.fixture(autouse=True)
+def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in [
+        "ATALAYA_LLM_MODEL_SIGNALS",
+        "ATALAYA_LLM_MODEL_DRIVERS",
+        "ATALAYA_LLM_MODEL_SCENARIOS",
+        "ATALAYA_LLM_MODEL_REPORT",
+        "ATALAYA_LLM_EFFORT_SIGNALS",
+        "ATALAYA_LLM_EFFORT_DRIVERS",
+        "ATALAYA_LLM_EFFORT_SCENARIOS",
+        "ATALAYA_LLM_EFFORT_REPORT",
+    ]:
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_modelos_y_esfuerzo_por_defecto_por_proposito() -> None:
+    settings = Settings(database_url=DB)
+
+    assert settings.model_for(Purpose.SIGNALS).model == "claude-sonnet-5-5"
+    for purpose in (Purpose.DRIVERS, Purpose.SCENARIOS, Purpose.REPORT):
+        assert settings.model_for(purpose).model == "claude-opus-5-5"
+    for purpose in Purpose:
+        assert settings.model_for(purpose).effort == "medium"
+
+
+def test_variables_de_entorno_sobrescriben_modelo_y_esfuerzo(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ATALAYA_LLM_MODEL_REPORT", "claude-sonnet-5-5")
+    monkeypatch.setenv("ATALAYA_LLM_EFFORT_SIGNALS", "low")
+
+    settings = Settings(database_url=DB)
+
+    assert settings.model_for(Purpose.REPORT).model == "claude-sonnet-5-5"
+    assert settings.model_for(Purpose.SIGNALS).effort == "low"
+
+
+def test_esfuerzo_no_valido_se_rechaza(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ATALAYA_LLM_EFFORT_DRIVERS", "altisimo")
+    with pytest.raises(ValueError):
+        Settings(database_url=DB)
+
+
+def test_umbrales_sin_archivo_estan_sin_calibrar(tmp_path: Path) -> None:
+    assert load_thresholds(tmp_path / "thresholds.toml") is None
+
+
+def test_umbrales_incompletos_estan_sin_calibrar(tmp_path: Path) -> None:
+    path = tmp_path / "thresholds.toml"
+    path.write_text("same_fact = 0.8\nsame_origin = 0.95\n", encoding="utf-8")
+    assert load_thresholds(path) is None
+
+
+def test_umbrales_completos_se_cargan(tmp_path: Path) -> None:
+    path = tmp_path / "thresholds.toml"
+    path.write_text(
+        "same_fact = 0.81\nsame_fact_window_days = 12\n"
+        "same_origin = 0.94\nundetermined_low = 0.87\n",
+        encoding="utf-8",
+    )
+    thresholds = load_thresholds(path)
+    assert thresholds is not None
+    assert thresholds.same_fact == 0.81
+    assert thresholds.same_fact_window_days == 12
+    assert thresholds.same_origin == 0.94
+    assert thresholds.undetermined_low == 0.87

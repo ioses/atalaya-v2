@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Atalaya{% endblock %} · Atalaya</title>
+  <link rel="stylesheet" href="/static/atalaya.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'>
+  <header class="barra">
+    <a class="marca" href="/model-calls">Atalaya</a>
+    <nav>
+      <a href="/model-calls">{{ _("Uso de modelos") }}</a>
+    </nav>
+    <form class="idioma" method="post" action="/lang">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="lang">{{ _("Idioma") }}</label>
+      <select id="lang" name="lang">
+        <option value="es" {% if lang == "es" %}selected{% endif %}>Español</option>
+        <option value="en" {% if lang == "en" %}selected{% endif %}>English</option>
+      </select>
+      <button type="submit">{{ _("Cambiar") }}</button>
+    </form>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

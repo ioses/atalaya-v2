@@ -1,0 +1,118 @@
+"""Configuración de Atalaya (T012; research.md §8, §10 y §16).
+
+Todo se lee de variables de entorno. Los umbrales de similitud no tienen valor por defecto:
+salen de la calibración (`config/thresholds.toml`) y, si faltan, el sistema está "sin calibrar".
+"""
+
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+CONFIG_DIR = Path(__file__).resolve().parents[2] / "config"
+
+Effort = Literal["low", "medium", "high", "xhigh", "max"]
+
+
+class Purpose(StrEnum):
+    """Propósitos de llamada al modelo; cada uno tiene su modelo y su esfuerzo."""
+
+    SIGNALS = "propose_signals"
+    DRIVERS = "propose_drivers"
+    SCENARIOS = "propose_scenarios"
+    REPORT = "generate_report"
+
+
+@dataclass(frozen=True)
+class ModelChoice:
+    model: str
+    effort: Effort
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(extra="ignore", case_sensitive=False)
+
+    database_url: str
+    atalaya_port: int = 8000
+    atalaya_in_container: bool = False
+
+    anthropic_api_key: SecretStr | None = None
+    atalaya_llm_provider: Literal["anthropic"] = "anthropic"
+    atalaya_llm_model_signals: str = "claude-sonnet-5-5"
+    atalaya_llm_model_drivers: str = "claude-opus-5-5"
+    atalaya_llm_model_scenarios: str = "claude-opus-5-5"
+    atalaya_llm_model_report: str = "claude-opus-5-5"
+    atalaya_llm_effort_signals: Effort = "medium"
+    atalaya_llm_effort_drivers: Effort = "medium"
+    atalaya_llm_effort_scenarios: Effort = "medium"
+    atalaya_llm_effort_report: Effort = "medium"
+
+    # Verificador (research.md §11 y §16).
+    min_quote_chars: int = Field(default=20, ge=1)
+    max_segments_per_citation: int = Field(default=3, ge=1)
+    # Extensión objetivo del informe (FR-026): fuera de rango solo se avisa.
+    report_min_words: int = 800
+    report_max_words: int = 2000
+
+    # Marcadores de agencia para detectar un origen común (research.md §8).
+    agency_markers: list[str] = Field(
+        default_factory=lambda: [
+            "EFE",
+            "Europa Press",
+            "Reuters",
+            "AFP",
+            "AP",
+            "ANSA",
+            "dpa",
+            "Xinhua",
+            "Prensa Latina",
+        ]
+    )
+
+    config_dir: Path = CONFIG_DIR
+
+    def model_for(self, purpose: Purpose) -> ModelChoice:
+        match purpose:
+            case Purpose.SIGNALS:
+                return ModelChoice(self.atalaya_llm_model_signals, self.atalaya_llm_effort_signals)
+            case Purpose.DRIVERS:
+                return ModelChoice(self.atalaya_llm_model_drivers, self.atalaya_llm_effort_drivers)
+            case Purpose.SCENARIOS:
+                return ModelChoice(
+                    self.atalaya_llm_model_scenarios, self.atalaya_llm_effort_scenarios
+                )
+            case Purpose.REPORT:
+                return ModelChoice(self.atalaya_llm_model_report, self.atalaya_llm_effort_report)
+
+
+@dataclass(frozen=True)
+class Thresholds:
+    """Umbrales calibrados (research.md §18)."""
+
+    same_fact: float
+    same_fact_window_days: int
+    same_origin: float
+    undetermined_low: float
+
+
+def load_thresholds(path: Path) -> Thresholds | None:
+    """Umbrales calibrados, o `None` ("sin calibrar") si falta el archivo o algún valor."""
+    if not path.is_file():
+        return None
+    with path.open("rb") as fh:
+        data = tomllib.load(fh)
+    try:
+        return Thresholds(
+            same_fact=float(data["same_fact"]),
+            same_fact_window_days=int(data["same_fact_window_days"]),
+            same_origin=float(data["same_origin"]),
+            undetermined_low=float(data["undetermined_low"]),
+        )
+    except KeyError:
+        return None

@@ -1,0 +1,99 @@
+# Translations template for Atalaya.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the Atalaya project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Atalaya VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-20 16:02+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid ""
+"Cada llamada a un modelo de IA, con su coste estimado. No se guarda el "
+"contenido enviado."
+msgstr ""
+
+msgid "Cambiar"
+msgstr ""
+
+msgid "Correcta"
+msgstr ""
+
+msgid "Cortada por límite de tokens"
+msgstr ""
+
+msgid "Coste estimado (USD)"
+msgstr ""
+
+msgid "Drivers"
+msgstr ""
+
+msgid "Elemento"
+msgstr ""
+
+msgid "Error"
+msgstr ""
+
+msgid "Escenarios"
+msgstr ""
+
+msgid "Esfuerzo"
+msgstr ""
+
+msgid "Fecha"
+msgstr ""
+
+msgid "Idioma"
+msgstr ""
+
+msgid "Informe"
+msgstr ""
+
+msgid "La dirección no corresponde a ninguna página de Atalaya."
+msgstr ""
+
+msgid "Modelo"
+msgstr ""
+
+msgid "Propósito"
+msgstr ""
+
+msgid "Proveedor"
+msgstr ""
+
+msgid "Página no encontrada"
+msgstr ""
+
+msgid "Rechazada por el modelo"
+msgstr ""
+
+msgid "Resultado"
+msgstr ""
+
+msgid "Señales"
+msgstr ""
+
+msgid "Todavía no hay llamadas registradas."
+msgstr ""
+
+msgid "Tokens de entrada"
+msgstr ""
+
+msgid "Tokens de salida"
+msgstr ""
+
+msgid "Uso de modelos"
+msgstr ""
+
+msgid "desconocido"
+msgstr ""
+

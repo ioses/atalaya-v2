@@ -1,0 +1,103 @@
+# English translations for Atalaya.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the Atalaya project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Atalaya VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-20 16:02+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: en <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid ""
+"Cada llamada a un modelo de IA, con su coste estimado. No se guarda el "
+"contenido enviado."
+msgstr ""
+"Every call to an AI model, with its estimated cost. The content sent is "
+"not stored."
+
+msgid "Cambiar"
+msgstr "Change"
+
+msgid "Correcta"
+msgstr "Succeeded"
+
+msgid "Cortada por límite de tokens"
+msgstr "Cut off by token limit"
+
+msgid "Coste estimado (USD)"
+msgstr "Estimated cost (USD)"
+
+msgid "Drivers"
+msgstr "Drivers"
+
+msgid "Elemento"
+msgstr "Item"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Escenarios"
+msgstr "Scenarios"
+
+msgid "Esfuerzo"
+msgstr "Effort"
+
+msgid "Fecha"
+msgstr "Date"
+
+msgid "Idioma"
+msgstr "Language"
+
+msgid "Informe"
+msgstr "Report"
+
+msgid "La dirección no corresponde a ninguna página de Atalaya."
+msgstr "This address does not match any Atalaya page."
+
+msgid "Modelo"
+msgstr "Model"
+
+msgid "Propósito"
+msgstr "Purpose"
+
+msgid "Proveedor"
+msgstr "Provider"
+
+msgid "Página no encontrada"
+msgstr "Page not found"
+
+msgid "Rechazada por el modelo"
+msgstr "Refused by the model"
+
+msgid "Resultado"
+msgstr "Outcome"
+
+msgid "Señales"
+msgstr "Signals"
+
+msgid "Todavía no hay llamadas registradas."
+msgstr "No calls have been recorded yet."
+
+msgid "Tokens de entrada"
+msgstr "Input tokens"
+
+msgid "Tokens de salida"
+msgstr "Output tokens"
+
+msgid "Uso de modelos"
+msgstr "Model usage"
+
+msgid "desconocido"
+msgstr "unknown"
+

@@ -1,0 +1,104 @@
+# Spanish translations for Atalaya.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the Atalaya project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Atalaya VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-20 16:02+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid ""
+"Cada llamada a un modelo de IA, con su coste estimado. No se guarda el "
+"contenido enviado."
+msgstr ""
+"Cada llamada a un modelo de IA, con su coste estimado. No se guarda el "
+"contenido enviado."
+
+msgid "Cambiar"
+msgstr "Cambiar"
+
+msgid "Correcta"
+msgstr "Correcta"
+
+msgid "Cortada por límite de tokens"
+msgstr "Cortada por límite de tokens"
+
+msgid "Coste estimado (USD)"
+msgstr "Coste estimado (USD)"
+
+msgid "Drivers"
+msgstr "Drivers"
+
+msgid "Elemento"
+msgstr "Elemento"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Escenarios"
+msgstr "Escenarios"
+
+msgid "Esfuerzo"
+msgstr "Esfuerzo"
+
+msgid "Fecha"
+msgstr "Fecha"
+
+msgid "Idioma"
+msgstr "Idioma"
+
+msgid "Informe"
+msgstr "Informe"
+
+msgid "La dirección no corresponde a ninguna página de Atalaya."
+msgstr "La dirección no corresponde a ninguna página de Atalaya."
+
+msgid "Modelo"
+msgstr "Modelo"
+
+msgid "Propósito"
+msgstr "Propósito"
+
+msgid "Proveedor"
+msgstr "Proveedor"
+
+msgid "Página no encontrada"
+msgstr "Página no encontrada"
+
+msgid "Rechazada por el modelo"
+msgstr "Rechazada por el modelo"
+
+msgid "Resultado"
+msgstr "Resultado"
+
+msgid "Señales"
+msgstr "Señales"
+
+msgid "Todavía no hay llamadas registradas."
+msgstr "Todavía no hay llamadas registradas."
+
+msgid "Tokens de entrada"
+msgstr "Tokens de entrada"
+
+msgid "Tokens de salida"
+msgstr "Tokens de salida"
+
+msgid "Uso de modelos"
+msgstr "Uso de modelos"
+
+msgid "desconocido"
+msgstr "desconocido"
+
