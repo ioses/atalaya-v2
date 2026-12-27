@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error %}
+{% block title %}{{ _("Fuente") }}{% endblock %}
+{% block content %}
+  <h1>{% if action == "/sources" %}{{ _("Nueva fuente") }}{% else %}{{ _("Editar fuente") }}{% endif %}</h1>
+  {% if errors %}<p class="error" role="alert">{{ _("Revisa los campos marcados.") }}</p>{% endif %}
+  <form method="post" action="{{ action }}" class="formulario">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <label for="name">{{ _("Nombre") }}</label>
+    <input id="name" name="name" value="{{ values.get('name', '') }}" required>
+    {{ error(errors, "name") }}
+
+    <label for="homepage_url">{{ _("Página web de la fuente") }}</label>
+    <input id="homepage_url" name="homepage_url" type="url" value="{{ values.get('homepage_url', '') }}" required>
+    {{ error(errors, "homepage_url") }}
+
+    <fieldset>
+      <legend>{{ _("Canal de recogida") }}</legend>
+      <label><input type="radio" name="channel" value="rss" {% if values.get('channel') == 'rss' %}checked{% endif %}> RSS / Atom</label>
+      <label><input type="radio" name="channel" value="api" {% if values.get('channel') == 'api' %}checked{% endif %}> API JSON</label>
+      {{ error(errors, "channel") }}
+    </fieldset>
+
+    <label for="channel_url">{{ _("URL del canal (feed o endpoint de la API)") }}</label>
+    <input id="channel_url" name="channel_url" type="url" value="{{ values.get('channel_url', '') }}" required>
+    {{ error(errors, "channel_url") }}
+
+    <label for="api_mapping">{{ _("Mapeo de campos (solo para API)") }}</label>
+    <textarea id="api_mapping" name="api_mapping" rows="5" placeholder='{"list_path": "results", "title": "title", "content": "abstract", "url": "html_url", "published": "publication_date"}'>{{ values.get('api_mapping', '') }}</textarea>
+    <p class="ayuda">{{ _("Obligatorios: list_path, title, content y url. Opcionales: published y language.") }}</p>
+    {{ error(errors, "api_mapping") }}
+
+    <label for="language">{{ _("Idioma (código de dos letras)") }}</label>
+    <input id="language" name="language" value="{{ values.get('language', '') }}" maxlength="2" size="3" required>
+    {{ error(errors, "language") }}
+
+    <fieldset>
+      <legend>{{ _("Licencia") }}</legend>
+      <label><input type="radio" name="license_status" value="known" {% if values.get('license_status') == 'known' %}checked{% endif %}> {{ _("Conocida") }}</label>
+      <label><input type="radio" name="license_status" value="unknown" {% if values.get('license_status') == 'unknown' %}checked{% endif %}> {{ _("Desconocida") }}</label>
+      <input name="license" aria-label="{{ _('Licencia') }}" value="{{ values.get('license', '') }}" placeholder="CC BY 4.0">
+      {{ error(errors, "license_status") }}
+      {{ error(errors, "license") }}
+    </fieldset>
+
+    <label for="reliability">{{ _("Fiabilidad de la fuente (escala Admiralty/OTAN)") }}</label>
+    <select id="reliability" name="reliability" required>
+      <option value="">—</option>
+      {% for code, label in [("A", _("A · Totalmente fiable")), ("B", _("B · Normalmente fiable")), ("C", _("C · Bastante fiable")), ("D", _("D · Normalmente no fiable")), ("E", _("E · No fiable")), ("F", _("F · No se puede juzgar"))] %}
+      <option value="{{ code }}" {% if values.get('reliability') == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {{ error(errors, "reliability") }}
+
+    <label class="casilla">
+      <input type="checkbox" name="tos_confirmed" {% if values.get('tos_confirmed') %}checked{% endif %}>
+      {{ _("He revisado las condiciones de uso de la fuente y permiten la recogida automática") }}
+    </label>
+    <p class="ayuda">{{ _("Sin esta confirmación la fuente se guarda, pero no se recoge.") }}</p>
+
+    <button type="submit">{{ _("Guardar") }}</button>
+  </form>
+{% endblock %}

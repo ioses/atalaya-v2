@@ -9,8 +9,10 @@
 </head>
 <body hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'>
   <header class="barra">
-    <a class="marca" href="/model-calls">Atalaya</a>
+    <a class="marca" href="/">Atalaya</a>
     <nav>
+      <a href="/">{{ _("Temas") }}</a>
+      <a href="/sources">{{ _("Fuentes") }}</a>
       <a href="/model-calls">{{ _("Uso de modelos") }}</a>
     </nav>
     <form class="idioma" method="post" action="/lang">

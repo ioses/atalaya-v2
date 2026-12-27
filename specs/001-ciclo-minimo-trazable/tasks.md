@@ -91,15 +91,15 @@ Antes de marcar cualquier tarea como `[X]`, aplica la skill `atalaya-verificacio
 
 > Escribir estos tests primero y verlos fallar antes de implementar
 
-- [ ] T031 [P] [US1] Escribir tests/integration/test_topics.py con los escenarios 1–4 y 7–9 de la Historia 1: tema con 4 fuentes; rechazo con 2 y con 7; palabras clave en francés aceptadas si alguna fuente es francesa y rechazadas si no; falta de palabra clave `es` o `en`; periodo inicial 30 por defecto y 90 si se indica
-- [ ] T032 [P] [US1] Escribir tests/integration/test_sources.py: fuente sin fiabilidad o sin idioma → 422; licencia "desconocida" aceptada y mostrada; canal `api` sin `api_mapping` → 422; canal RSS guardado con su URL de canal (escenario 5); confirmación de condiciones de uso registrada con fecha
+- [X] T031 [P] [US1] Escribir tests/integration/test_topics.py con los escenarios 1–4 y 7–9 de la Historia 1: tema con 4 fuentes; rechazo con 2 y con 7; palabras clave en francés aceptadas si alguna fuente es francesa y rechazadas si no; falta de palabra clave `es` o `en`; periodo inicial 30 por defecto y 90 si se indica
+- [X] T032 [P] [US1] Escribir tests/integration/test_sources.py: fuente sin fiabilidad o sin idioma → 422; licencia "desconocida" aceptada y mostrada; canal `api` sin `api_mapping` → 422; canal RSS guardado con su URL de canal (escenario 5); confirmación de condiciones de uso registrada con fecha
 
 ### Implementation for User Story 1
 
-- [ ] T033 [US1] Crear modelos y migración de temas y fuentes en src/atalaya/db/models.py (data-model.md: topics.name, topics.description, topics.regions, topics.horizon_year, topics.initial_window_days, topic_keywords.term, topic_keywords.language, sources.name, sources.homepage_url, sources.channel, sources.channel_url, sources.api_mapping, sources.language, sources.license_status, sources.license, sources.reliability, sources.tos_confirmed_at, sources.status, sources.consecutive_failures, topic_sources)
-- [ ] T034 [US1] Implementar src/atalaya/topics/service.py: alta y edición de temas y fuentes con las reglas de aplicación de data-model.md (3–6 fuentes por tema en topic_sources; idiomas admitidos de topic_keywords.language; al menos una palabra clave `es` y una `en`; topics.horizon_year ≥ año actual)
-- [ ] T035 [US1] Implementar src/atalaya/web/routes/topics.py y src/atalaya/web/routes/sources.py según contracts/http-routes.md, "Temas y fuentes"
-- [ ] T036 [US1] Crear las plantillas src/atalaya/web/templates/topics/ (lista, alta, edición, detalle) y sources/ (formulario), con todos los textos en los catálogos es/en
+- [X] T033 [US1] Crear modelos y migración de temas y fuentes en src/atalaya/db/models.py (data-model.md: topics.name, topics.description, topics.regions, topics.horizon_year, topics.initial_window_days, topic_keywords.term, topic_keywords.language, sources.name, sources.homepage_url, sources.channel, sources.channel_url, sources.api_mapping, sources.language, sources.license_status, sources.license, sources.reliability, sources.tos_confirmed_at, sources.status, sources.consecutive_failures, topic_sources)
+- [X] T034 [US1] Implementar src/atalaya/topics/service.py: alta y edición de temas y fuentes con las reglas de aplicación de data-model.md (3–6 fuentes por tema en topic_sources; idiomas admitidos de topic_keywords.language; al menos una palabra clave `es` y una `en`; topics.horizon_year ≥ año actual)
+- [X] T035 [US1] Implementar src/atalaya/web/routes/topics.py y src/atalaya/web/routes/sources.py según contracts/http-routes.md, "Temas y fuentes"
+- [X] T036 [US1] Crear las plantillas src/atalaya/web/templates/topics/ (lista, alta, edición, detalle) y sources/ (formulario), con todos los textos en los catálogos es/en
 
 **Checkpoint**: User Story 1 funciona y se prueba por sí sola
 
@@ -143,7 +143,7 @@ Antes de marcar cualquier tarea como `[X]`, aplica la skill `atalaya-verificacio
 
 - [ ] T056 [P] [US2] Escribir tests/unit/test_origins.py con un archivo de umbrales de test: marcador de agencia, URL canónica y casi duplicado → mismo origen; similitud en la zona indeterminada → un solo origen marcado como indeterminado; independencia solo si fuentes distintas, sin marcador común y por debajo de `undetermined_low` (research.md §8)
 - [ ] T057 [P] [US2] Escribir tests/unit/test_grouping_ranking.py: agrupación por mismo hecho dentro de la ventana; ranking por relevancia × novedad; 8 + 2 huecos para candidatas con ≤ 2 orígenes independientes; relleno de los huecos si no hay suficientes (research.md §9)
-- [ ] T058 [P] [US2] Escribir tests/integration/test_signals.py por las rutas reales con respuestas de Anthropic grabadas: escenarios 4–11, 13, 14 y 16 de la Historia 2; credibilidad y fiabilidad mostradas por separado; evidencia nueva en señal aceptada → pendiente de revisión y no citable hasta revisar (SC-015); señal descartada no se reabre y muestra el contador; documento con instrucciones incrustadas no cambia ningún estado (SC-010); aviso de fuente dominante > 60 % en la vista del tema (SC-006)
+- [ ] T058 [P] [US2] Escribir tests/integration/test_signals.py por las rutas reales con respuestas de Anthropic grabadas: escenarios 4–11, 13, 14 y 16 de la Historia 2; credibilidad y fiabilidad mostradas por separado; evidencia nueva en señal aceptada → pendiente de revisión y no citable hasta revisar (SC-015); señal descartada no se reabre y muestra el contador; documento con instrucciones incrustadas no cambia ningún estado (SC-010); aviso de fuente dominante > 60 % en la vista del tema (SC-006); además de las respuestas escritas a mano, grabar una llamada real a Anthropic (con confirmación previa del usuario, porque tiene coste) y usarla como fixture en tests/fixtures/anthropic/
 
 ### Implementation for User Story 2 (señales)
 

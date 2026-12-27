@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import reliability_label, license_label, status_label, tos_label %}
+{% block title %}{{ _("Fuentes") }}{% endblock %}
+{% block content %}
+  <h1>{{ _("Fuentes") }}</h1>
+  <p><a class="boton" href="/sources/new">{{ _("Nueva fuente") }}</a></p>
+  {% if sources %}
+  <table>
+    <thead>
+      <tr>
+        <th>{{ _("Nombre") }}</th>
+        <th>{{ _("Canal") }}</th>
+        <th>{{ _("Idioma") }}</th>
+        <th>{{ _("Licencia") }}</th>
+        <th>{{ _("Fiabilidad") }}</th>
+        <th>{{ _("Condiciones de uso") }}</th>
+        <th>{{ _("Estado") }}</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for source in sources %}
+      <tr>
+        <td><a href="{{ source.homepage_url }}" rel="noopener noreferrer">{{ source.name }}</a></td>
+        <td>{{ source.channel.value | upper }}</td>
+        <td>{{ source.language }}</td>
+        <td>{{ license_label(source) }}</td>
+        <td>{{ reliability_label(source.reliability.value) }}</td>
+        <td>{{ tos_label(source) }}</td>
+        <td>{{ status_label(source) }}</td>
+        <td><a href="/sources/{{ source.id }}/edit">{{ _("Editar") }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vacio">{{ _("Todavía no hay fuentes. Crea al menos tres para poder definir un tema.") }}</p>
+  {% endif %}
+{% endblock %}

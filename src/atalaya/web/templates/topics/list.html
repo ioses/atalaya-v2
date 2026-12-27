@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Temas") }}{% endblock %}
+{% block content %}
+  <h1>{{ _("Temas de vigilancia") }}</h1>
+  <p><a class="boton" href="/topics/new">{{ _("Nuevo tema") }}</a></p>
+  {% if topics %}
+  <table>
+    <thead>
+      <tr>
+        <th>{{ _("Tema") }}</th>
+        <th>{{ _("Horizonte") }}</th>
+        <th>{{ _("Fuentes") }}</th>
+        <th>{{ _("Regiones") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for topic in topics %}
+      <tr>
+        <td><a href="/topics/{{ topic.id }}">{{ topic.name }}</a></td>
+        <td>{{ topic.horizon_year }}</td>
+        <td class="num">{{ topic.sources | length }}</td>
+        <td>{{ topic.regions | join(", ") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vacio">{{ _("Todavía no hay temas. Primero crea las fuentes y después el tema.") }}</p>
+  {% endif %}
+{% endblock %}

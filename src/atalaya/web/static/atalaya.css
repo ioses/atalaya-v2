@@ -36,3 +36,31 @@ th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(
 th { color: var(--suave); font-weight: 600; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .vacio { color: var(--suave); }
+
+h2 { margin-top: 2rem; }
+a.boton, button {
+  display: inline-block;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--acento);
+  border-radius: 4px;
+  background: var(--acento);
+  color: #fff;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+.formulario { display: flex; flex-direction: column; gap: 0.35rem; max-width: 46rem; }
+.formulario label { font-weight: 600; margin-top: 0.75rem; }
+.formulario label.casilla { font-weight: normal; }
+.formulario input:not([type=checkbox]):not([type=radio]), .formulario textarea, .formulario select {
+  padding: 0.35rem 0.5rem; border: 1px solid var(--borde); border-radius: 4px; font: inherit;
+}
+.formulario fieldset { border: 1px solid var(--borde); border-radius: 4px; margin-top: 0.75rem; }
+.formulario fieldset label { display: block; font-weight: normal; margin-top: 0.25rem; }
+.formulario button { align-self: flex-start; margin-top: 1rem; }
+.ayuda { color: var(--suave); font-size: 0.85rem; margin: 0; }
+.error { color: #a4161a; font-weight: 600; margin: 0.2rem 0; }
+.aviso { color: #9a6700; font-weight: 600; }
+.ficha { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
+.ficha dt { color: var(--suave); }
+.ficha dd { margin: 0; }

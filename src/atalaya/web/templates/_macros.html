@@ -1,0 +1,37 @@
+{% macro error(errors, name) -%}
+  {%- if errors.get(name) -%}
+    <p class="error" role="alert">{{ _(errors[name].msgid, **errors[name].params) }}</p>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro reliability_label(code) -%}
+  {%- set labels = {
+    "A": _("A · Totalmente fiable"),
+    "B": _("B · Normalmente fiable"),
+    "C": _("C · Bastante fiable"),
+    "D": _("D · Normalmente no fiable"),
+    "E": _("E · No fiable"),
+    "F": _("F · No se puede juzgar"),
+  } -%}
+  {{ labels[code] }}
+{%- endmacro %}
+
+{% macro license_label(source) -%}
+  {%- if source.license_status.value == "known" -%}{{ source.license }}{%- else -%}{{ _("desconocida") }}{%- endif -%}
+{%- endmacro %}
+
+{% macro status_label(source) -%}
+  {%- if source.status.value == "degraded" -%}
+    <span class="aviso">{{ _("degradada") }}</span>
+  {%- else -%}
+    {{ _("activa") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro tos_label(source) -%}
+  {%- if source.tos_confirmed_at -%}
+    {{ _("confirmadas el %(date)s", date=source.tos_confirmed_at.strftime("%Y-%m-%d")) }}
+  {%- else -%}
+    <span class="aviso">{{ _("sin confirmar: no se recogerá") }}</span>
+  {%- endif -%}
+{%- endmacro %}

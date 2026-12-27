@@ -7,8 +7,25 @@ from decimal import Decimal
 from enum import Enum as PyEnum
 from enum import StrEnum
 
-from sqlalchemy import BigInteger, DateTime, Enum, Identity, Numeric, Text, func
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import (
+    ARRAY,
+    BigInteger,
+    CheckConstraint,
+    Column,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Identity,
+    Index,
+    Integer,
+    Numeric,
+    Table,
+    Text,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from atalaya.config import Purpose
 
@@ -57,3 +74,128 @@ class ModelCall(TimestampedTable, Base):
         pg_enum(ModelCallOutcome, "model_call_outcome"), nullable=False
     )
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+# --- Temas y fuentes (Historia 1; data-model.md §1) ---------------------------------------
+
+
+class Channel(StrEnum):
+    RSS = "rss"
+    API = "api"
+
+
+class LicenseStatus(StrEnum):
+    KNOWN = "known"
+    UNKNOWN = "unknown"
+
+
+class Reliability(StrEnum):
+    """Fiabilidad de la fuente, escala Admiralty/OTAN (A–F)."""
+
+    A = "A"
+    B = "B"
+    C = "C"
+    D = "D"
+    E = "E"
+    F = "F"
+
+
+class SourceStatus(StrEnum):
+    ACTIVE = "active"
+    DEGRADED = "degraded"
+
+
+topic_sources = Table(
+    "topic_sources",
+    Base.metadata,
+    Column("topic_id", BigInteger, ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True),
+    Column(
+        "source_id", BigInteger, ForeignKey("sources.id", ondelete="RESTRICT"), primary_key=True
+    ),
+)
+
+
+class Topic(TimestampedTable, Base):
+    __tablename__ = "topics"
+    __table_args__ = (
+        CheckConstraint(
+            "initial_window_days BETWEEN 1 AND 365", name="ck_topics_initial_window_days"
+        ),
+    )
+
+    name: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    regions: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
+    horizon_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    initial_window_days: Mapped[int] = mapped_column(Integer, nullable=False, server_default="30")
+
+    keywords: Mapped[list[TopicKeyword]] = relationship(
+        back_populates="topic", cascade="all, delete-orphan", order_by="TopicKeyword.id"
+    )
+    sources: Mapped[list[Source]] = relationship(
+        secondary=topic_sources, back_populates="topics", order_by="Source.name"
+    )
+
+
+class TopicKeyword(TimestampedTable, Base):
+    __tablename__ = "topic_keywords"
+    __table_args__ = (
+        Index(
+            "uq_topic_keywords_topic_language_term",
+            "topic_id",
+            "language",
+            func.lower(text("term")),
+            unique=True,
+        ),
+    )
+
+    topic_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("topics.id", ondelete="CASCADE"), nullable=False
+    )
+    term: Mapped[str] = mapped_column(Text, nullable=False)
+    language: Mapped[str] = mapped_column(Text, nullable=False)
+
+    topic: Mapped[Topic] = relationship(back_populates="keywords")
+
+
+class Source(TimestampedTable, Base):
+    __tablename__ = "sources"
+    __table_args__ = (
+        CheckConstraint(
+            "channel <> 'api' OR api_mapping IS NOT NULL", name="ck_sources_api_mapping"
+        ),
+        CheckConstraint(
+            "(license_status = 'known' AND license IS NOT NULL AND license <> '')"
+            " OR (license_status = 'unknown' AND license IS NULL)",
+            name="ck_sources_license",
+        ),
+        CheckConstraint("consecutive_failures >= 0", name="ck_sources_consecutive_failures"),
+    )
+
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    homepage_url: Mapped[str] = mapped_column(Text, nullable=False)
+    channel: Mapped[Channel] = mapped_column(pg_enum(Channel, "source_channel"), nullable=False)
+    channel_url: Mapped[str] = mapped_column(Text, nullable=False)
+    api_mapping: Mapped[dict[str, str] | None] = mapped_column(JSONB, nullable=True)
+    language: Mapped[str] = mapped_column(Text, nullable=False)
+    license_status: Mapped[LicenseStatus] = mapped_column(
+        pg_enum(LicenseStatus, "license_status"), nullable=False
+    )
+    license: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reliability: Mapped[Reliability] = mapped_column(
+        pg_enum(Reliability, "source_reliability"), nullable=False
+    )
+    tos_confirmed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    status: Mapped[SourceStatus] = mapped_column(
+        pg_enum(SourceStatus, "source_status"), nullable=False, server_default="active"
+    )
+    consecutive_failures: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    oldest_available_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+    topics: Mapped[list[Topic]] = relationship(
+        secondary=topic_sources, back_populates="sources", order_by="Topic.name"
+    )

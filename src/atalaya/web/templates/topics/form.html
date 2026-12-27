@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error, reliability_label %}
+{% block title %}{{ _("Tema") }}{% endblock %}
+{% block content %}
+  <h1>{% if action == "/topics" %}{{ _("Nuevo tema") }}{% else %}{{ _("Editar tema") }}{% endif %}</h1>
+  {% if errors %}<p class="error" role="alert">{{ _("Revisa los campos marcados.") }}</p>{% endif %}
+  <form method="post" action="{{ action }}" class="formulario">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <label for="name">{{ _("Nombre") }}</label>
+    <input id="name" name="name" value="{{ values.get('name', '') }}" required>
+    {{ error(errors, "name") }}
+
+    <label for="description">{{ _("Descripción") }}</label>
+    <textarea id="description" name="description" rows="3" required>{{ values.get('description', '') }}</textarea>
+    {{ error(errors, "description") }}
+
+    <label for="regions">{{ _("Regiones de interés (separadas por comas)") }}</label>
+    <input id="regions" name="regions" value="{{ values.get('regions', '') }}">
+
+    <label for="horizon_year">{{ _("Horizonte temporal (año)") }}</label>
+    <input id="horizon_year" name="horizon_year" type="number" value="{{ values.get('horizon_year', '') }}" required>
+    {{ error(errors, "horizon_year") }}
+
+    <label for="initial_window_days">{{ _("Periodo inicial de recogida (días hacia atrás)") }}</label>
+    <input id="initial_window_days" name="initial_window_days" type="number" min="1" max="365" value="{{ values.get('initial_window_days', '') }}">
+    <p class="ayuda">{{ _("La primera recogida trae los documentos de estos días. Si lo dejas vacío, 30.") }}</p>
+    {{ error(errors, "initial_window_days") }}
+
+    <label for="keywords_es">{{ _("Palabras clave en español (una por línea o separadas por comas)") }}</label>
+    <textarea id="keywords_es" name="keywords_es" rows="3">{{ values.get('keywords_es', '') }}</textarea>
+    {{ error(errors, "keywords_es") }}
+
+    <label for="keywords_en">{{ _("Palabras clave en inglés") }}</label>
+    <textarea id="keywords_en" name="keywords_en" rows="3">{{ values.get('keywords_en', '') }}</textarea>
+    {{ error(errors, "keywords_en") }}
+
+    <label for="keywords_other">{{ _("Palabras clave en otros idiomas de las fuentes (opcional)") }}</label>
+    <textarea id="keywords_other" name="keywords_other" rows="2" placeholder="fr: embargo, blocus">{{ values.get('keywords_other', '') }}</textarea>
+    <p class="ayuda">{{ _("Una línea por idioma: «código: término, término». Solo idiomas de las fuentes del tema.") }}</p>
+    {{ error(errors, "keywords_other") }}
+
+    <fieldset>
+      <legend>{{ _("Fuentes (entre 3 y 6)") }}</legend>
+      {% if sources %}
+        {% for source in sources %}
+        <label class="casilla">
+          <input type="checkbox" name="source_ids" value="{{ source.id }}" {% if source.id in values.get('source_ids', []) %}checked{% endif %}>
+          {{ source.name }} · {{ source.language }} · {{ reliability_label(source.reliability.value) }}
+        </label>
+        {% endfor %}
+      {% else %}
+        <p class="vacio">{{ _("No hay fuentes todavía.") }} <a href="/sources/new">{{ _("Crea una fuente") }}</a></p>
+      {% endif %}
+      {{ error(errors, "source_ids") }}
+    </fieldset>
+
+    <button type="submit">{{ _("Guardar") }}</button>
+  </form>
+{% endblock %}

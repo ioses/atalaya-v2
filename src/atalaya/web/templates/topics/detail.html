@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import reliability_label, license_label, status_label, tos_label %}
+{% block title %}{{ topic.name }}{% endblock %}
+{% block content %}
+  <h1>{{ topic.name }}</h1>
+  <p>{{ topic.description }}</p>
+  <p><a href="/topics/{{ topic.id }}/edit">{{ _("Editar tema") }}</a></p>
+
+  <dl class="ficha">
+    <dt>{{ _("Horizonte") }}</dt><dd>{{ topic.horizon_year }}</dd>
+    <dt>{{ _("Regiones") }}</dt><dd>{{ topic.regions | join(", ") or "—" }}</dd>
+    <dt>{{ _("Periodo inicial de recogida") }}</dt><dd>{{ _("%(days)s días", days=topic.initial_window_days) }}</dd>
+  </dl>
+
+  <h2>{{ _("Palabras clave") }}</h2>
+  <ul>
+    {% for language, keywords in topic.keywords | groupby("language") %}
+    <li><strong>{{ language }}</strong>: {{ keywords | map(attribute="term") | join(", ") }}</li>
+    {% endfor %}
+  </ul>
+
+  <h2>{{ _("Fuentes") }}</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>{{ _("Nombre") }}</th>
+        <th>{{ _("Canal") }}</th>
+        <th>{{ _("Idioma") }}</th>
+        <th>{{ _("Licencia") }}</th>
+        <th>{{ _("Fiabilidad") }}</th>
+        <th>{{ _("Condiciones de uso") }}</th>
+        <th>{{ _("Estado") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for source in topic.sources %}
+      <tr>
+        <td><a href="/sources/{{ source.id }}/edit">{{ source.name }}</a></td>
+        <td>{{ source.channel.value | upper }}</td>
+        <td>{{ source.language }}</td>
+        <td>{{ license_label(source) }}</td>
+        <td>{{ reliability_label(source.reliability.value) }}</td>
+        <td>{{ tos_label(source) }}</td>
+        <td>{{ status_label(source) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

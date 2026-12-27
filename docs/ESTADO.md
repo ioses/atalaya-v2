@@ -4,7 +4,8 @@ Documento único de estado (constitución, principio X). Debe coincidir con el c
 algo que no se puede demostrar, es un defecto. Cada entrada indica con qué se verificó.
 
 Última actualización: 2026-12-20 · Funcionalidad en curso: 001 (ciclo mínimo trazable),
-rama `001-ciclo-minimo-trazable`. Hechas: Preparación (T001–T010) y Base común (T011–T030).
+rama `001-ciclo-minimo-trazable`. Hechas: Preparación (T001–T010), Base común (T011–T030) e
+Historia 1, temas y fuentes (T031–T036).
 
 ## Verificado (con evidencia)
 
@@ -39,6 +40,19 @@ rama `001-ciclo-minimo-trazable`. Hechas: Preparación (T001–T010) y Base com�
     `{"status":"ok","db":"ok"}`; la base de datos real está en la migración `0002`.
   - `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy` y
     `uv run pre-commit run --all-files` sin errores.
+
+- **T031–T036, Historia 1 (2026-12-20)**:
+  - `docker compose run --rm app pytest -v` → 68 passed: 10 de temas y 8 de fuentes (escenarios
+    1–5 y 7–9 de la Historia 1: 3–6 fuentes, palabras clave ES/EN obligatorias, palabras clave
+    en idiomas de las fuentes, licencia "desconocida", canal RSS/API con mapeo, periodo inicial
+    30/90, edición), más 4 que protegen la función interna del SDK de Anthropic con la que se
+    genera el esquema de salida.
+  - Migración `0003` aplicada en la base real; `/`, `/sources`, `/sources/new` y `/topics/new`
+    responden HTTP 200 en `127.0.0.1:8765`.
+  - `uv run mypy`, `uv run pre-commit run --all-files` y la prueba del puerto local
+    (`-m smoke`, 2 passed) sin errores.
+  - El escenario 6 (una fuente sin condiciones confirmadas no se recoge) se prueba con la
+    recogida, en la Historia 2.
 
 ## No verificado
 
