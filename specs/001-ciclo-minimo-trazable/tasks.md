@@ -133,10 +133,10 @@ Antes de marcar cualquier tarea como `[X]`, aplica la skill `atalaya-verificacio
 
 ### Calibración de umbrales (bloquea la agrupación de señales)
 
-- [ ] T051 [P] [US2] Escribir tests/unit/test_embeddings.py (modelo real, marcado como lento): prefijo `query: ` en ambos lados, vectores normalizados de 384 dimensiones, un par traducido es más parecido que un par sin relación (research.md §7)
-- [ ] T052 [US2] Implementar src/atalaya/signals/embeddings.py y calcular `documents.embedding` en src/atalaya/ingest/collector.py
-- [ ] T053 [P] [US2] Escribir tests/integration/test_calibration.py con documentos y etiquetas escritos para el test: `calibrate sample` genera N pares por tema repartidos por tramos con las columnas de contracts/cli.md y falla si un tema tiene menos de 20 documentos; `calibrate fit` calcula los cuatro valores con el método de research.md §18, escribe config/thresholds.toml, rechaza etiquetas no válidas indicando la fila y guarda una copia sin columnas de texto
-- [ ] T054 [US2] Implementar src/atalaya/signals/calibration.py y los comandos `calibrate sample` y `calibrate fit` en src/atalaya/cli.py (contracts/cli.md)
+- [X] T051 [P] [US2] Escribir tests/unit/test_embeddings.py (modelo real, marcado como lento): prefijo `query: ` en ambos lados, vectores normalizados de 384 dimensiones, un par traducido es más parecido que un par sin relación (research.md §7)
+- [X] T052 [US2] Implementar src/atalaya/signals/embeddings.py y calcular `documents.embedding` en src/atalaya/ingest/collector.py
+- [X] T053 [P] [US2] Escribir tests/integration/test_calibration.py con documentos y etiquetas escritos para el test: `calibrate sample` genera N pares por tema repartidos por tramos con las columnas de contracts/cli.md y falla si un tema tiene menos de 20 documentos; `calibrate fit` calcula los cuatro valores con el método de research.md §18, escribe config/thresholds.toml, rechaza etiquetas no válidas indicando la fila y guarda una copia sin columnas de texto
+- [X] T054 [US2] Implementar src/atalaya/signals/calibration.py y los comandos `calibrate sample` y `calibrate fit` en src/atalaya/cli.py (contracts/cli.md)
 - [ ] T055 [US2] Calibrar con datos reales (requiere al analista): recoger los tres temas piloto, ejecutar `atalaya calibrate sample`, que el analista etiquete unos 30 pares por tema, ejecutar `atalaya calibrate fit`, versionar config/thresholds.toml y el CSV sin texto en calibration/, y anotar método, fecha y valores en la tabla "Resultados de la calibración" de specs/001-ciclo-minimo-trazable/research.md
 
 ### Tests for User Story 2 (señales) ⚠️

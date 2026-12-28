@@ -45,6 +45,7 @@ from atalaya.ingest.connectors.json_api import JsonApiConnector
 from atalaya.ingest.relevance import Keyword, matching_keywords
 from atalaya.ingest.robots import RobotsPolicy, RobotsUnavailable
 from atalaya.ingest.segmentation import segment
+from atalaya.signals.embeddings import document_text, get_embedder
 
 # Espacio de nombres del bloqueo consultivo de PostgreSQL: (LOCK_NAMESPACE, topic_id).
 LOCK_NAMESPACE = 4201
@@ -234,6 +235,8 @@ class Collector:
             retrieved_at=self._clock(),
             run_id=run.id,
         )
+        # Embedding local para agrupar por hecho y detectar orígenes comunes (research.md §7).
+        document.embedding = get_embedder().embed([document_text(item.title, item.content)])[0]
         document.segments = [
             DocumentSegment(idx=span.index, start_char=span.start, end_char=span.end)
             for span in segment(item.content, item.language)

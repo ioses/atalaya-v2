@@ -74,6 +74,13 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
     "research programme" e "investigación e innovación" (recogida 11: 14 documentos nuevos);
     Cuba con "Marco Rubio" en lugar de "Rubio".
 
+- **T051–T054, comandos de calibración (2026-12-28)**: 134 passed (embeddings reales con
+  prefijo `query:` en ambos lados, 384 dimensiones; muestreo por tramos con pares de fuentes
+  distintas; ajuste de los cuatro umbrales con el método de research.md §18; CSV con `;`).
+  `atalaya calibrate sample --topic N` generó 30 pares por tema en `calibration/` (ignorados por
+  git) y calculó el embedding de los 134 documentos que no lo tenían. Federal Register IA filtra
+  ahora por tipo (RULE, PRORULE, PRESDOCU).
+
 ## No verificado
 
 - **API del Federal Register**: su documentación web bloquea lectores automáticos; no se ha

@@ -16,6 +16,7 @@ from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 CONFIG_DIR = Path(__file__).resolve().parents[2] / "config"
+CALIBRATION_DIR = Path(__file__).resolve().parents[2] / "calibration"
 
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
 
@@ -78,6 +79,7 @@ class Settings(BaseSettings):
     )
 
     config_dir: Path = CONFIG_DIR
+    calibration_dir: Path = CALIBRATION_DIR
 
     def model_for(self, purpose: Purpose) -> ModelChoice:
         match purpose:

@@ -80,7 +80,7 @@ plugins = ["pydantic.mypy"]
 
 # Bibliotecas sin tipos publicados.
 [[tool.mypy.overrides]]
-module = ["feedparser", "apscheduler.*"]
+module = ["feedparser", "apscheduler.*", "sentence_transformers.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
