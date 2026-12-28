@@ -116,6 +116,10 @@ Notas:
 - EUA y EARTO publican poco (el último elemento de EUA es de junio de 2026 y el de EARTO de
   agosto de 2026): aportan diversidad, no volumen.
 - Fuentes por tema: Programa Marco 5, IA en la administración pública 3, EE. UU.–Cuba 4.
+- Federal Register: la URL del canal pide los campos `title`, `abstract`, `html_url`,
+  `publication_date` y `raw_text_url` (`&fields%5B%5D=...`) y el mapeo incluye
+  `"full_text_url": "raw_text_url"`, de modo que se guarda el texto completo del documento y no
+  el resumen.
 
 Descartadas: Consejo de la UE (su robots.txt responde 403, research §4); LERU (sin feed);
 Horizonte Europa España, CDTI (su feed general no publica desde 2022 y sus fechas no siguen el

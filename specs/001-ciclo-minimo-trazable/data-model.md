@@ -44,7 +44,7 @@ Convenciones:
 | homepage_url | text | obligatorio |
 | channel | enum `rss`, `api` | obligatorio — FR-006 |
 | channel_url | text | obligatorio; URL del feed o del endpoint |
-| api_mapping | jsonb | obligatorio si `channel = api` (BD `CHECK`); rutas de título, texto, URL, fecha |
+| api_mapping | jsonb | obligatorio si `channel = api` (BD `CHECK`); obligatorios `list_path`, `title`, `content`, `url`; opcionales `published`, `language` y `full_text_url` (URL del texto completo, contracts/connectors.md) |
 | language | text (ISO 639-1) | obligatorio — FR-003 |
 | license_status | enum `known`, `unknown` | obligatorio |
 | license | text | obligatorio si `license_status = known`, `NULL` si no (BD `CHECK`) |

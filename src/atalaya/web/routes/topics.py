@@ -12,13 +12,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.datastructures import FormData
 
-from atalaya.db.models import Source, Topic
+from atalaya.db.models import CollectionRun, Source, Topic
 from atalaya.db.session import get_session
 from atalaya.topics.service import InvalidInput, TopicInput, create_topic, update_topic
 from atalaya.web.templating import render
 
 router = APIRouter()
 SessionDep = Annotated[Session, Depends(get_session)]
+RECENT_RUNS = 10
 
 
 def _topic_input(form: FormData) -> TopicInput:
@@ -112,7 +113,14 @@ async def post_topic(request: Request, session: SessionDep) -> Response:
 
 @router.get("/topics/{topic_id}", response_class=HTMLResponse)
 def show_topic(request: Request, topic_id: int, session: SessionDep) -> HTMLResponse:
-    return render(request, "topics/detail.html", {"topic": _get_topic(session, topic_id)})
+    topic = _get_topic(session, topic_id)
+    runs = session.scalars(
+        select(CollectionRun)
+        .where(CollectionRun.topic_id == topic.id)
+        .order_by(CollectionRun.started_at.desc())
+        .limit(RECENT_RUNS)
+    ).all()
+    return render(request, "topics/detail.html", {"topic": topic, "runs": runs})
 
 
 @router.get("/topics/{topic_id}/edit", response_class=HTMLResponse)

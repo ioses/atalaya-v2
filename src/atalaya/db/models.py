@@ -7,8 +7,10 @@ from decimal import Decimal
 from enum import Enum as PyEnum
 from enum import StrEnum
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     ARRAY,
+    CHAR,
     BigInteger,
     CheckConstraint,
     Column,
@@ -21,6 +23,7 @@ from sqlalchemy import (
     Numeric,
     Table,
     Text,
+    UniqueConstraint,
     func,
     text,
 )
@@ -191,7 +194,9 @@ class Source(TimestampedTable, Base):
     status: Mapped[SourceStatus] = mapped_column(
         pg_enum(SourceStatus, "source_status"), nullable=False, server_default="active"
     )
-    consecutive_failures: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    consecutive_failures: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
     oldest_available_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
@@ -199,3 +204,189 @@ class Source(TimestampedTable, Base):
     topics: Mapped[list[Topic]] = relationship(
         secondary=topic_sources, back_populates="sources", order_by="Topic.name"
     )
+
+
+# --- Recogida y documentos (Historia 2; data-model.md §2) ---------------------------------
+
+
+class CollectionKind(StrEnum):
+    PERIODIC = "periodic"
+    MANUAL = "manual"
+    INITIAL = "initial"
+
+
+class SignalsStatus(StrEnum):
+    PROPOSED = "proposed"
+    SKIPPED_MODEL_UNAVAILABLE = "skipped_model_unavailable"
+    SKIPPED_NO_CANDIDATES = "skipped_no_candidates"
+    SKIPPED_UNCALIBRATED = "skipped_uncalibrated"
+
+
+class RunSourceOutcome(StrEnum):
+    OK = "ok"
+    FAILED = "failed"
+    BLOCKED_TOS = "blocked_tos"
+
+
+class PublishedStatus(StrEnum):
+    KNOWN = "known"
+    UNKNOWN = "unknown"
+
+
+class OriginGroupKind(StrEnum):
+    SINGLE = "single"
+    AGENCY = "agency"
+    NEAR_DUPLICATE = "near_duplicate"
+    CANONICAL = "canonical"
+    UNDETERMINED = "undetermined"
+
+
+class CollectionRun(TimestampedTable, Base):
+    __tablename__ = "collection_runs"
+
+    topic_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("topics.id", ondelete="CASCADE"), nullable=False
+    )
+    kind: Mapped[CollectionKind] = mapped_column(
+        pg_enum(CollectionKind, "collection_kind"), nullable=False
+    )
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Vacío solo mientras la recogida está en curso.
+    signals_status: Mapped[SignalsStatus | None] = mapped_column(
+        pg_enum(SignalsStatus, "signals_status"), nullable=True
+    )
+    signals_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    topic: Mapped[Topic] = relationship()
+    sources: Mapped[list[CollectionRunSource]] = relationship(
+        back_populates="run", cascade="all, delete-orphan", order_by="CollectionRunSource.id"
+    )
+
+
+class CollectionRunSource(TimestampedTable, Base):
+    __tablename__ = "collection_run_sources"
+    __table_args__ = (
+        CheckConstraint(
+            "outcome <> 'failed' OR error IS NOT NULL", name="ck_collection_run_sources_error"
+        ),
+    )
+
+    run_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("collection_runs.id", ondelete="CASCADE"), nullable=False
+    )
+    source_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("sources.id", ondelete="CASCADE"), nullable=False
+    )
+    outcome: Mapped[RunSourceOutcome] = mapped_column(
+        pg_enum(RunSourceOutcome, "run_source_outcome"), nullable=False
+    )
+    saved: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    discarded_irrelevant: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    discarded_duplicate: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    blocked_robots: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    run: Mapped[CollectionRun] = relationship(back_populates="sources")
+    source: Mapped[Source] = relationship()
+
+
+class OriginGroup(TimestampedTable, Base):
+    __tablename__ = "origin_groups"
+
+    kind: Mapped[OriginGroupKind] = mapped_column(
+        pg_enum(OriginGroupKind, "origin_group_kind"), nullable=False
+    )
+    marker: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class Document(TimestampedTable, Base):
+    """Evidencia: contenido original tal como se recogió. Inmutable salvo embedding y origen."""
+
+    __tablename__ = "documents"
+    __table_args__ = (
+        UniqueConstraint("source_id", "content_hash", name="uq_documents_source_hash"),
+        CheckConstraint(
+            "(published_status = 'known' AND published_at IS NOT NULL)"
+            " OR (published_status = 'unknown' AND published_at IS NULL)",
+            name="ck_documents_published",
+        ),
+        CheckConstraint(
+            "(license_status = 'known' AND license IS NOT NULL AND license <> '')"
+            " OR (license_status = 'unknown' AND license IS NULL)",
+            name="ck_documents_license",
+        ),
+    )
+
+    source_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("sources.id", ondelete="RESTRICT"), nullable=False
+    )
+    url: Mapped[str] = mapped_column(Text, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    content_hash: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    language: Mapped[str] = mapped_column(Text, nullable=False)
+    published_status: Mapped[PublishedStatus] = mapped_column(
+        pg_enum(PublishedStatus, "published_status"), nullable=False
+    )
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    license_status: Mapped[LicenseStatus] = mapped_column(
+        pg_enum(LicenseStatus, "license_status"), nullable=False
+    )
+    license: Mapped[str | None] = mapped_column(Text, nullable=True)
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    run_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("collection_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    # Se calcula con los embeddings (T052); hasta entonces queda vacío.
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
+    origin_group_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("origin_groups.id", ondelete="SET NULL"), nullable=True
+    )
+
+    source: Mapped[Source] = relationship()
+    segments: Mapped[list[DocumentSegment]] = relationship(
+        back_populates="document", cascade="all, delete-orphan", order_by="DocumentSegment.idx"
+    )
+
+
+class DocumentSegment(Base):
+    """Frase de un documento: `content[start_char:end_char]`, identificador D{doc}.S{idx}."""
+
+    __tablename__ = "document_segments"
+    __table_args__ = (
+        CheckConstraint(
+            "start_char >= 0 AND start_char < end_char", name="ck_document_segments_range"
+        ),
+    )
+
+    document_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True
+    )
+    idx: Mapped[int] = mapped_column(Integer, primary_key=True)
+    start_char: Mapped[int] = mapped_column(Integer, nullable=False)
+    end_char: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    document: Mapped[Document] = relationship(back_populates="segments")
+
+
+class DocumentTopic(Base):
+    """Relación que comprueba que una evidencia pertenece al tema (FR-030)."""
+
+    __tablename__ = "document_topics"
+
+    document_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True
+    )
+    topic_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True
+    )
+    matched_keywords: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
+
+    document: Mapped[Document] = relationship()

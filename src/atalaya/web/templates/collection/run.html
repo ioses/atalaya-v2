@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Recogida") }}{% endblock %}
+{% block content %}
+  <p><a href="/topics/{{ topic.id }}">← {{ topic.name }}</a></p>
+  <h1>{{ _("Recogida del %(date)s", date=run.started_at.strftime("%Y-%m-%d %H:%M")) }}</h1>
+  <p>
+    {% if run.kind.value == "initial" %}{{ _("Primera recogida del tema") }}
+    {% elif run.kind.value == "periodic" %}{{ _("Recogida periódica") }}
+    {% else %}{{ _("Recogida manual") }}{% endif %}
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>{{ _("Fuente") }}</th>
+        <th>{{ _("Resultado") }}</th>
+        <th>{{ _("Guardados") }}</th>
+        <th>{{ _("Descartados por no relevantes") }}</th>
+        <th>{{ _("Duplicados") }}</th>
+        <th>{{ _("Bloqueados por robots.txt") }}</th>
+        <th>{{ _("Error") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rs in run.sources %}
+      <tr>
+        <td>{{ rs.source.name }}</td>
+        <td>
+          {% if rs.outcome.value == "ok" %}{{ _("Correcta") }}
+          {% elif rs.outcome.value == "failed" %}<span class="aviso">{{ _("Fallida") }}</span>
+          {% else %}<span class="aviso">{{ _("No recogida: condiciones de uso sin confirmar") }}</span>{% endif %}
+        </td>
+        <td class="num">{{ rs.saved }}</td>
+        <td class="num">{{ rs.discarded_irrelevant }}</td>
+        <td class="num">{{ rs.discarded_duplicate }}</td>
+        <td class="num">{{ rs.blocked_robots }}</td>
+        <td>{{ rs.error or "" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>{{ _("Señales") }}</h2>
+  <p>
+    {% if run.signals_status is none and run.signals_error %}<span class="aviso">{{ run.signals_error }}</span>
+    {% elif run.signals_status is none %}{{ _("Recogida en curso.") }}
+    {% elif run.signals_status.value == "skipped_uncalibrated" %}{{ _("No se proponen señales: umbrales sin calibrar.") }}
+    {% elif run.signals_status.value == "skipped_model_unavailable" %}<span class="aviso">{{ _("No se proponen señales: modelo no disponible.") }}</span> {{ run.signals_error or "" }}
+    {% elif run.signals_status.value == "skipped_no_candidates" %}{{ _("No hay señales candidatas nuevas.") }}
+    {% else %}{{ _("Señales propuestas.") }}{% endif %}
+  </p>
+  <p><a href="/topics/{{ topic.id }}/documents">{{ _("Ver los documentos del tema") }}</a></p>
+{% endblock %}

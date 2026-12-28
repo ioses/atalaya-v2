@@ -38,4 +38,4 @@ Implementaciones en esta funcionalidad:
 | Clase | `channel` | Notas |
 |---|---|---|
 | `FeedConnector` | `rss` | RSS 2.0 y Atom con `feedparser`; texto completo con `trafilatura` si el feed solo trae resumen |
-| `JsonApiConnector` | `api` | GET a `channel_url`; `api_mapping` indica la ruta de la lista y de título, texto, URL, fecha e idioma |
+| `JsonApiConnector` | `api` | GET a `channel_url`; `api_mapping` indica la ruta de la lista (`list_path`) y de título, texto, URL, fecha e idioma. Opcional `full_text_url`: campo con la URL del texto completo, que se descarga (respetando robots.txt) y sustituye al campo de contenido; si falla, se usa el contenido. Para el Federal Register: `raw_text_url`, pedido en la URL del canal con `fields[]` |

@@ -4,7 +4,15 @@
 {% block content %}
   <h1>{{ topic.name }}</h1>
   <p>{{ topic.description }}</p>
-  <p><a href="/topics/{{ topic.id }}/edit">{{ _("Editar tema") }}</a></p>
+  <p>
+    <a href="/topics/{{ topic.id }}/edit">{{ _("Editar tema") }}</a> ·
+    <a href="/topics/{{ topic.id }}/documents">{{ _("Documentos recogidos") }}</a>
+  </p>
+  <form method="post" action="/topics/{{ topic.id }}/collect">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit">{{ _("Recoger ahora") }}</button>
+    <span class="ayuda">{{ _("Puede tardar unos minutos: se descargan los feeds y las páginas de los artículos.") }}</span>
+  </form>
 
   <dl class="ficha">
     <dt>{{ _("Horizonte") }}</dt><dd>{{ topic.horizon_year }}</dd>
@@ -30,6 +38,7 @@
         <th>{{ _("Fiabilidad") }}</th>
         <th>{{ _("Condiciones de uso") }}</th>
         <th>{{ _("Estado") }}</th>
+        <th>{{ _("Historial disponible") }}</th>
       </tr>
     </thead>
     <tbody>
@@ -41,9 +50,22 @@
         <td>{{ license_label(source) }}</td>
         <td>{{ reliability_label(source.reliability.value) }}</td>
         <td>{{ tos_label(source) }}</td>
-        <td>{{ status_label(source) }}</td>
+        <td>{{ status_label(source) }}{% if source.consecutive_failures %} ({{ _("%(n)s fallos seguidos", n=source.consecutive_failures) }}){% endif %}</td>
+        <td>{% if source.oldest_available_at %}{{ _("Documentos desde %(date)s", date=source.oldest_available_at.strftime("%Y-%m-%d")) }}{% else %}—{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+
+  <h2>{{ _("Últimas recogidas") }}</h2>
+  {% if runs %}
+  <ul>
+    {% for run in runs %}
+    <li><a href="/topics/{{ topic.id }}/runs/{{ run.id }}">{{ run.started_at.strftime("%Y-%m-%d %H:%M") }}</a>
+      · {{ _("%(n)s documentos guardados", n=run.sources | sum(attribute="saved")) }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="vacio">{{ _("Todavía no se ha recogido este tema.") }}</p>
+  {% endif %}
 {% endblock %}

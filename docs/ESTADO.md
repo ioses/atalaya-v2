@@ -3,9 +3,9 @@
 Documento único de estado (constitución, principio X). Debe coincidir con el código: si dice
 algo que no se puede demostrar, es un defecto. Cada entrada indica con qué se verificó.
 
-Última actualización: 2026-12-20 · Funcionalidad en curso: 001 (ciclo mínimo trazable),
-rama `001-ciclo-minimo-trazable`. Hechas: Preparación (T001–T010), Base común (T011–T030) e
-Historia 1, temas y fuentes (T031–T036).
+Última actualización: 2026-12-27 · Funcionalidad en curso: 001 (ciclo mínimo trazable),
+rama `001-ciclo-minimo-trazable`. Hechas: Preparación (T001–T010), Base común (T011–T030),
+Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037–T050).
 
 ## Verificado (con evidencia)
 
@@ -54,6 +54,16 @@ Historia 1, temas y fuentes (T031–T036).
   - El escenario 6 (una fuente sin condiciones confirmadas no se recoge) se prueba con la
     recogida, en la Historia 2.
 
+- **T037–T050, recogida (2026-12-27)**:
+  - `docker compose run --rm app pytest -q` → 122 passed (segmentación, relevancia con siglas
+    con puntos, robots.txt, conectores RSS/Atom/API con texto completo, recogida por la ruta real,
+    planificador, limpieza de bytes NUL, rendimiento lineal de la segmentación).
+  - Migración `0004` aplicada en la base real.
+  - Datos reales en la app: 12 fuentes y 3 temas dados de alta por HTTP (2026-12-27). Recogidas
+    reales: 120 documentos guardados, 0 fallos, 0 bloqueos por robots.txt. Detalle por fuente en
+    `/topics/{id}/runs/{id}`.
+  - El Federal Register guarda el texto completo (`raw_text_url`): 17 documentos de IA y 8 de Cuba.
+
 ## No verificado
 
 - **CI** (T008): el flujo de GitHub Actions no se ha ejecutado todavía (no se ha hecho push).
@@ -66,7 +76,8 @@ Historia 1, temas y fuentes (T031–T036).
 
 ## Conocido como roto
 
-- Ninguno registrado.
+- Tras calibrar los umbrales (T055), la recogida guarda los documentos pero no propone señales
+  hasta T060–T062: queda registrado en `collection_runs.signals_error`.
 
 ## Notas de entorno
 
@@ -80,3 +91,11 @@ Historia 1, temas y fuentes (T031–T036).
 - Fuentes con licencia "desconocida" (EARTO, Granma, CiberCuba): uso local y privado; solo citas
   breves con enlace; revisar en la funcionalidad 002.
 - EUA permite solo uso no comercial: revisar si Atalaya pasa a uso comercial.
+
+## Incidencias de datos
+
+- 2026-12-27: la recogida automática de arranque guardó 6 documentos del Federal Register solo con
+  el resumen, antes de cambiar su mapeo al texto completo. Se borraron esos 6 documentos y sus 2
+  registros de recogida para que esas fuentes volvieran a recoger 30 días con texto completo.
+- 2026-12-27: una recogida falló con HTTP 500 por bytes NUL en un texto real; se deshizo entera.
+  Corregido (limpieza de caracteres de control) y con test de regresión.

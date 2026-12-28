@@ -89,8 +89,9 @@ def db_session(engine: Engine) -> Iterator[Session]:
 
 
 @pytest.fixture
-def settings(database_url: str) -> Settings:
-    return Settings(database_url=database_url)
+def settings(database_url: str, tmp_path: Path) -> Settings:
+    """Configuración de test: sin umbrales calibrados y sin planificador en segundo plano."""
+    return Settings(database_url=database_url, config_dir=tmp_path, atalaya_scheduler_enabled=False)
 
 
 @pytest.fixture

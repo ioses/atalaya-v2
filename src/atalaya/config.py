@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     database_url: str
     atalaya_port: int = 8000
     atalaya_in_container: bool = False
+    # Recogida diaria en segundo plano (research.md §5); los tests la desactivan.
+    atalaya_scheduler_enabled: bool = True
 
     anthropic_api_key: SecretStr | None = None
     atalaya_llm_provider: Literal["anthropic"] = "anthropic"

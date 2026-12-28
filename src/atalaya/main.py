@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import Response
@@ -11,24 +14,42 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from atalaya.config import Settings
 from atalaya.db.session import build_engine, build_session_factory
-from atalaya.web.routes import health, lang, model_calls, sources, topics
+from atalaya.ingest.scheduler import start_scheduler
+from atalaya.web.routes import collection, health, lang, model_calls, sources, topics
 from atalaya.web.security import ALLOWED_HOSTS, CsrfCookieMiddleware, csrf_protect
 from atalaya.web.templating import STATIC_DIR, render
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()  # DATABASE_URL llega del entorno
+    engine = build_engine(settings)
+    session_factory = build_session_factory(engine)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        # Recogida diaria en segundo plano (research.md §5).
+        scheduler = (
+            start_scheduler(session_factory, settings)
+            if settings.atalaya_scheduler_enabled
+            else None
+        )
+        try:
+            yield
+        finally:
+            if scheduler is not None:
+                scheduler.shutdown(wait=False)
+
     app = FastAPI(
         title="Atalaya",
+        lifespan=lifespan,
         dependencies=[Depends(csrf_protect)],
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
     )
-    engine = build_engine(settings)
     app.state.settings = settings
     app.state.engine = engine
-    app.state.session_factory = build_session_factory(engine)
+    app.state.session_factory = session_factory
 
     # El último middleware añadido es el más externo: Host se comprueba antes que nada.
     app.add_middleware(CsrfCookieMiddleware)
@@ -40,6 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(model_calls.router)
     app.include_router(topics.router)
     app.include_router(sources.router)
+    app.include_router(collection.router)
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_errors(request: Request, exc: StarletteHTTPException) -> Response:

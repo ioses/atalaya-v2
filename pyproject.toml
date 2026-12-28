@@ -78,6 +78,11 @@ mypy_path = "src"
 packages = ["atalaya"]
 plugins = ["pydantic.mypy"]
 
+# Bibliotecas sin tipos publicados.
+[[tool.mypy.overrides]]
+module = ["feedparser", "apscheduler.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Los tests "smoke" necesitan el Compose levantado y se piden con `-m smoke`.

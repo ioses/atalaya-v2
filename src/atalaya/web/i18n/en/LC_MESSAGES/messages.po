@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Atalaya VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 16:31+0100\n"
+"POT-Creation-Date: 2026-12-27 20:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -23,6 +23,14 @@ msgstr ""
 msgid "%(days)s días"
 msgstr "%(days)s días"
 
+#, python-format
+msgid "%(n)s documentos guardados"
+msgstr "%(n)s documentos guardados"
+
+#, python-format
+msgid "%(n)s fallos seguidos"
+msgstr "%(n)s fallos seguidos"
+
 msgid "A · Totalmente fiable"
 msgstr "A · Totalmente fiable"
 
@@ -32,6 +40,9 @@ msgstr "Al mapeo le faltan campos (%(missing)s) o sobran (%(unknown)s)."
 
 msgid "B · Normalmente fiable"
 msgstr "B · Normalmente fiable"
+
+msgid "Bloqueados por robots.txt"
+msgstr "Bloqueados por robots.txt"
 
 msgid "C · Bastante fiable"
 msgstr "C · Bastante fiable"
@@ -73,14 +84,30 @@ msgstr "Crea una fuente"
 msgid "D · Normalmente no fiable"
 msgstr "D · Normalmente no fiable"
 
+msgid "Descartados por no relevantes"
+msgstr "Descartados por no relevantes"
+
 msgid "Desconocida"
 msgstr "Desconocida"
 
 msgid "Descripción"
 msgstr "Descripción"
 
+msgid "Documentos"
+msgstr "Documentos"
+
+#, python-format
+msgid "Documentos desde %(date)s"
+msgstr "Documentos desde %(date)s"
+
+msgid "Documentos recogidos"
+msgstr "Documentos recogidos"
+
 msgid "Drivers"
 msgstr "Drivers"
+
+msgid "Duplicados"
+msgstr "Duplicados"
 
 msgid "E · No fiable"
 msgstr "E · No fiable"
@@ -149,6 +176,9 @@ msgstr "Estado"
 msgid "F · No se puede juzgar"
 msgstr "F · No se puede juzgar"
 
+msgid "Fallida"
+msgstr "Fallida"
+
 msgid "Fecha"
 msgstr "Date"
 
@@ -157,6 +187,9 @@ msgstr "Fiabilidad"
 
 msgid "Fiabilidad de la fuente (escala Admiralty/OTAN)"
 msgstr "Fiabilidad de la fuente (escala Admiralty/OTAN)"
+
+msgid "Frases"
+msgstr "Frases"
 
 msgid "Fuente"
 msgstr "Fuente"
@@ -167,6 +200,9 @@ msgstr "Fuentes"
 msgid "Fuentes (entre 3 y 6)"
 msgstr "Fuentes (entre 3 y 6)"
 
+msgid "Guardados"
+msgstr "Guardados"
+
 msgid "Guardar"
 msgstr "Guardar"
 
@@ -176,6 +212,9 @@ msgid ""
 msgstr ""
 "He revisado las condiciones de uso de la fuente y permiten la recogida "
 "automática"
+
+msgid "Historial disponible"
+msgstr "Historial disponible"
 
 msgid "Horizonte"
 msgstr "Horizonte"
@@ -245,6 +284,18 @@ msgstr ""
 "No hay ninguna fuente del tema en: %(rejected)s. Idiomas admitidos: "
 "%(allowed)s."
 
+msgid "No hay señales candidatas nuevas."
+msgstr "No hay señales candidatas nuevas."
+
+msgid "No recogida: condiciones de uso sin confirmar"
+msgstr "No recogida: condiciones de uso sin confirmar"
+
+msgid "No se proponen señales: modelo no disponible."
+msgstr "No se proponen señales: modelo no disponible."
+
+msgid "No se proponen señales: umbrales sin calibrar."
+msgstr "No se proponen señales: umbrales sin calibrar."
+
 msgid "Nombre"
 msgstr "Nombre"
 
@@ -273,17 +324,33 @@ msgstr "Palabras clave en inglés"
 msgid "Palabras clave en otros idiomas de las fuentes (opcional)"
 msgstr "Palabras clave en otros idiomas de las fuentes (opcional)"
 
+msgid "Palabras clave encontradas"
+msgstr "Palabras clave encontradas"
+
 msgid "Periodo inicial de recogida"
 msgstr "Periodo inicial de recogida"
 
 msgid "Periodo inicial de recogida (días hacia atrás)"
 msgstr "Periodo inicial de recogida (días hacia atrás)"
 
+msgid "Primera recogida del tema"
+msgstr "Primera recogida del tema"
+
 msgid "Propósito"
 msgstr "Purpose"
 
 msgid "Proveedor"
 msgstr "Provider"
+
+msgid "Publicado"
+msgstr "Publicado"
+
+msgid ""
+"Puede tardar unos minutos: se descargan los feeds y las páginas de los "
+"artículos."
+msgstr ""
+"Puede tardar unos minutos: se descargan los feeds y las páginas de los "
+"artículos."
 
 msgid "Página no encontrada"
 msgstr "Page not found"
@@ -293,6 +360,28 @@ msgstr "Página web de la fuente"
 
 msgid "Rechazada por el modelo"
 msgstr "Refused by the model"
+
+msgid "Recoger ahora"
+msgstr "Recoger ahora"
+
+msgid "Recogida"
+msgstr "Recogida"
+
+#, python-format
+msgid "Recogida del %(date)s"
+msgstr "Recogida del %(date)s"
+
+msgid "Recogida en curso."
+msgstr "Recogida en curso."
+
+msgid "Recogida manual"
+msgstr "Recogida manual"
+
+msgid "Recogida periódica"
+msgstr "Recogida periódica"
+
+msgid "Recogido"
+msgstr "Recogido"
 
 msgid "Regiones"
 msgstr "Regiones"
@@ -309,6 +398,9 @@ msgstr "Revisa los campos marcados."
 msgid "Señales"
 msgstr "Signals"
 
+msgid "Señales propuestas."
+msgstr "Señales propuestas."
+
 msgid "Sin esta confirmación la fuente se guarda, pero no se recoge."
 msgstr "Sin esta confirmación la fuente se guarda, pero no se recoge."
 
@@ -321,6 +413,9 @@ msgstr "Temas"
 msgid "Temas de vigilancia"
 msgstr "Temas de vigilancia"
 
+msgid "Todavía no hay documentos. Lanza una recogida desde la página del tema."
+msgstr "Todavía no hay documentos. Lanza una recogida desde la página del tema."
+
 msgid "Todavía no hay fuentes. Crea al menos tres para poder definir un tema."
 msgstr "Todavía no hay fuentes. Crea al menos tres para poder definir un tema."
 
@@ -330,11 +425,17 @@ msgstr "No calls have been recorded yet."
 msgid "Todavía no hay temas. Primero crea las fuentes y después el tema."
 msgstr "Todavía no hay temas. Primero crea las fuentes y después el tema."
 
+msgid "Todavía no se ha recogido este tema."
+msgstr "Todavía no se ha recogido este tema."
+
 msgid "Tokens de entrada"
 msgstr "Input tokens"
 
 msgid "Tokens de salida"
 msgstr "Output tokens"
+
+msgid "Título"
+msgstr "Título"
 
 msgid "URL del canal (feed o endpoint de la API)"
 msgstr "URL del canal (feed o endpoint de la API)"
@@ -352,6 +453,9 @@ msgstr ""
 
 msgid "Uso de modelos"
 msgstr "Model usage"
+
+msgid "Ver los documentos del tema"
+msgstr "Ver los documentos del tema"
 
 msgid "Ya existe un tema con ese nombre."
 msgstr "Ya existe un tema con ese nombre."
@@ -374,4 +478,7 @@ msgstr "unknown"
 
 msgid "sin confirmar: no se recogerá"
 msgstr "sin confirmar: no se recogerá"
+
+msgid "Últimas recogidas"
+msgstr "Últimas recogidas"
 

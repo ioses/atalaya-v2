@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Documentos") }}{% endblock %}
+{% block content %}
+  <p><a href="/topics/{{ topic.id }}">← {{ topic.name }}</a></p>
+  <h1>{{ _("Documentos recogidos") }}</h1>
+  {% if rows %}
+  <table>
+    <thead>
+      <tr>
+        <th>{{ _("Título") }}</th>
+        <th>{{ _("Fuente") }}</th>
+        <th>{{ _("Publicado") }}</th>
+        <th>{{ _("Recogido") }}</th>
+        <th>{{ _("Idioma") }}</th>
+        <th>{{ _("Frases") }}</th>
+        <th>{{ _("Palabras clave encontradas") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for document, matched in rows %}
+      <tr>
+        <td><a href="{{ document.url }}" rel="noopener noreferrer">{{ document.title or document.url }}</a></td>
+        <td>{{ document.source.name }}</td>
+        <td>{{ document.published_at.strftime("%Y-%m-%d") if document.published_at else _("desconocida") }}</td>
+        <td>{{ document.retrieved_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td>{{ document.language }}</td>
+        <td class="num">{{ document.segments | length }}</td>
+        <td>{{ matched | join(", ") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vacio">{{ _("Todavía no hay documentos. Lanza una recogida desde la página del tema.") }}</p>
+  {% endif %}
+{% endblock %}

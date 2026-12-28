@@ -31,7 +31,8 @@ BASE_LANGUAGES = ("es", "en")
 DEFAULT_INITIAL_WINDOW_DAYS = 30
 LANGUAGE_CODE = re.compile(r"^[a-z]{2}$")
 API_MAPPING_REQUIRED = ("list_path", "title", "content", "url")
-API_MAPPING_OPTIONAL = ("published", "language")
+# full_text_url: campo con la URL del texto completo, que se descarga en lugar del contenido.
+API_MAPPING_OPTIONAL = ("published", "language", "full_text_url")
 
 
 class InvalidInput(Exception):

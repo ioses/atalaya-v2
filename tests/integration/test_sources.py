@@ -97,13 +97,15 @@ def test_canal_api_exige_mapeo_valido(
 
     mapping = (
         '{"list_path": "results", "title": "title", "content": "abstract",'
-        ' "url": "html_url", "published": "publication_date"}'
+        ' "url": "html_url", "published": "publication_date",'
+        ' "full_text_url": "raw_text_url"}'
     )
     create_source(client, db_session, csrf_token, **api, api_mapping=mapping)
     source = _source(db_session, "Federal Register")
     assert source.channel == Channel.API
     assert source.api_mapping is not None
     assert source.api_mapping["list_path"] == "results"
+    assert source.api_mapping["full_text_url"] == "raw_text_url"
 
 
 def test_urls_no_http_se_rechazan(client: TestClient, csrf_token: str) -> None:

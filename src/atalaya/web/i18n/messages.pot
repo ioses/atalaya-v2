@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Atalaya VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 16:31+0100\n"
+"POT-Creation-Date: 2026-12-27 20:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,6 +21,14 @@ msgstr ""
 msgid "%(days)s días"
 msgstr ""
 
+#, python-format
+msgid "%(n)s documentos guardados"
+msgstr ""
+
+#, python-format
+msgid "%(n)s fallos seguidos"
+msgstr ""
+
 msgid "A · Totalmente fiable"
 msgstr ""
 
@@ -29,6 +37,9 @@ msgid "Al mapeo le faltan campos (%(missing)s) o sobran (%(unknown)s)."
 msgstr ""
 
 msgid "B · Normalmente fiable"
+msgstr ""
+
+msgid "Bloqueados por robots.txt"
 msgstr ""
 
 msgid "C · Bastante fiable"
@@ -69,13 +80,29 @@ msgstr ""
 msgid "D · Normalmente no fiable"
 msgstr ""
 
+msgid "Descartados por no relevantes"
+msgstr ""
+
 msgid "Desconocida"
 msgstr ""
 
 msgid "Descripción"
 msgstr ""
 
+msgid "Documentos"
+msgstr ""
+
+#, python-format
+msgid "Documentos desde %(date)s"
+msgstr ""
+
+msgid "Documentos recogidos"
+msgstr ""
+
 msgid "Drivers"
+msgstr ""
+
+msgid "Duplicados"
 msgstr ""
 
 msgid "E · No fiable"
@@ -145,6 +172,9 @@ msgstr ""
 msgid "F · No se puede juzgar"
 msgstr ""
 
+msgid "Fallida"
+msgstr ""
+
 msgid "Fecha"
 msgstr ""
 
@@ -152,6 +182,9 @@ msgid "Fiabilidad"
 msgstr ""
 
 msgid "Fiabilidad de la fuente (escala Admiralty/OTAN)"
+msgstr ""
+
+msgid "Frases"
 msgstr ""
 
 msgid "Fuente"
@@ -163,12 +196,18 @@ msgstr ""
 msgid "Fuentes (entre 3 y 6)"
 msgstr ""
 
+msgid "Guardados"
+msgstr ""
+
 msgid "Guardar"
 msgstr ""
 
 msgid ""
 "He revisado las condiciones de uso de la fuente y permiten la recogida "
 "automática"
+msgstr ""
+
+msgid "Historial disponible"
 msgstr ""
 
 msgid "Horizonte"
@@ -233,6 +272,18 @@ msgid ""
 "%(allowed)s."
 msgstr ""
 
+msgid "No hay señales candidatas nuevas."
+msgstr ""
+
+msgid "No recogida: condiciones de uso sin confirmar"
+msgstr ""
+
+msgid "No se proponen señales: modelo no disponible."
+msgstr ""
+
+msgid "No se proponen señales: umbrales sin calibrar."
+msgstr ""
+
 msgid "Nombre"
 msgstr ""
 
@@ -259,16 +310,30 @@ msgstr ""
 msgid "Palabras clave en otros idiomas de las fuentes (opcional)"
 msgstr ""
 
+msgid "Palabras clave encontradas"
+msgstr ""
+
 msgid "Periodo inicial de recogida"
 msgstr ""
 
 msgid "Periodo inicial de recogida (días hacia atrás)"
 msgstr ""
 
+msgid "Primera recogida del tema"
+msgstr ""
+
 msgid "Propósito"
 msgstr ""
 
 msgid "Proveedor"
+msgstr ""
+
+msgid "Publicado"
+msgstr ""
+
+msgid ""
+"Puede tardar unos minutos: se descargan los feeds y las páginas de los "
+"artículos."
 msgstr ""
 
 msgid "Página no encontrada"
@@ -278,6 +343,28 @@ msgid "Página web de la fuente"
 msgstr ""
 
 msgid "Rechazada por el modelo"
+msgstr ""
+
+msgid "Recoger ahora"
+msgstr ""
+
+msgid "Recogida"
+msgstr ""
+
+#, python-format
+msgid "Recogida del %(date)s"
+msgstr ""
+
+msgid "Recogida en curso."
+msgstr ""
+
+msgid "Recogida manual"
+msgstr ""
+
+msgid "Recogida periódica"
+msgstr ""
+
+msgid "Recogido"
 msgstr ""
 
 msgid "Regiones"
@@ -295,6 +382,9 @@ msgstr ""
 msgid "Señales"
 msgstr ""
 
+msgid "Señales propuestas."
+msgstr ""
+
 msgid "Sin esta confirmación la fuente se guarda, pero no se recoge."
 msgstr ""
 
@@ -307,6 +397,9 @@ msgstr ""
 msgid "Temas de vigilancia"
 msgstr ""
 
+msgid "Todavía no hay documentos. Lanza una recogida desde la página del tema."
+msgstr ""
+
 msgid "Todavía no hay fuentes. Crea al menos tres para poder definir un tema."
 msgstr ""
 
@@ -316,10 +409,16 @@ msgstr ""
 msgid "Todavía no hay temas. Primero crea las fuentes y después el tema."
 msgstr ""
 
+msgid "Todavía no se ha recogido este tema."
+msgstr ""
+
 msgid "Tokens de entrada"
 msgstr ""
 
 msgid "Tokens de salida"
+msgstr ""
+
+msgid "Título"
 msgstr ""
 
 msgid "URL del canal (feed o endpoint de la API)"
@@ -335,6 +434,9 @@ msgid ""
 msgstr ""
 
 msgid "Uso de modelos"
+msgstr ""
+
+msgid "Ver los documentos del tema"
 msgstr ""
 
 msgid "Ya existe un tema con ese nombre."
@@ -357,5 +459,8 @@ msgid "desconocido"
 msgstr ""
 
 msgid "sin confirmar: no se recogerá"
+msgstr ""
+
+msgid "Últimas recogidas"
 msgstr ""
 
