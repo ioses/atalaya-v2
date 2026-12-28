@@ -60,11 +60,13 @@ class PairEvaluator:
         router: ModelRouter,
         markers: Sequence[str],
         related_id: int,
+        boilerplate: Mapping[int, set[str]] | None = None,
     ) -> None:
         self._session = session
         self._router = router
         self._markers = markers
         self._related_id = related_id
+        self._boilerplate = boilerplate or {}
 
     def cached(self, a_id: int, b_id: int) -> DocumentPairAssessment | None:
         low, high = sorted((a_id, b_id))
@@ -92,7 +94,7 @@ class PairEvaluator:
         if existing is not None:
             return existing
         first, second = sorted((a, b), key=lambda d: d.id)
-        rule = apply_rules(views[first.id], views[second.id], self._markers)
+        rule = apply_rules(views[first.id], views[second.id], self._markers, self._boilerplate)
         if rule is not None and rule.same_fact is not None:
             return self._save(
                 first, second, similarity, rule.decided_by, rule.same_fact, rule.origin, rule.marker

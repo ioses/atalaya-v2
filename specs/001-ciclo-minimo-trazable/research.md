@@ -122,11 +122,15 @@ justificar y se resuelven los puntos que el stack dejaba abiertos.
      desconocida) están dentro de `same_fact_window_days`. Ser candidato no significa nada por
      sí solo: un par que no es candidato se trata como hechos distintos.
   2. **Paso 2a, reglas de mismo origen** (explicables y sin coste), sobre cada candidato:
-     - **URL canónica** o enlace "fuente original" al mismo documento → mismo hecho y mismo
-       origen, sin llamar al modelo;
-     - **copia casi literal**: al menos la mitad de las frases del documento más corto aparecen
-       idénticas en el otro (tras normalizar espacios, mayúsculas y puntuación) → mismo hecho y
-       mismo origen, sin llamar al modelo;
+     - **URL canónica**: las dos URL apuntan al mismo documento (sin `www.`, esquema, barra
+       final ni parámetros `utm_`) → mismo hecho y mismo origen, sin llamar al modelo. El enlace
+       "fuente original" dentro del texto queda fuera de la funcionalidad 001: los documentos no
+       guardan sus enlaces;
+     - **copia casi literal**: sin contar las frases de plantilla de cada fuente (las que
+       aparecen en más del 20 % de sus documentos del tema y en al menos 2, como "Vídeos
+       relacionados:" o "Leer más."), al menos la mitad de las frases del documento más corto
+       aparecen idénticas en el otro (tras normalizar espacios, mayúsculas y puntuación) y son
+       al menos 3 → mismo hecho y mismo origen, sin llamar al modelo;
      - **marcador de agencia** común en el texto o en el autor (lista configurable: EFE, Europa
        Press, Reuters, AFP, AP, ANSA, dpa, Xinhua, Prensa Latina…) → mismo origen; el modelo
        decide solo si es el mismo hecho (una agencia publica muchas noticias distintas).
@@ -144,6 +148,9 @@ justificar y se resuelven los puntos que el stack dejaba abiertos.
      candidata (componentes conexos). Un documento nuevo se compara con el documento más parecido
      de cada señal existente cuyo par sea candidato; si el resultado es `sí`, se une a ella.
      Orígenes independientes de la señal = grupos de origen distintos entre sus documentos.
+     Dentro de un grupo, los pares que no eran candidatos solo pasan por las reglas; si ninguna
+     los une y son de fuentes distintas, cuentan como orígenes distintos (decisión del analista,
+     2026-12-28).
 - **Razón**: la calibración (§18) mostró que la similitud no distingue el mismo hecho: los 6
   pares más parecidos de 150 eran de hechos distintos, y ningún umbral de similitud alcanza
   precisión 0,95 para el mismo origen (la mejor posible fue 0,30). Por debajo de `same_fact` no

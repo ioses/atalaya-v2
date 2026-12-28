@@ -69,9 +69,7 @@ def list_signals(
 def show_signal(request: Request, signal_id: int, session: SessionDep) -> HTMLResponse:
     signal = _get_signal(session, signal_id)
     topic = _get_topic(session, signal.topic_id)
-    return render(
-        request, "signals/detail.html", {"signal": signal, "topic": topic, "errors": {}}
-    )
+    return render(request, "signals/detail.html", {"signal": signal, "topic": topic, "errors": {}})
 
 
 def _decision_response(

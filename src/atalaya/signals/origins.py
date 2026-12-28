@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 import string
 import unicodedata
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from urllib.parse import parse_qsl, urlencode, urlsplit
@@ -23,6 +23,12 @@ from atalaya.db.models import PairDecidedBy, PairOrigin
 
 # Frases del principio y del final donde suele ir la firma de agencia.
 MARKER_SCAN_SENTENCES = 3
+# Copia casi literal (decisión del analista, 2026-12-28): al menos la mitad de las frases del
+# documento más corto y al menos 3 frases comunes, sin contar las frases de plantilla.
+NEAR_DUPLICATE_MIN_SHARED = 3
+# Plantilla: frase que aparece en más del 20 % de los documentos de su fuente (y en al menos 2).
+BOILERPLATE_SHARE = 0.2
+BOILERPLATE_MIN_DOCUMENTS = 2
 _PUNCTUATION = str.maketrans("", "", string.punctuation + "«»“”‘’¿¡…–—")
 _SPACES = re.compile(r"\s+")
 
@@ -73,15 +79,45 @@ def _normalized(sentence: str) -> str:
     return _SPACES.sub(" ", text).strip()
 
 
-def near_duplicate(a: DocView, b: DocView) -> bool:
-    """Al menos la mitad de las frases del documento más corto aparecen idénticas en el otro."""
-    short, long = sorted((a, b), key=lambda d: len(d.sentences))
-    short_set = [s for s in (_normalized(x) for x in short.sentences) if s]
-    if not short_set:
+def boilerplate_sentences(docs: Iterable[DocView]) -> dict[int, set[str]]:
+    """Frases de plantilla por fuente ("Vídeos relacionados:", "Leer más."), normalizadas."""
+    by_source: dict[int, list[set[str]]] = {}
+    for doc in docs:
+        sentences = {s for s in (_normalized(x) for x in doc.sentences) if s}
+        by_source.setdefault(doc.source_id, []).append(sentences)
+    result: dict[int, set[str]] = {}
+    for source_id, documents in by_source.items():
+        counts: dict[str, int] = {}
+        for sentences in documents:
+            for sentence in sentences:
+                counts[sentence] = counts.get(sentence, 0) + 1
+        result[source_id] = {
+            sentence
+            for sentence, n in counts.items()
+            if n >= BOILERPLATE_MIN_DOCUMENTS and n > BOILERPLATE_SHARE * len(documents)
+        }
+    return result
+
+
+def _content_sentences(doc: DocView, boilerplate: Mapping[int, set[str]]) -> list[str]:
+    template = boilerplate.get(doc.source_id, set())
+    return [s for s in (_normalized(x) for x in doc.sentences) if s and s not in template]
+
+
+def near_duplicate(
+    a: DocView, b: DocView, boilerplate: Mapping[int, set[str]] | None = None
+) -> bool:
+    """Copia casi literal: sin contar la plantilla de cada fuente, al menos la mitad de las frases
+    del documento más corto aparecen idénticas en el otro, y son al menos 3."""
+    template = boilerplate or {}
+    short, long = sorted(
+        (_content_sentences(a, template), _content_sentences(b, template)), key=len
+    )
+    if not short:
         return False
-    long_set = {s for s in (_normalized(x) for x in long.sentences) if s}
-    shared = sum(1 for s in short_set if s in long_set)
-    return shared * 2 >= len(short_set)
+    long_set = set(long)
+    shared = sum(1 for s in short if s in long_set)
+    return shared >= NEAR_DUPLICATE_MIN_SHARED and shared * 2 >= len(short)
 
 
 def _markers_in(doc: DocView, markers: Iterable[str]) -> set[str]:
@@ -90,10 +126,15 @@ def _markers_in(doc: DocView, markers: Iterable[str]) -> set[str]:
     return {m for m in markers if re.search(rf"(?<!\w){re.escape(m)}(?!\w)", text)}
 
 
-def apply_rules(a: DocView, b: DocView, markers: Sequence[str]) -> RuleResult | None:
+def apply_rules(
+    a: DocView,
+    b: DocView,
+    markers: Sequence[str],
+    boilerplate: Mapping[int, set[str]] | None = None,
+) -> RuleResult | None:
     if canonical_url(a.url) == canonical_url(b.url):
         return RuleResult(PairDecidedBy.RULE_CANONICAL, True, PairOrigin.SAME, a.url)
-    if near_duplicate(a, b):
+    if near_duplicate(a, b, boilerplate):
         return RuleResult(PairDecidedBy.RULE_NEAR_DUPLICATE, True, PairOrigin.SAME, None)
     common = _markers_in(a, markers) & _markers_in(b, markers)
     if common:

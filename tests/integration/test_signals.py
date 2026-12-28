@@ -596,3 +596,37 @@ def test_avisos_en_la_vista_del_tema(client: TestClient, db_session: Session) ->
     for i in range(2):
         world.doc(fact=10 + i, source=2)  # 7 de 13: 54 %
     assert "aporta el" not in client.get(f"/topics/{world.topic.id}").text
+
+
+def test_respuesta_real_grabada_de_compare_documents_cumple_el_esquema(
+    db_session: Session,
+    settings: Settings,
+    anthropic_mock: AnthropicMock,
+    load_fixture: Callable[[str], Any],
+) -> None:
+    """Respuesta real de la API (grabada el 2026-12-28 con confirmación del analista): el
+    esquema que enviamos y la validación de dominio aceptan lo que devuelve el modelo de verdad."""
+    from atalaya.llm.factory import build_router
+    from atalaya.llm.schemas import PairAssessment
+
+    anthropic_mock.respond(load_fixture("anthropic/compare_documents_real.json"))
+    router = build_router(db_session, settings, anthropic_mock.client())
+
+    result = router.structured(
+        Purpose.COMPARE,
+        system="s",
+        user="u",
+        schema=PairAssessment,
+        related_type="test",
+        related_id=1,
+    )
+
+    assert result.parsed.same_fact is False
+    assert result.parsed.origin == "independent"
+    assert result.parsed.same_fact_segment_ids == ["D21.S3", "D31.S4"]
+    call = db_session.get(ModelCall, result.model_call_id)
+    assert call is not None
+    assert (call.input_tokens, call.output_tokens) == (6351, 69)
+    request = anthropic_mock.last_json()
+    assert request["output_config"]["format"]["type"] == "json_schema"
+    assert request["output_config"]["effort"] == "medium"

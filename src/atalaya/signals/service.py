@@ -44,7 +44,7 @@ from atalaya.llm.prompts import propose_signals
 from atalaya.llm.router import ModelRouter, ModelUnavailableError
 from atalaya.llm.schemas import SignalProposal
 from atalaya.signals.grouping import PairEvaluator, components, origin_links, signal_to_join
-from atalaya.signals.origins import DocView, count_origins, is_candidate
+from atalaya.signals.origins import DocView, boilerplate_sentences, count_origins, is_candidate
 from atalaya.signals.ranking import Candidate, novelty, relevance
 from atalaya.signals.ranking import select as select_candidates
 
@@ -129,7 +129,14 @@ class SignalService:
     ) -> ProposalOutcome:
         session = self._session
         data = _load(session, topic)
-        evaluator = PairEvaluator(session, router, self._settings.agency_markers, run.id)
+        # Plantilla de cada fuente, calculada con sus documentos del tema.
+        evaluator = PairEvaluator(
+            session,
+            router,
+            self._settings.agency_markers,
+            run.id,
+            boilerplate_sentences(data.views.values()),
+        )
         signals = list(
             session.scalars(select(Signal).where(Signal.topic_id == topic.id).order_by(Signal.id))
         )

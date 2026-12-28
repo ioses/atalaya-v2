@@ -10,6 +10,7 @@ from atalaya.signals.origins import (
     DocView,
     OriginLink,
     apply_rules,
+    boilerplate_sentences,
     count_origins,
     effective_origin,
     is_candidate,
@@ -48,10 +49,22 @@ def test_misma_url_canonica_es_mismo_hecho_y_mismo_origen_sin_modelo() -> None:
 
 
 def test_copia_casi_literal_por_frases_identicas() -> None:
-    shared = ["El Gobierno aprueba la ley de IA.", "Entrará en vigor en marzo."]
+    shared = [
+        "El Gobierno aprueba la ley de IA.",
+        "Entrará en vigor en marzo.",
+        "La oposición votó en contra.",
+    ]
     a = _doc(1, 1, [*shared, "Fin del artículo A."])
     b = _doc(
-        2, 2, ["EL GOBIERNO aprueba la ley de IA", "Entrará en vigor en marzo", "Otra.", "Más."]
+        2,
+        2,
+        [
+            "EL GOBIERNO aprueba la ley de IA",
+            "Entrará en vigor en marzo",
+            "La oposición votó en contra",
+            "Otra.",
+            "Más.",
+        ],
     )
 
     result = apply_rules(a, b, MARKERS)
@@ -59,6 +72,36 @@ def test_copia_casi_literal_por_frases_identicas() -> None:
     assert result is not None
     assert result.decided_by == PairDecidedBy.RULE_NEAR_DUPLICATE
     assert result.same_fact is True and result.origin == PairOrigin.SAME
+
+
+def test_copia_casi_literal_exige_al_menos_tres_frases_comunes() -> None:
+    # La mitad de las frases del más corto (2 de 2), pero solo 2 frases comunes.
+    a = _doc(1, 1, ["El Gobierno aprueba la ley de IA.", "Entrará en vigor en marzo."])
+    b = _doc(2, 2, ["El Gobierno aprueba la ley de IA.", "Entrará en vigor en marzo.", "Otra."])
+    assert apply_rules(a, b, MARKERS) is None
+
+
+def test_frases_de_plantilla_de_la_fuente_no_cuentan_para_la_copia() -> None:
+    """Una frase en más del 20 % de los documentos de su fuente (y en al menos 2) es plantilla."""
+    template = ["Vídeos relacionados:", "Leer más.", "Suscríbete al boletín."]
+    source_1 = [
+        _doc(i, 1, [f"Noticia propia {i}.", f"Otro dato {i}.", *template]) for i in range(1, 6)
+    ]
+    source_2 = [_doc(i, 2, [f"Crónica {i}.", f"Más datos {i}.", *template]) for i in range(10, 13)]
+    boilerplate = boilerplate_sentences([*source_1, *source_2])
+    assert {"leer más", "vídeos relacionados"} <= boilerplate[1]
+    assert "noticia propia 1" not in boilerplate[1]
+
+    a, b = source_1[0], source_2[0]
+    # Sin quitar la plantilla serían 3 frases comunes de 5: copia casi literal.
+    assert apply_rules(a, b, MARKERS) is not None
+    assert apply_rules(a, b, MARKERS, boilerplate) is None
+
+
+def test_en_una_fuente_con_pocos_documentos_una_frase_sola_no_es_plantilla() -> None:
+    docs = [_doc(1, 1, ["Única frase del uno.", "Común."]), _doc(2, 1, ["Otra del dos.", "Común."])]
+    boilerplate = boilerplate_sentences(docs)
+    assert boilerplate[1] == {"común"}
 
 
 def test_menos_de_la_mitad_de_frases_identicas_no_es_copia() -> None:

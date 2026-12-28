@@ -132,41 +132,36 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
     avisos de fuente dominante, fuentes degradadas y señales pendientes de revisión en la vista
     del tema. tests/integration/test_signals.py (11 tests, Anthropic simulado en su frontera).
 
+- **Primeras señales reales (2026-12-28)**, con confirmación del analista (tope 3 $):
+  migración 0005 aplicada en la base real; fixture real `tests/fixtures/anthropic/
+  compare_documents_real.json` con su test; recogidas manuales 19 (Programa Marco), 20 (IA) y
+  21 (Cuba), las tres con `signals_status = proposed`: 10 señales propuestas por tema, ninguna
+  aceptada ni descartada. Coste registrado en `model_calls`: 1,0326 $ (91 llamadas, todas `ok`:
+  61 `compare_documents` por 0,6521 $ y 30 `propose_signals` por 0,3805 $). Evaluaciones de
+  pares: 70 (9 por URL canónica, 1 por agencia, 60 por el modelo; 10 del mismo hecho).
+  Granma volvió a fallar en la recogida 21 (robots.txt, error TLS).
+
 ## No verificado
 
-- **Señales con datos reales**: ninguna llamada real a Anthropic todavía; pendiente de la
-  confirmación del analista (coste). T058 sigue abierta por la grabación de una respuesta real
-  como fixture.
-- **Regla de copia casi literal con documentos muy cortos**: con 2 frases, una frase común
-  (p. ej. "Leer más.") basta para "mismo origen". No se ha visto en datos reales.
-- **"Enlace fuente original"** (research §8): los documentos no guardan los enlaces del texto,
-  así que la regla de URL canónica solo compara las URL de los documentos.
+- **Calidad de las señales reales** (sin revisar por el analista): en Cuba, las señales 22 y 30
+  llevan el mismo título ("EE. UU. bombardea…"): el modelo juzgó sus documentos como hechos
+  distintos (declaraciones de Trump y Rubio frente al bombardeo), pero la redacción de la 30
+  toma el bombardeo del contexto. Varias señales tienen relación indirecta con el tema (p. ej.
+  Irán, Siria, aprendizaje registrado en EE. UU.); el propio modelo lo dice en la
+  justificación. En Programa Marco las 10 señales tienen un solo origen.
 
-- **Federal Register por agencias** (propuesta, sin aplicar): ids de la API `/agencies`: NIST 352
-  (`national-institute-of-standards-and-technology`), OSTP 464
-  (`science-and-technology-policy-office`), GSA 210 (`general-services-administration`), OMB 280
-  (`management-and-budget-office`). La API combina con AND condiciones distintas (término + tipo
-  PRESDOCU + agencias da 0 resultados), así que harían falta dos fuentes. Volumen bajo: 1
-  documento en 90 días en cada consulta.
-
-- **API del Federal Register**: su documentación web bloquea lectores automáticos; no se ha
-  podido confirmar si existe búsqueda solo por título. Los filtros `conditions[type][]` (RULE,
-  PRORULE, NOTICE, PRESDOCU) sí funcionan, comprobado con la API.
-
-- **CI** (T008): el flujo de GitHub Actions no se ha ejecutado todavía (no se ha hecho push).
-- **Imagen base**: el editor avisa de 2 vulnerabilidades críticas y 1 alta en `python:3.12-slim`;
-  sin revisar.
-- **Respuestas de Anthropic en los tests**: `tests/fixtures/anthropic/` contiene respuestas
-  escritas a mano con la forma de la API, no grabadas de llamadas reales.
-- **Logs de migración**: `migrations/env.py` no carga la configuración de logging, así que
-  `alembic upgrade head` no deja traza en los logs del contenedor (la migración sí se aplica).
+- **Regla de copia casi literal**: corregida el 2026-12-28 a petición del analista (sin frases
+  de plantilla de la fuente y con al menos 3 frases comunes; tests en test_origins.py). No
+  probada aún con datos reales.
+- **"Enlace fuente original"**: fuera de la funcionalidad 001 (decisión del analista); la regla
+  de URL canónica solo compara las URL de los documentos.
 
 ## Conocido como roto
 
 - **Catálogo en inglés incompleto**: en `src/atalaya/web/i18n/en/LC_MESSAGES/messages.po`, 109
   de los 141 mensajes anteriores a las señales tienen como traducción el texto en español: la
   interfaz en inglés sale casi toda en español (principio IX). Los 63 mensajes nuevos de señales
-  sí están traducidos. Se corrige en T087.
+  sí están traducidos. Se corrige en T087, que bloquea el cierre de la funcionalidad.
 
 - La app en marcha usa la imagen anterior a las señales: con `config/thresholds.toml` ya escrito,
   sus recogidas registran un error de señales hasta que se reconstruya la imagen.
