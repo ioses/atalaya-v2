@@ -29,7 +29,6 @@ START_CHARS = 300
 UNKNOWN_DATE = "desconocida"
 SAME_FACT_VALUES = {"sí": True, "si": True, "no": False}
 ORIGIN_VALUES = ("mismo", "independiente", "no_se_sabe")
-SAME_ORIGIN_MIN_PRECISION = 0.95
 WINDOW_PERCENTILE = 0.95
 TEXT_COLUMNS = ("doc_a_titulo", "doc_a_inicio", "doc_b_titulo", "doc_b_inicio")
 CSV_COLUMNS = [
@@ -312,17 +311,16 @@ class Confusion:
 class FitResult:
     same_fact: float
     same_fact_window_days: int
-    same_origin: float | None  # None: ningún umbral alcanza la precisión exigida
-    undetermined_low: float | None
     pairs: int
+    positives: int
     confusion: dict[str, Confusion] = field(default_factory=dict)
     # Pares que usa cada umbral: (positivos, negativos); None si no aplica.
     support: dict[str, tuple[int, int | None]] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
     @property
-    def complete(self) -> bool:
-        return self.same_origin is not None and self.undetermined_low is not None
+    def provisional(self) -> bool:
+        return self.positives < MIN_POSITIVES
 
 
 MIN_POSITIVES = 20
@@ -412,71 +410,41 @@ def fit(labels: Sequence[Label]) -> FitResult:
             f"Ventana: {positives - len(days)} pares del mismo hecho sin las dos fechas."
         )
 
-    origin_truth = [label.origin == "mismo" for label in labels]
-    same_count = sum(origin_truth)
-    viable = [
-        t
-        for t in candidates
-        if (c := _confusion(labels, t, origin_truth)).tp
-        and _precision(c) >= SAME_ORIGIN_MIN_PRECISION
-    ]
-    same_origin = min(viable) if viable else None
-    if same_origin is None:
-        best = max(_precision(_confusion(labels, t, origin_truth)) for t in candidates)
-        warnings.append(
-            f"No se puede fijar el umbral de mismo origen: con {same_count} pares «mismo», "
-            f"ningún umbral alcanza precisión {SAME_ORIGIN_MIN_PRECISION:.2f} "
-            f"(la mejor posible es {best:.2f})."
-        )
-    elif same_count < MIN_POSITIVES:
-        warnings.append(f"same_origin se basa en solo {same_count} pares «mismo».")
-
-    not_independent = [lab.similarity for lab in labels if lab.origin in ("mismo", "no_se_sabe")]
-    unknown = sum(lab.origin == "no_se_sabe" for lab in labels)
-    # Ningún par «mismo» o «no_se_sabe» puede quedar por debajo (evita la falsa corroboración).
-    undetermined_low = min(min(not_independent), same_origin) if same_origin is not None else None
-    if unknown == 0:
-        warnings.append(
-            "Ningún par etiquetado «no_se_sabe»: undetermined_low sale solo de los pares «mismo»."
-        )
-
-    confusion = {"same_fact": fact_confusion}
-    if same_origin is not None:
-        confusion["same_origin"] = _confusion(labels, same_origin, origin_truth)
     return FitResult(
         same_fact=same_fact,
         same_fact_window_days=window,
-        same_origin=same_origin,
-        undetermined_low=undetermined_low,
         pairs=len(labels),
-        confusion=confusion,
+        positives=positives,
+        confusion={"same_fact": fact_confusion},
         support={
             "same_fact": (positives, len(labels) - positives),
             "same_fact_window_days": (len(days), None),
-            "same_origin": (same_count, len(labels) - same_count),
-            "undetermined_low": (len(not_independent), None),
         },
         warnings=warnings,
     )
 
 
-def _value(value: float | int | None) -> str:
-    if value is None:
-        return "no se puede fijar"
+def _value(value: float | int) -> str:
     return str(value) if isinstance(value, int) else f"{value:.4f}"
 
 
+def _status_note(result: FitResult) -> str:
+    if result.provisional:
+        return f"provisional, {result.positives} positivos"
+    return f"calibrado, {result.positives} positivos"
+
+
 def render_report(result: FitResult, sources: Sequence[Path], today: date) -> str:
-    values: dict[str, float | int | None] = {
+    values: dict[str, float | int] = {
         "same_fact": result.same_fact,
         "same_fact_window_days": result.same_fact_window_days,
-        "same_origin": result.same_origin,
-        "undetermined_low": result.undetermined_low,
     }
     lines = [
         f"# Informe de calibración ({today.isoformat()})",
         "",
         f"Pares etiquetados: {result.pairs}. Archivos: {', '.join(p.name for p in sources)}.",
+        "",
+        f"Estado: {_status_note(result)}.",
         "",
         "| Umbral | Valor | Positivos | Negativos |",
         "|---|---|---|---|",
@@ -486,8 +454,9 @@ def render_report(result: FitResult, sources: Sequence[Path], today: date) -> st
         lines.append(f"| {name} | {_value(value)} | {pos} | {'—' if neg is None else neg} |")
     lines += [
         "",
-        "Positivos: same_fact = «sí»; same_origin = «mismo»; ventana = pares del mismo hecho con",
-        "las dos fechas; undetermined_low = pares «mismo» o «no_se_sabe».",
+        "Positivos: same_fact = «sí»; ventana = pares del mismo hecho con las dos fechas.",
+        "same_fact solo preselecciona pares candidatos; el mismo hecho y el origen los deciden",
+        "las reglas y el modelo (research.md §8).",
     ]
     for name, c in result.confusion.items():
         lines += [
@@ -515,21 +484,19 @@ def write_thresholds(
     today: date,
 ) -> tuple[Path, Path, list[Path]]:
     """Escribe config/thresholds.toml, el informe y las copias de los CSV sin columnas de texto."""
-    if result.same_origin is None or result.undetermined_low is None:
-        raise CalibrationError(
-            "Faltan umbrales (ver advertencias del informe): no se guarda config/thresholds.toml."
-        )
     thresholds = config_dir / "thresholds.toml"
-    thresholds.write_text(
-        "# Umbrales calibrados con pares etiquetados por el analista (research.md §18).\n"
-        f'date = "{today.isoformat()}"\n'
-        f"pairs = {result.pairs}\n"
-        f"same_fact = {result.same_fact:.4f}\n"
-        f"same_fact_window_days = {result.same_fact_window_days}\n"
-        f"same_origin = {result.same_origin:.4f}\n"
-        f"undetermined_low = {result.undetermined_low:.4f}\n",
-        encoding="utf-8",
-    )
+    lines = [
+        "# Umbrales calibrados con pares etiquetados por el analista (research.md §8, §18).",
+        f"# {_status_note(result)}. same_fact solo preselecciona pares candidatos.",
+        f'date = "{today.isoformat()}"',
+        f"pairs = {result.pairs}",
+        f"positives = {result.positives}",
+        f"same_fact = {result.same_fact:.4f}",
+        f"same_fact_window_days = {result.same_fact_window_days}",
+    ]
+    if result.provisional:
+        lines.append('status = "provisional"')
+    thresholds.write_text("\n".join(lines) + "\n", encoding="utf-8")
     report = calibration_dir / f"informe-{today.isoformat()}.md"
     report.write_text(render_report(result, sources, today), encoding="utf-8")
 

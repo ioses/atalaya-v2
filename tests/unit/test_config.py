@@ -58,20 +58,27 @@ def test_umbrales_sin_archivo_estan_sin_calibrar(tmp_path: Path) -> None:
 
 def test_umbrales_incompletos_estan_sin_calibrar(tmp_path: Path) -> None:
     path = tmp_path / "thresholds.toml"
-    path.write_text("same_fact = 0.8\nsame_origin = 0.95\n", encoding="utf-8")
+    path.write_text("same_fact = 0.8\n", encoding="utf-8")
     assert load_thresholds(path) is None
 
 
 def test_umbrales_completos_se_cargan(tmp_path: Path) -> None:
     path = tmp_path / "thresholds.toml"
     path.write_text(
-        "same_fact = 0.81\nsame_fact_window_days = 12\n"
-        "same_origin = 0.94\nundetermined_low = 0.87\n",
+        'same_fact = 0.81\nsame_fact_window_days = 12\nstatus = "provisional"\npositives = 6\n',
         encoding="utf-8",
     )
     thresholds = load_thresholds(path)
     assert thresholds is not None
     assert thresholds.same_fact == 0.81
     assert thresholds.same_fact_window_days == 12
-    assert thresholds.same_origin == 0.94
-    assert thresholds.undetermined_low == 0.87
+    assert thresholds.provisional and thresholds.positives == 6
+
+
+def test_compare_documents_usa_el_modelo_y_el_esfuerzo_de_senales(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ATALAYA_LLM_MODEL_SIGNALS", "claude-haiku-5-5")
+    monkeypatch.setenv("ATALAYA_LLM_EFFORT_SIGNALS", "low")
+    settings = Settings(database_url=DB)
+    assert settings.model_for(Purpose.COMPARE) == settings.model_for(Purpose.SIGNALS)

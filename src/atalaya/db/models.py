@@ -12,15 +12,18 @@ from sqlalchemy import (
     ARRAY,
     CHAR,
     BigInteger,
+    Boolean,
     CheckConstraint,
     Column,
     DateTime,
     Enum,
+    Float,
     ForeignKey,
     Identity,
     Index,
     Integer,
     Numeric,
+    SmallInteger,
     Table,
     Text,
     UniqueConstraint,
@@ -389,4 +392,143 @@ class DocumentTopic(Base):
     )
     matched_keywords: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
 
+    document: Mapped[Document] = relationship()
+
+
+# --- Señales (Historia 2; data-model.md §2–§3) --------------------------------------------
+
+
+class PairDecidedBy(StrEnum):
+    RULE_CANONICAL = "rule_canonical"
+    RULE_NEAR_DUPLICATE = "rule_near_duplicate"
+    RULE_AGENCY = "rule_agency"
+    MODEL = "model"
+
+
+class PairOrigin(StrEnum):
+    SAME = "same"
+    INDEPENDENT = "independent"
+    UNKNOWN = "unknown"
+
+
+class DocumentPairAssessment(TimestampedTable, Base):
+    """Resultado del paso 2 de la comparación de un par candidato (research.md §8)."""
+
+    __tablename__ = "document_pair_assessments"
+    __table_args__ = (
+        UniqueConstraint("document_a_id", "document_b_id", name="uq_pair_assessments_pair"),
+        CheckConstraint("document_a_id < document_b_id", name="ck_pair_assessments_order"),
+    )
+
+    document_a_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False
+    )
+    document_b_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False
+    )
+    similarity: Mapped[float] = mapped_column(Float, nullable=False)
+    decided_by: Mapped[PairDecidedBy] = mapped_column(
+        pg_enum(PairDecidedBy, "pair_decided_by"), nullable=False
+    )
+    same_fact: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    origin: Mapped[PairOrigin] = mapped_column(pg_enum(PairOrigin, "pair_origin"), nullable=False)
+    marker: Mapped[str | None] = mapped_column(Text, nullable=True)
+    same_fact_segment_ids: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default="{}"
+    )
+    origin_segment_ids: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default="{}"
+    )
+    model_call_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("model_calls.id", ondelete="RESTRICT"), nullable=True
+    )
+
+
+class Steep(StrEnum):
+    S = "S"
+    T = "T"
+    E = "E"
+    EN = "En"
+    P = "P"
+    L = "L"
+    SEC = "Sec"
+
+
+class AuthoredBy(StrEnum):
+    SYSTEM = "system"
+    ANALYST = "analyst"
+
+
+class SignalStatus(StrEnum):
+    PROPOSED = "proposed"
+    ACCEPTED = "accepted"
+    DISCARDED = "discarded"
+
+
+class Signal(TimestampedTable, Base):
+    """Señal (data-model.md §3)."""
+
+    __tablename__ = "signals"
+    __table_args__ = (
+        CheckConstraint("credibility BETWEEN 1 AND 6", name="ck_signals_credibility"),
+        Index("ix_signals_topic_status", "topic_id", "status"),
+    )
+
+    topic_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("topics.id", ondelete="CASCADE"), nullable=False
+    )
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    justification: Mapped[str] = mapped_column(Text, nullable=False)
+    steep_primary: Mapped[Steep] = mapped_column(pg_enum(Steep, "steep"), nullable=False)
+    steep_secondary: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default="{}"
+    )
+    steep_tie: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    credibility: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    credibility_justification: Mapped[str] = mapped_column(Text, nullable=False)
+    independent_origins: Mapped[int] = mapped_column(Integer, nullable=False)
+    undetermined_origins: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    relevance: Mapped[float | None] = mapped_column(Float, nullable=True)
+    novelty: Mapped[float | None] = mapped_column(Float, nullable=True)
+    weak_candidate: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    authored_by: Mapped[AuthoredBy] = mapped_column(
+        pg_enum(AuthoredBy, "authored_by"), nullable=False
+    )
+    status: Mapped[SignalStatus] = mapped_column(
+        pg_enum(SignalStatus, "signal_status"), nullable=False
+    )
+    needs_review: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    new_evidence_since_decision: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default="0"
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    proposed_in_run_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("collection_runs.id", ondelete="SET NULL"), nullable=True
+    )
+    model_call_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("model_calls.id", ondelete="RESTRICT"), nullable=True
+    )
+    centroid: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
+
+    evidence: Mapped[list[SignalEvidence]] = relationship(
+        back_populates="signal", cascade="all, delete-orphan", order_by="SignalEvidence.added_at"
+    )
+
+
+class SignalEvidence(Base):
+    __tablename__ = "signal_evidence"
+
+    signal_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("signals.id", ondelete="CASCADE"), primary_key=True
+    )
+    document_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("documents.id", ondelete="RESTRICT"), primary_key=True
+    )
+    added_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    reviewed: Mapped[bool] = mapped_column(Boolean, nullable=False)
+
+    signal: Mapped[Signal] = relationship(back_populates="evidence")
     document: Mapped[Document] = relationship()

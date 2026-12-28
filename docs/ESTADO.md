@@ -103,9 +103,9 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
     NIST, OSTP, GSA, OMB). La fuente 8 queda desvinculada del tema; sus 41 documentos siguen en
     la base y en el tema. Recogida 18: 1 documento nuevo de cada una. El 201 (fuente 14) es el
     mismo documento que el 115 (fuente 8): la deduplicación es por fuente.
-  - Pendiente de aprobación del analista: comparación en dos pasos (research.md §8, §18;
+  - Comparación en dos pasos aprobada por el analista (research.md §8, §18;
     contracts/llm-outputs.md §2; data-model.md `document_pair_assessments`; tasks T055–T061,
-    T093). Sin implementar; config/thresholds.toml sin escribir.
+    T093) e implementada (ver abajo).
   - Recogidas diarias automáticas 14–16 (19:35): Cuba guardó 26 documentos nuevos; Granma falló
     al leer robots.txt (error TLS, primer fallo seguido).
   - Recogida: si una fuente se edita después de su última recogida correcta, esa fuente revisa
@@ -115,7 +115,32 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   - Recogida 13 de IA con el filtro nuevo: el Federal Register devuelve 7 documentos en 30 días,
     los 7 ya guardados; 0 nuevos.
 
+- **Historia 2, señales (T055–T063), 2026-12-28**: 174 passed, ruff y mypy sin errores.
+  - T055: `calibrate fit` calcula solo `same_fact` y `same_fact_window_days`; con menos de 20
+    positivos los marca como provisionales. `config/thresholds.toml` escrito con 150 pares, 6
+    positivos: `same_fact = 0.9168`, `same_fact_window_days = 4`, `status = "provisional"`.
+    Copias sin texto de los 6 CSV e informe en `calibration/` (pendientes de commit).
+  - Migración `0005`: `signals`, `signal_evidence`, `document_pair_assessments` y el propósito
+    `compare_documents` en `model_calls` (test `test_modelos_y_migraciones_no_difieren`). No
+    aplicada todavía en la base real (la app en marcha es la imagen anterior).
+  - Comparación en dos pasos (research.md §8): candidatos por similitud y ventana; reglas (URL
+    canónica, copia casi literal, marcador de agencia); llamada `compare_documents` con el modelo
+    de señales; resultado guardado por par. tests/unit/test_origins.py,
+    tests/unit/test_grouping_ranking.py.
+  - Propuesta tras cada recogida (manual y diaria), ranking 8 + 2, redacción con
+    `propose_signals`, aceptar, descartar, revisar evidencia nueva y crear señal del analista;
+    avisos de fuente dominante, fuentes degradadas y señales pendientes de revisión en la vista
+    del tema. tests/integration/test_signals.py (11 tests, Anthropic simulado en su frontera).
+
 ## No verificado
+
+- **Señales con datos reales**: ninguna llamada real a Anthropic todavía; pendiente de la
+  confirmación del analista (coste). T058 sigue abierta por la grabación de una respuesta real
+  como fixture.
+- **Regla de copia casi literal con documentos muy cortos**: con 2 frases, una frase común
+  (p. ej. "Leer más.") basta para "mismo origen". No se ha visto en datos reales.
+- **"Enlace fuente original"** (research §8): los documentos no guardan los enlaces del texto,
+  así que la regla de URL canónica solo compara las URL de los documentos.
 
 - **Federal Register por agencias** (propuesta, sin aplicar): ids de la API `/agencies`: NIST 352
   (`national-institute-of-standards-and-technology`), OSTP 464
@@ -138,8 +163,13 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
 
 ## Conocido como roto
 
-- Tras calibrar los umbrales (T055), la recogida guarda los documentos pero no propone señales
-  hasta T060–T062: queda registrado en `collection_runs.signals_error`.
+- **Catálogo en inglés incompleto**: en `src/atalaya/web/i18n/en/LC_MESSAGES/messages.po`, 109
+  de los 141 mensajes anteriores a las señales tienen como traducción el texto en español: la
+  interfaz en inglés sale casi toda en español (principio IX). Los 63 mensajes nuevos de señales
+  sí están traducidos. Se corrige en T087.
+
+- La app en marcha usa la imagen anterior a las señales: con `config/thresholds.toml` ya escrito,
+  sus recogidas registran un error de señales hasta que se reconstruya la imagen.
 
 ## Notas de entorno
 

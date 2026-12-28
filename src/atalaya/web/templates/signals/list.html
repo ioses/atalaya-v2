@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "signals/_macros.html" import steep_label, credibility_label %}
+{% block title %}{{ _("Señales") }}{% endblock %}
+{% block content %}
+  <p><a href="/topics/{{ topic.id }}">← {{ topic.name }}</a></p>
+  <h1>{{ _("Señales") }}</h1>
+  <p>
+    {% set names = {"proposed": _("Propuestas"), "accepted": _("Aceptadas"), "discarded": _("Descartadas"), "review": _("Pendientes de revisión")} %}
+    {% for f in filters %}
+      {% if f == status %}<strong>{{ names[f] }}</strong>{% else %}<a href="/topics/{{ topic.id }}/signals?status={{ f }}">{{ names[f] }}</a>{% endif %}{% if not loop.last %} · {% endif %}
+    {% endfor %}
+    · <a href="/topics/{{ topic.id }}/signals/new">{{ _("Crear una señal") }}</a>
+  </p>
+  {% if signals %}
+  {% for signal in signals %}
+  <article class="senal">
+    <h2><a href="/signals/{{ signal.id }}">{{ signal.title }}</a></h2>
+    <p>
+      {% if signal.weak_candidate %}<span class="aviso">{{ _("Posible señal débil") }}</span> · {% endif %}
+      {% if signal.authored_by.value == "analyst" %}{{ _("Creada por el analista") }} · {% endif %}
+      {{ steep_label(signal.steep_primary.value) }}
+      · {{ _("Credibilidad") }}: {{ credibility_label(signal.credibility) }}
+      · {{ _("%(n)s orígenes independientes", n=signal.independent_origins) }}
+      · {{ _("%(n)s documentos", n=signal.evidence | length) }}
+    </p>
+    <p>{{ signal.summary }}</p>
+    {% if signal.status.value == "discarded" and signal.new_evidence_since_decision %}
+    <p class="aviso">{{ _("%(n)s evidencias nuevas desde la decisión", n=signal.new_evidence_since_decision) }}</p>
+    {% endif %}
+    {% if signal.needs_review %}<p class="aviso">{{ _("Tiene evidencia nueva sin revisar.") }}</p>{% endif %}
+  </article>
+  {% endfor %}
+  {% else %}
+  <p class="vacio">{{ _("No hay señales en esta lista.") }}</p>
+  {% endif %}
+{% endblock %}

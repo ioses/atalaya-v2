@@ -171,9 +171,15 @@ class AnthropicMock:
     body: dict[str, Any] = field(default_factory=dict)
     connect_error: bool = False
     requests: list[httpx2.Request] = field(default_factory=list)
+    # Si se fija, decide la respuesta de cada petición a partir de su cuerpo JSON.
+    handler: Callable[[dict[str, Any]], dict[str, Any]] | None = None
 
     def respond(self, body: dict[str, Any], status: int = 200) -> None:
         self.body, self.status, self.connect_error = body, status, False
+        self.handler = None
+
+    def respond_with(self, handler: Callable[[dict[str, Any]], dict[str, Any]]) -> None:
+        self.handler, self.status, self.connect_error = handler, 200, False
 
     def fail_to_connect(self) -> None:
         self.connect_error = True
@@ -186,6 +192,8 @@ class AnthropicMock:
         self.requests.append(request)
         if self.connect_error:
             raise httpx2.ConnectError("sin red", request=request)
+        if self.handler is not None:
+            return httpx2.Response(200, json=self.handler(json.loads(request.content)))
         return httpx2.Response(self.status, json=self.body)
 
     def client(self) -> anthropic.Anthropic:

@@ -12,6 +12,7 @@ import re
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime, timedelta
 
+import anthropic
 import httpx
 from sqlalchemy import exists, select, text
 from sqlalchemy.orm import Session
@@ -45,7 +46,10 @@ from atalaya.ingest.connectors.json_api import JsonApiConnector
 from atalaya.ingest.relevance import Keyword, matching_keywords
 from atalaya.ingest.robots import RobotsPolicy, RobotsUnavailable
 from atalaya.ingest.segmentation import segment
+from atalaya.llm.factory import build_router
+from atalaya.llm.router import ModelUnavailableError
 from atalaya.signals.embeddings import document_text, get_embedder
+from atalaya.signals.service import SignalService
 
 # Espacio de nombres del bloqueo consultivo de PostgreSQL: (LOCK_NAMESPACE, topic_id).
 LOCK_NAMESPACE = 4201
@@ -59,10 +63,6 @@ class CollectionInProgress(Exception):
     """Ya hay una recogida en curso para este tema."""
 
 
-class SignalProposalNotAvailable(RuntimeError):
-    """Hay umbrales calibrados, pero la propuesta de señales todavía no existe (T060–T062)."""
-
-
 def content_hash(content: str) -> str:
     return hashlib.sha256(_WHITESPACE.sub(" ", content).strip().encode("utf-8")).hexdigest()
 
@@ -74,11 +74,13 @@ class Collector:
         settings: Settings,
         http: httpx.Client,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        llm_client: anthropic.Anthropic | None = None,
     ) -> None:
         self._session = session
         self._settings = settings
         self._http = http
         self._clock = clock
+        self._llm_client = llm_client
 
     def collect_topic(self, topic: Topic, kind: CollectionKind) -> CollectionRun:
         # Bloqueo de transacción: se libera solo al confirmar o deshacer, también si hay error.
@@ -112,11 +114,9 @@ class Collector:
             run.sources.append(self._collect_source(run, topic, source, connectors, keywords))
             session.flush()
 
-        try:
-            run.signals_status = self._signals_step()
-        except SignalProposalNotAvailable as exc:
-            # Los documentos ya recogidos se conservan; el motivo queda visible en la recogida.
-            run.signals_error = str(exc)
+        # Los documentos ya recogidos se conservan pase lo que pase con la propuesta de señales;
+        # el motivo de que no haya señales queda visible en la recogida.
+        run.signals_status, run.signals_error = self._signals_step(topic, run)
         run.finished_at = self._clock()
         session.flush()
         return run
@@ -249,10 +249,15 @@ class Collector:
         )
         return True
 
-    def _signals_step(self) -> SignalsStatus:
+    def _signals_step(self, topic: Topic, run: CollectionRun) -> tuple[SignalsStatus, str | None]:
         thresholds = load_thresholds(self._settings.config_dir / "thresholds.toml")
         if thresholds is None:
-            return SignalsStatus.SKIPPED_UNCALIBRATED
-        raise SignalProposalNotAvailable(
-            "La propuesta de señales todavía no está implementada (tareas T060–T062)."
+            return SignalsStatus.SKIPPED_UNCALIBRATED, None
+        try:
+            router = build_router(self._session, self._settings, self._llm_client)
+        except ModelUnavailableError as exc:
+            return SignalsStatus.SKIPPED_MODEL_UNAVAILABLE, str(exc)
+        outcome = SignalService(self._session, self._settings, self._clock()).propose(
+            topic, run, thresholds, router
         )
+        return outcome.status, outcome.error

@@ -292,7 +292,7 @@ ROWS = [
 ]
 
 
-def test_fit_calcula_los_cuatro_umbrales_con_el_metodo_documentado(tmp_path: Path) -> None:
+def test_fit_calcula_los_dos_umbrales_con_el_metodo_documentado(tmp_path: Path) -> None:
     path = tmp_path / "pares.csv"
     _labelled_csv(path, ROWS)
 
@@ -302,11 +302,9 @@ def test_fit_calcula_los_cuatro_umbrales_con_el_metodo_documentado(tmp_path: Pat
     assert result.same_fact == pytest.approx(0.80)
     # Percentil 95 de los días entre pares del mismo hecho (0,1,2,3,5,9), redondeado hacia arriba.
     assert result.same_fact_window_days == 9
-    # Mismo origen: el umbral más bajo con precisión ≥ 0,95 para "mismo".
-    assert result.same_origin == pytest.approx(0.96)
-    # Indeterminado: ningún par "mismo" o "no_se_sabe" puede quedar por debajo.
-    assert result.undetermined_low == pytest.approx(0.93)
     assert result.pairs == 10
+    # Con menos de 20 pares del mismo hecho, los valores son provisionales.
+    assert result.provisional and result.support["same_fact"] == (6, 4)
 
 
 def test_fit_rechaza_etiquetas_no_validas_indicando_la_fila(tmp_path: Path) -> None:
@@ -343,14 +341,38 @@ def test_write_thresholds_y_copia_sin_texto(tmp_path: Path) -> None:
     )
 
     data = tomllib.loads(thresholds_path.read_text(encoding="utf-8"))
-    assert set(data) >= {"same_fact", "same_fact_window_days", "same_origin", "undetermined_low"}
+    assert set(data) == {
+        "date",
+        "pairs",
+        "same_fact",
+        "same_fact_window_days",
+        "status",
+        "positives",
+    }
     assert data["pairs"] == 10 and data["date"] == "2026-12-28"
+    assert data["status"] == "provisional" and data["positives"] == 6
+    assert "provisional, 6 positivos" in thresholds_path.read_text(encoding="utf-8")
     assert "Matriz de confusión" in report_path.read_text(encoding="utf-8")
     [copy] = copies
     assert copy.name == "pares-tema-2026-12-28-sin-texto.csv"
     copy_text = copy.read_text(encoding="utf-8-sig")
     assert "doc_a_titulo" not in copy_text and "doc_a_inicio" not in copy_text
     assert "Texto de la fuente" not in copy_text
+
+
+def test_con_20_positivos_no_es_provisional(tmp_path: Path) -> None:
+    path = tmp_path / "pares.csv"
+    rows = [(0.95 - i * 0.001, "sí", "independiente", i % 3) for i in range(20)]
+    _labelled_csv(path, rows + [(0.5, "no", "independiente", 0)])
+    result = fit(read_labels([path]))
+    assert not result.provisional
+    config_dir = tmp_path / "config"
+    config_dir.mkdir()
+    thresholds_path, _, _ = write_thresholds(
+        result, [path], config_dir=config_dir, calibration_dir=tmp_path, today=NOW.date()
+    )
+    data = tomllib.loads(thresholds_path.read_text(encoding="utf-8"))
+    assert "status" not in data and data["positives"] == 20
 
 
 # Caso real (2026-12-28): los pares más parecidos son de hechos distintos y ningún umbral da
@@ -367,22 +389,14 @@ MIXED_ROWS = [
 ]
 
 
-def test_fit_sin_umbral_de_mismo_origen_lo_advierte_y_no_deja_guardar(tmp_path: Path) -> None:
+def test_fit_advierte_cuando_la_similitud_falla_en_la_zona_alta(tmp_path: Path) -> None:
     path = tmp_path / "pares.csv"
     _labelled_csv(path, MIXED_ROWS)
 
     result = fit(read_labels([path]))
 
-    assert result.same_origin is None and result.undetermined_low is None
-    assert any("mismo origen" in w for w in result.warnings)
     assert any("solo 3 pares" in w.lower() for w in result.warnings)
-    config_dir = tmp_path / "config"
-    config_dir.mkdir()
-    with pytest.raises(CalibrationError, match="no se guarda"):
-        write_thresholds(
-            result, [path], config_dir=config_dir, calibration_dir=tmp_path, today=NOW.date()
-        )
-    assert not (config_dir / "thresholds.toml").exists()
+    assert any("zona alta" in w for w in result.warnings)
 
 
 def test_informe_muestra_positivos_y_negativos_de_cada_umbral(tmp_path: Path) -> None:
@@ -391,10 +405,11 @@ def test_informe_muestra_positivos_y_negativos_de_cada_umbral(tmp_path: Path) ->
 
     report = render_report(fit(read_labels([path])), [path], NOW.date())
 
-    # same_fact: 6 «sí» y 4 «no»; same_origin: 2 «mismo» y 8 resto; ventana: 6 pares con fecha.
+    # same_fact: 6 «sí» y 4 «no»; ventana: 6 pares con fecha.
     assert "| same_fact | 0.8000 | 6 | 4 |" in report
-    assert "| same_origin | 0.9600 | 2 | 8 |" in report
     assert "| same_fact_window_days | 9 | 6 | — |" in report
+    assert "same_origin" not in report
+    assert "provisional" in report
     assert "## Advertencias" in report
 
 

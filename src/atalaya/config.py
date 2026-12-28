@@ -25,6 +25,8 @@ class Purpose(StrEnum):
     """Propósitos de llamada al modelo; cada uno tiene su modelo y su esfuerzo."""
 
     SIGNALS = "propose_signals"
+    # Comparación de pares de documentos (research.md §8): usa el modelo de señales.
+    COMPARE = "compare_documents"
     DRIVERS = "propose_drivers"
     SCENARIOS = "propose_scenarios"
     REPORT = "generate_report"
@@ -83,7 +85,7 @@ class Settings(BaseSettings):
 
     def model_for(self, purpose: Purpose) -> ModelChoice:
         match purpose:
-            case Purpose.SIGNALS:
+            case Purpose.SIGNALS | Purpose.COMPARE:
                 return ModelChoice(self.atalaya_llm_model_signals, self.atalaya_llm_effort_signals)
             case Purpose.DRIVERS:
                 return ModelChoice(self.atalaya_llm_model_drivers, self.atalaya_llm_effort_drivers)
@@ -101,8 +103,8 @@ class Thresholds:
 
     same_fact: float
     same_fact_window_days: int
-    same_origin: float
-    undetermined_low: float
+    positives: int | None = None
+    provisional: bool = False
 
 
 def load_thresholds(path: Path) -> Thresholds | None:
@@ -115,8 +117,8 @@ def load_thresholds(path: Path) -> Thresholds | None:
         return Thresholds(
             same_fact=float(data["same_fact"]),
             same_fact_window_days=int(data["same_fact_window_days"]),
-            same_origin=float(data["same_origin"]),
-            undetermined_low=float(data["undetermined_low"]),
+            positives=int(data["positives"]) if "positives" in data else None,
+            provisional=data.get("status") == "provisional",
         )
     except KeyError:
         return None

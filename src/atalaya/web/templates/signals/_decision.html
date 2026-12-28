@@ -1,0 +1,41 @@
+{% from "_macros.html" import error %}
+{% from "signals/_macros.html" import status_label, credibility_label %}
+<div id="decision-{{ signal.id }}" class="decision">
+  <p><strong>{{ _("Estado") }}:</strong> {{ status_label(signal) }}
+    · <strong>{{ _("Credibilidad") }}:</strong> {{ credibility_label(signal.credibility) }}</p>
+  {% if signal.status.value == "discarded" and signal.new_evidence_since_decision %}
+  <p class="aviso">{{ _("%(n)s evidencias nuevas desde la decisión", n=signal.new_evidence_since_decision) }}</p>
+  {% endif %}
+  {{ error(errors, "credibility") }}{{ error(errors, "action") }}
+  {% if signal.status.value == "proposed" %}
+  <form method="post" action="/signals/{{ signal.id }}/accept" hx-post="/signals/{{ signal.id }}/accept" hx-target="#decision-{{ signal.id }}" hx-swap="outerHTML">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>{{ _("Credibilidad (opcional, para corregirla)") }}
+      <select name="credibility">
+        <option value="">—</option>
+        {% for n in range(1, 7) %}<option value="{{ n }}">{{ credibility_label(n) }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">{{ _("Aceptar") }}</button>
+  </form>
+  {% endif %}
+  {% if signal.needs_review %}
+  <form method="post" action="/signals/{{ signal.id }}/review" hx-post="/signals/{{ signal.id }}/review" hx-target="#decision-{{ signal.id }}" hx-swap="outerHTML">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>{{ _("Credibilidad (opcional, para corregirla)") }}
+      <select name="credibility">
+        <option value="">—</option>
+        {% for n in range(1, 7) %}<option value="{{ n }}">{{ credibility_label(n) }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit" name="action" value="confirm">{{ _("Confirmar la evidencia nueva") }}</button>
+    <button type="submit" name="action" value="discard">{{ _("Descartar la señal") }}</button>
+  </form>
+  {% endif %}
+  {% if signal.status.value != "discarded" and not signal.needs_review %}
+  <form method="post" action="/signals/{{ signal.id }}/discard" hx-post="/signals/{{ signal.id }}/discard" hx-target="#decision-{{ signal.id }}" hx-swap="outerHTML">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit">{{ _("Descartar") }}</button>
+  </form>
+  {% endif %}
+</div>

@@ -40,7 +40,10 @@ def collect(request: Request, topic_id: int, session: SessionDep) -> RedirectRes
     settings: Settings = request.app.state.settings
     with build_http_client() as http:
         try:
-            run = Collector(session, settings, http).collect_topic(topic, CollectionKind.MANUAL)
+            collector = Collector(
+                session, settings, http, llm_client=request.app.state.anthropic_client
+            )
+            run = collector.collect_topic(topic, CollectionKind.MANUAL)
         except CollectionInProgress as exc:
             session.rollback()
             raise HTTPException(

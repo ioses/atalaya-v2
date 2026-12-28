@@ -128,18 +128,13 @@ def _calibrate_fit(settings: Settings, args: argparse.Namespace) -> int:
         print(render_report(result, args.paths, date.today()))
         print("(--dry-run: no se ha escrito ningún archivo)")
         return 0
-    try:
-        thresholds, report, copies = write_thresholds(
-            result,
-            args.paths,
-            config_dir=settings.config_dir,
-            calibration_dir=settings.calibration_dir,
-            today=date.today(),
-        )
-    except CalibrationError as exc:
-        print(render_report(result, args.paths, date.today()))
-        print(f"atalaya calibrate fit: {exc}", file=sys.stderr)
-        return 2
+    thresholds, report, copies = write_thresholds(
+        result,
+        args.paths,
+        config_dir=settings.config_dir,
+        calibration_dir=settings.calibration_dir,
+        today=date.today(),
+    )
     print(thresholds.read_text(encoding="utf-8"))
     print(f"Informe: {report}")
     for copy in copies:

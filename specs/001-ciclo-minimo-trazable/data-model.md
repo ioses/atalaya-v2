@@ -177,6 +177,7 @@ par y no se recalcula.
 | credibility | smallint 1–6 | obligatorio (BD `CHECK`) |
 | credibility_justification | text | obligatorio; incluye nº de orígenes y casos indeterminados |
 | independent_origins | int | calculado |
+| undetermined_origins | int | calculado: cuántos de esos orígenes son indeterminados (contados como uno); aparece en la justificación de la credibilidad |
 | relevance, novelty | real 0–1 | calculados |
 | weak_candidate | bool | propuesta en un hueco reservado — FR-014 |
 | authored_by | enum `system`, `analyst` | FR-017a |

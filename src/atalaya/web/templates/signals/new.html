@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error %}
+{% from "signals/_macros.html" import steep_label, credibility_label %}
+{% block title %}{{ _("Crear una señal") }}{% endblock %}
+{% block content %}
+  <p><a href="/topics/{{ topic.id }}/signals">← {{ _("Señales de %(topic)s", topic=topic.name) }}</a></p>
+  <h1>{{ _("Crear una señal") }}</h1>
+  <form method="post" action="/topics/{{ topic.id }}/signals">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>{{ _("Título") }} <input name="title" value="{{ values.get('title', '') }}" required></label>
+    {{ error(errors, "title") }}
+    <label>{{ _("Resumen") }} <textarea name="summary" required>{{ values.get('summary', '') }}</textarea></label>
+    {{ error(errors, "summary") }}
+    <label>{{ _("Justificación") }} <textarea name="justification" required>{{ values.get('justification', '') }}</textarea></label>
+    {{ error(errors, "justification") }}
+    <label>{{ _("Dimensión STEEP+") }}
+      <select name="steep_primary">
+        {% for code in steep %}<option value="{{ code }}" {% if values.get('steep_primary') == code %}selected{% endif %}>{{ steep_label(code) }}</option>{% endfor %}
+      </select>
+    </label>
+    {{ error(errors, "steep_primary") }}
+    <label>{{ _("Credibilidad") }}
+      <select name="credibility">
+        {% for n in range(1, 7) %}<option value="{{ n }}" {% if values.get('credibility') == n|string %}selected{% endif %}>{{ credibility_label(n) }}</option>{% endfor %}
+      </select>
+    </label>
+    {{ error(errors, "credibility") }}
+    <fieldset>
+      <legend>{{ _("Documentos recogidos del tema (al menos uno)") }}</legend>
+      {{ error(errors, "document_ids") }}
+      {% for document in documents %}
+      <label><input type="checkbox" name="document_ids" value="{{ document.id }}" {% if document.id in values.get('document_ids', []) %}checked{% endif %}>
+        {{ document.title or document.url }} · {{ document.source.name }}</label>
+      {% else %}
+      <p class="vacio">{{ _("Todavía no hay documentos. Lanza una recogida desde la página del tema.") }}</p>
+      {% endfor %}
+    </fieldset>
+    <button type="submit">{{ _("Crear señal aceptada") }}</button>
+  </form>
+{% endblock %}

@@ -6,8 +6,18 @@
   <p>{{ topic.description }}</p>
   <p>
     <a href="/topics/{{ topic.id }}/edit">{{ _("Editar tema") }}</a> ·
-    <a href="/topics/{{ topic.id }}/documents">{{ _("Documentos recogidos") }}</a>
+    <a href="/topics/{{ topic.id }}/documents">{{ _("Documentos recogidos") }}</a> ·
+    <a href="/topics/{{ topic.id }}/signals">{{ _("Señales") }}</a>
   </p>
+  {% if dominant %}
+  <p class="aviso">{{ _("%(source)s aporta el %(percent)s %% de los documentos del tema (más del 60 %%).", source=dominant[0], percent=dominant[1]) }}</p>
+  {% endif %}
+  {% if degraded %}
+  <p class="aviso">{{ _("Fuentes degradadas: %(names)s", names=degraded | map(attribute="name") | join(", ")) }}</p>
+  {% endif %}
+  {% if pending_review %}
+  <p class="aviso"><a href="/topics/{{ topic.id }}/signals?status=review">{{ _("Señales aceptadas con evidencia nueva pendientes de revisión: %(n)s", n=pending_review) }}</a></p>
+  {% endif %}
   <form method="post" action="/topics/{{ topic.id }}/collect">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <button type="submit">{{ _("Recoger ahora") }}</button>

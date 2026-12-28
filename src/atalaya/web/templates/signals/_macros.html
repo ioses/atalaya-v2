@@ -1,0 +1,26 @@
+{% macro steep_label(code) -%}
+  {%- set labels = {
+    "S": _("Social"), "T": _("Tecnológica"), "E": _("Económica"), "En": _("Ambiental"),
+    "P": _("Política"), "L": _("Legal"), "Sec": _("Seguridad"),
+  } -%}
+  {{ labels[code] }}
+{%- endmacro %}
+
+{% macro credibility_label(value) -%}
+  {%- set labels = {
+    1: _("1 · Confirmada por otras fuentes"),
+    2: _("2 · Probablemente cierta"),
+    3: _("3 · Posiblemente cierta"),
+    4: _("4 · Dudosa"),
+    5: _("5 · Improbable"),
+    6: _("6 · No se puede juzgar"),
+  } -%}
+  {{ labels[value] }}
+{%- endmacro %}
+
+{% macro status_label(signal) -%}
+  {%- if signal.status.value == "accepted" -%}{{ _("Aceptada") }}
+  {%- elif signal.status.value == "discarded" -%}{{ _("Descartada") }}
+  {%- else -%}{{ _("Propuesta") }}{%- endif -%}
+  {%- if signal.needs_review %} · <span class="aviso">{{ _("evidencia nueva pendiente de revisar") }}</span>{%- endif -%}
+{%- endmacro %}

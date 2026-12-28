@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import anthropic
 from fastapi import Depends, FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import Response
@@ -15,12 +16,14 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from atalaya.config import Settings
 from atalaya.db.session import build_engine, build_session_factory
 from atalaya.ingest.scheduler import start_scheduler
-from atalaya.web.routes import collection, health, lang, model_calls, sources, topics
+from atalaya.web.routes import collection, health, lang, model_calls, signals, sources, topics
 from atalaya.web.security import ALLOWED_HOSTS, CsrfCookieMiddleware, csrf_protect
 from atalaya.web.templating import STATIC_DIR, render
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, anthropic_client: anthropic.Anthropic | None = None
+) -> FastAPI:
     settings = settings or Settings()  # DATABASE_URL llega del entorno
     engine = build_engine(settings)
     session_factory = build_session_factory(engine)
@@ -50,6 +53,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = session_factory
+    # Cliente de Anthropic: `None` → se crea con la clave de la configuración al usarlo.
+    app.state.anthropic_client = anthropic_client
 
     # El último middleware añadido es el más externo: Host se comprueba antes que nada.
     app.add_middleware(CsrfCookieMiddleware)
@@ -62,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(topics.router)
     app.include_router(sources.router)
     app.include_router(collection.router)
+    app.include_router(signals.router)
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_errors(request: Request, exc: StarletteHTTPException) -> Response:
