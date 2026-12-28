@@ -408,3 +408,48 @@ def test_texto_con_bytes_nul_se_guarda_limpio(
     doc = db_session.scalars(select(Document)).one()
     assert "\x00" not in doc.content
     assert "\x00" not in doc.title
+
+
+def test_tras_editar_el_tema_se_revisa_de_nuevo_todo_el_periodo_inicial(
+    client: TestClient, db_session: Session, csrf_token: str, respx_mock: respx.MockRouter
+) -> None:
+    """Al ampliar el periodo o cambiar palabras clave, la siguiente recogida revisa la ventana
+    completa con la configuración nueva (la deduplicación evita repetidos)."""
+    topic = _make_topic(client, db_session, csrf_token)
+    _robots(respx_mock)
+    _serve(
+        respx_mock,
+        "a.example",
+        [
+            Item("Reciente", "https://a.example/1", 5, content=f"<p>{RELEVANT}</p>"),
+            Item("Antigua", "https://a.example/2", 60, content=f"<p>{RELEVANT} Antigua.</p>"),
+            Item(
+                "I+i", "https://a.example/3", 5, content="<p>New research and innovation calls.</p>"
+            ),
+        ],
+    )
+    _serve(respx_mock, "b.example", [])
+    _serve(respx_mock, "c.example", [])
+    _collect(client, topic, csrf_token)
+    assert db_session.scalar(select(func.count()).select_from(Document)) == 1
+
+    source_ids = [s.id for s in topic.sources]
+    edited = client.post(
+        f"/topics/{topic.id}",
+        data=topic_form(
+            csrf_token,
+            source_ids,
+            name="Programa Marco",
+            keywords_es="Programa Marco",
+            keywords_en="Framework Programme, research and innovation",
+            initial_window_days="90",
+        ),
+        follow_redirects=False,
+    )
+    assert edited.status_code == 303
+    _collect(client, topic, csrf_token)
+
+    urls = {d.url for d in db_session.scalars(select(Document))}
+    assert urls == {"https://a.example/1", "https://a.example/2", "https://a.example/3"}
+    second = _by_source(_last_run(db_session, topic))["a.example"]
+    assert (second.saved, second.discarded_duplicate) == (2, 1)

@@ -1,7 +1,8 @@
 """Recogida periódica diaria mientras la aplicación está en marcha (T049, research.md §5).
 
 Al arrancar, si la última recogida periódica terminó hace más de 24 h (o nunca hubo), se lanza
-una enseguida; después, cada 24 h. Las recogidas manuales no cuentan para este reloj.
+una enseguida; después, cada 24 h. Cuentan las periódicas y la inicial de cada tema; las
+manuales no cuentan para este reloj.
 """
 
 from __future__ import annotations
@@ -26,7 +27,8 @@ logger = logging.getLogger(__name__)
 def last_periodic_finish(session: Session) -> datetime | None:
     return session.scalar(
         select(func.max(CollectionRun.finished_at)).where(
-            CollectionRun.kind == CollectionKind.PERIODIC,
+            # La recogida inicial de un tema cuenta como periódica para el siguiente disparo.
+            CollectionRun.kind.in_([CollectionKind.PERIODIC, CollectionKind.INITIAL]),
             CollectionRun.finished_at.is_not(None),
         )
     )

@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
 from sqlalchemy import select
@@ -303,6 +303,9 @@ def update_topic(session: Session, topic: Topic, data: TopicInput, current_year:
         raise InvalidInput(errors)
     for key, value in values.items():
         setattr(topic, key, value)
+    # Siempre, aunque solo cambien palabras clave o fuentes: la recogida lo usa para revisar
+    # de nuevo el periodo inicial (ingest/collector.py).
+    topic.updated_at = datetime.now(UTC)
     topic.keywords.clear()
     session.flush()
     topic.keywords.extend(TopicKeyword(language=lang, term=term) for lang, term in keywords)

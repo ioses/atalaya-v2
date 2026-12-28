@@ -26,7 +26,7 @@ def test_si_la_ultima_fue_hace_menos_de_24_horas_se_espera() -> None:
     assert timedelta(hours=24) == COLLECTION_INTERVAL
 
 
-def test_solo_cuentan_las_recogidas_periodicas_terminadas(db_session: Session) -> None:
+def test_cuentan_las_periodicas_terminadas_y_no_las_manuales(db_session: Session) -> None:
     topic = Topic(name="T", description="d", horizon_year=2030)
     db_session.add(topic)
     db_session.flush()
@@ -55,3 +55,25 @@ def test_solo_cuentan_las_recogidas_periodicas_terminadas(db_session: Session) -
     db_session.flush()
 
     assert last_periodic_finish(db_session) == periodic_finish
+
+
+def test_la_recogida_inicial_cuenta_como_periodica(db_session: Session) -> None:
+    """La primera recogida de un tema se registra como inicial y cuenta para el reloj diario."""
+    topic = Topic(name="T", description="d", horizon_year=2030)
+    db_session.add(topic)
+    db_session.flush()
+    initial_finish = NOW - timedelta(hours=2)
+    db_session.add(
+        CollectionRun(
+            topic_id=topic.id,
+            kind=CollectionKind.INITIAL,
+            started_at=initial_finish,
+            finished_at=initial_finish,
+            signals_status=SignalsStatus.SKIPPED_UNCALIBRATED,
+        )
+    )
+    db_session.flush()
+
+    last = last_periodic_finish(db_session)
+    assert last == initial_finish
+    assert next_run_time(last, NOW) == initial_finish + COLLECTION_INTERVAL

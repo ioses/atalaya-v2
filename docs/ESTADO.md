@@ -64,7 +64,21 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
     `/topics/{id}/runs/{id}`.
   - El Federal Register guarda el texto completo (`raw_text_url`): 17 documentos de IA y 8 de Cuba.
 
+- **Ajustes previos a la calibración (2026-12-28)**, 124 passed:
+  - Planificador: la recogida inicial de un tema cuenta como periódica para el siguiente disparo
+    (test `test_la_recogida_inicial_cuenta_como_periodica`).
+  - Recogida: si el tema se edita después de su última recogida, la siguiente revisa de nuevo
+    todo el periodo inicial con la configuración nueva; la deduplicación evita repetidos
+    (test `test_tras_editar_el_tema_se_revisa_de_nuevo_todo_el_periodo_inicial`).
+  - Datos de la app: Programa Marco con 90 días y palabras clave "research and innovation",
+    "research programme" e "investigación e innovación" (recogida 11: 14 documentos nuevos);
+    Cuba con "Marco Rubio" en lugar de "Rubio".
+
 ## No verificado
+
+- **API del Federal Register**: su documentación web bloquea lectores automáticos; no se ha
+  podido confirmar si existe búsqueda solo por título. Los filtros `conditions[type][]` (RULE,
+  PRORULE, NOTICE, PRESDOCU) sí funcionan, comprobado con la API.
 
 - **CI** (T008): el flujo de GitHub Actions no se ha ejecutado todavía (no se ha hecho push).
 - **Imagen base**: el editor avisa de 2 vulnerabilidades críticas y 1 alta en `python:3.12-slim`;
