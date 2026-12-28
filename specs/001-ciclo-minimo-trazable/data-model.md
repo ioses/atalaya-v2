@@ -136,6 +136,30 @@ Se crean al guardar el documento, en la misma transacción (research §17).
 
 - Orígenes independientes de una señal = número de `origin_group_id` distintos entre sus
   documentos. `undetermined` se usa cuando no se puede demostrar independencia (FR-013).
+- `near_duplicate` = copia casi literal por la regla de frases idénticas (research §8), no por
+  similitud de embeddings. Un grupo se crea a partir de reglas o de evaluaciones de pares
+  (`document_pair_assessments`); un `independiente` del modelo nunca separa documentos de la
+  misma fuente ni documentos unidos por una regla.
+
+### document_pair_assessments
+
+Resultado del paso 2 de la comparación de un par candidato (research §8). Se calcula una vez por
+par y no se recalcula.
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| document_a_id, document_b_id | fk documents | `document_a_id < document_b_id`; único por par |
+| similarity | real | similitud coseno del paso 1 (≥ `same_fact` al evaluar) |
+| decided_by | enum `rule_canonical`, `rule_near_duplicate`, `rule_agency`, `model` | qué resolvió el par; con `rule_agency` el modelo decide solo `same_fact` |
+| same_fact | bool | |
+| origin | enum `same`, `independent`, `unknown` | `unknown` cuenta como un solo origen |
+| marker | text | agencia o URL canónica si lo decidió una regla |
+| same_fact_segment_ids, origin_segment_ids | text[] | frases que lo justifican (`D{id}.S{n}`), solo de los dos documentos del par; vacías si lo decidió una regla |
+| model_call_id | fk model_calls | `NULL` si no hubo llamada |
+
+- Inmutable tras su inserción (app; sin rutas de edición).
+- Si la llamada al modelo falla, no se guarda fila: el par se reintenta en la siguiente
+  recogida y la recogida queda con `signals_status = skipped_model_unavailable`.
 
 ## 3. Señales
 
@@ -328,7 +352,7 @@ Solo `verified` y `exported` permiten descargar exportaciones.
 |---|---|---|
 | provider | text | `anthropic` — FR-038 |
 | model | text | |
-| purpose | enum `propose_signals`, `propose_drivers`, `propose_scenarios`, `generate_report` | obligatorio; determina el modelo según la configuración por propósito |
+| purpose | enum `propose_signals`, `compare_documents`, `propose_drivers`, `propose_scenarios`, `generate_report` | obligatorio; determina el modelo según la configuración por propósito (`compare_documents` usa la de señales) |
 | effort | text | esfuerzo enviado |
 | input_tokens, output_tokens | int | `NULL` si la llamada falló antes de respuesta |
 | estimated_cost_usd | numeric(10,4) | `NULL` si el modelo no está en la tabla de precios |

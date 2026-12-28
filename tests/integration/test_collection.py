@@ -29,7 +29,7 @@ from atalaya.db.models import (
 )
 from atalaya.ingest.collector import LOCK_NAMESPACE
 from tests.integration.feeds import Item, article_page, rss
-from tests.integration.us1_helpers import create_source, topic_form
+from tests.integration.us1_helpers import create_source, source_form, topic_form
 
 RELEVANT = (
     "The European Commission published its proposal for the next Framework Programme. "
@@ -453,3 +453,39 @@ def test_tras_editar_el_tema_se_revisa_de_nuevo_todo_el_periodo_inicial(
     assert urls == {"https://a.example/1", "https://a.example/2", "https://a.example/3"}
     second = _by_source(_last_run(db_session, topic))["a.example"]
     assert (second.saved, second.discarded_duplicate) == (2, 1)
+
+
+def test_tras_editar_una_fuente_esa_fuente_revisa_de_nuevo_todo_el_periodo_inicial(
+    client: TestClient, db_session: Session, csrf_token: str, respx_mock: respx.MockRouter
+) -> None:
+    """Caso real del Federal Register: al cambiar la URL de una fuente (un filtro nuevo), la
+    siguiente recogida revisa con ella todo el periodo inicial; las demás fuentes reanudan."""
+    topic = _make_topic(client, db_session, csrf_token, window="90")
+    _robots(respx_mock)
+    old_b = Item("Antigua B", "https://b.example/2", 60, content=f"<p>{RELEVANT} B.</p>")
+    _serve(respx_mock, "a.example", [])
+    _serve(respx_mock, "b.example", [])
+    _serve(respx_mock, "c.example", [])
+    _collect(client, topic, csrf_token)
+
+    source_a = next(s for s in topic.sources if s.name == "Fuente a.example")
+    edited = client.post(
+        f"/sources/{source_a.id}",
+        data=source_form(
+            csrf_token,
+            name="Fuente a.example",
+            homepage_url="https://a.example/",
+            channel_url="https://a.example/filtrado.xml",
+        ),
+        follow_redirects=False,
+    )
+    assert edited.status_code == 303, edited.text
+    respx_mock.get("https://a.example/filtrado.xml").respond(
+        200,
+        text=rss([Item("Antigua A", "https://a.example/2", 60, content=f"<p>{RELEVANT}</p>")]),
+    )
+    _serve(respx_mock, "b.example", [old_b])
+    _collect(client, topic, csrf_token)
+
+    urls = {d.url for d in db_session.scalars(select(Document))}
+    assert urls == {"https://a.example/2"}

@@ -41,7 +41,29 @@ SignalProposal
 Entrada adicional: número de orígenes independientes y casos indeterminados calculados por las
 reglas (el modelo no los decide).
 
-## 2. `propose_drivers`
+## 2. `compare_documents` (una llamada por par candidato que las reglas no resuelven)
+
+Paso 2b de la comparación de research.md §8. Modelo y esfuerzo del propósito de señales.
+
+```text
+PairAssessment
+  same_fact: bool
+  same_fact_segment_ids: list[str] (1–4)   # frases que muestran que es (o no es) el mismo hecho
+  origin: Literal["same","independent","unknown"]
+  origin_segment_ids: list[str] (0–4)      # obligatorio (≥ 1) si origin = "same"
+```
+
+Entrada: los dos documentos, cada uno recortado a sus primeras 40 frases, con el formato común,
+y la pregunta fija: ¿cuentan el mismo hecho concreto (mismo anuncio, medida o evento), no solo el
+mismo tema?, y ¿uno reproduce al otro o a una fuente común (nota de agencia, comunicado)? Si
+una regla de agencia ya fijó el origen, el campo `origin` de la respuesta se ignora.
+
+Validación de dominio: los identificadores de frase MUST ser de los dos documentos enviados;
+si no → `invalid_reference` y el par no se guarda. Un `independent` solo cuenta si los dos
+documentos son de fuentes distintas y ninguna regla los une (data-model.md,
+`document_pair_assessments`).
+
+## 3. `propose_drivers`
 
 ```text
 DriverProposalList
@@ -56,7 +78,7 @@ DriverProposal
   supporting_signal_ids: list[int] (≥ 1)   # solo señales aceptadas enviadas
 ```
 
-## 3. `propose_scenarios`
+## 4. `propose_scenarios`
 
 ```text
 ScenarioSetProposal
@@ -76,7 +98,7 @@ ScenarioProposal
 Validación de dominio: las 4 combinaciones de polos aparecen una vez cada una. El esquema no
 tiene campo de plausibilidad: la asigna siempre el analista (FR-025).
 
-## 4. `generate_report`
+## 5. `generate_report`
 
 ```text
 ReportDraft

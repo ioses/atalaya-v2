@@ -8,9 +8,10 @@ Prepara los pares de documentos para calibrar los umbrales de similitud (researc
 
 | Opción | Por defecto | Significado |
 |---|---|---|
-| `--per-topic N` | 30 | pares por tema |
+| `--per-topic N` | 30 | pares por tramos de similitud, por tema |
+| `--neighbors N` | 20 | pares de vecinos más próximos, por tema |
 | `--topic ID` | todos | un solo tema; el archivo se llama `calibration/pares-<tema>-AAAA-MM-DD.csv` |
-| `--out RUTA` | `calibration/pares-AAAA-MM-DD.csv` | archivo de salida |
+| `--out RUTA` | `calibration/pares-AAAA-MM-DD.csv` | archivo de salida; si ya existe se usa `-2`, `-3`… (nunca se sobrescribe un CSV) |
 | `--seed N` | 2026 | semilla del muestreo, para que sea reproducible |
 
 - Antes de muestrear calcula el embedding de los documentos que aún no lo tengan (solo rellena
@@ -20,6 +21,11 @@ Prepara los pares de documentos para calibrar los umbrales de similitud (researc
   termina con error y lo indica.
 - Elige pares del mismo tema repartidos por tramos de similitud e incluye pares de fuentes
   distintas.
+- Además añade pares de vecinos más próximos: para cada documento, el más parecido de otra
+  fuente o de la misma fuente con fecha conocida a ±5 días; se quedan los de mayor similitud.
+  Si los primeros vecinos no dan suficientes pares distintos, completa con los segundos, luego
+  los terceros. (Con pocos documentos, los tramos casi no traen pares del mismo hecho.)
+- No repite pares que ya estén en algún `calibration/pares-*.csv` (etiquetados o pendientes).
 - CSV en UTF-8 con BOM y separador `;` (Excel en español lo abre en columnas); la similitud
   lleva coma decimal. El orden de las filas es aleatorio para no sugerir la respuesta. Columnas: `par_id`, `tema`, `doc_a_id`,
   `doc_a_url`, `doc_a_titulo`, `doc_a_inicio`, `doc_a_fecha`, `doc_b_id`, `doc_b_url`,
@@ -35,6 +41,10 @@ Lee el CSV etiquetado y calcula los umbrales.
   AAAA-MM-DD o DD/MM/AAAA (como las guarda Excel).
 - Valores admitidos: `mismo_hecho` ∈ {`sí`, `si`, `no`}; `origen` ∈ {`mismo`, `independiente`,
   `no_se_sabe`}. Filas sin etiquetar o con otros valores → error con el número de fila.
+- `--dry-run`: muestra el informe completo (umbrales, positivos y negativos de cada uno, matrices
+  de confusión con precisión y exhaustividad, advertencias) y no escribe ningún archivo.
+- Si algún umbral no se puede fijar (por ejemplo, ningún umbral de mismo origen alcanza precisión
+  0,95), lo indica en las advertencias y no guarda nada: termina con error.
 - Escribe `config/thresholds.toml` (`same_fact`, `same_fact_window_days`, `same_origin`,
   `undetermined_low`, fecha, número de pares) y un informe con la matriz de confusión de cada
   umbral.

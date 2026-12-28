@@ -161,6 +161,7 @@ def update_source(session: Session, source: Source, data: SourceInput, now: date
         source.tos_confirmed_at = None
     elif source.tos_confirmed_at is None:
         source.tos_confirmed_at = now
+    source.updated_at = now  # la siguiente recogida revisa con ella todo el periodo inicial
     session.flush()
     return source
 

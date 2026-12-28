@@ -81,7 +81,48 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   git) y calculó el embedding de los 134 documentos que no lo tenían. Federal Register IA filtra
   ahora por tipo (RULE, PRORULE, PRESDOCU).
 
+- **Calibración con vecinos más próximos (2026-12-28)**, 140 passed:
+  - Etiquetados los 90 pares por tramos, solo 1 es del mismo hecho: los tramos no bastan con
+    este volumen. `calibrate sample` añade ahora pares de vecinos más próximos (`--neighbors`,
+    20 por defecto): de otra fuente, o de la misma con fecha a ±5 días; mayor similitud primero.
+    No repite pares de CSV existentes y nunca sobrescribe un CSV (usa `-2`, `-3`…).
+  - Generados `pares-nuevo-programa-marco-europeo-2026-12-28-2.csv` (20 pares, 0,86–0,90) y
+    `pares-movimientos-de-ee-uu-respecto-a-cuba-2026-12-28-2.csv` (20 pares, 0,91–0,95), ya
+    etiquetados por el analista.
+  - IA: periodo inicial ampliado a 90 días por la ruta de edición; recogida 17 guardó 24
+    documentos nuevos del Federal Register (el tema pasa de 27 a 51). Generado
+    `pares-ia-en-la-administracion-publica-2026-12-28-2.csv` (20 pares, 0,90–0,95; 7 incluyen
+    algún documento anterior al filtro). Pendiente de etiquetar; `calibrate fit` no ejecutado.
+  - `calibrate fit --dry-run` con los 6 CSV (150 pares, 6 del mismo hecho, 4 «mismo»), 143
+    passed: same_fact 0,9168 (precisión 0,35, exhaustividad 1,00), ventana 4 días, same_origin y
+    undetermined_low no se pueden fijar (mejor precisión posible para «mismo»: 0,30). Los 6 pares
+    más parecidos son de hechos distintos. `config/thresholds.toml` no escrito, pendiente de la
+    revisión del analista.
+  - Federal Register IA sustituida en el tema IA por dos fuentes nuevas (fiabilidad A):
+    13 "documentos presidenciales" (término + PRESDOCU) y 14 "agencias tecnológicas" (término +
+    NIST, OSTP, GSA, OMB). La fuente 8 queda desvinculada del tema; sus 41 documentos siguen en
+    la base y en el tema. Recogida 18: 1 documento nuevo de cada una. El 201 (fuente 14) es el
+    mismo documento que el 115 (fuente 8): la deduplicación es por fuente.
+  - Pendiente de aprobación del analista: comparación en dos pasos (research.md §8, §18;
+    contracts/llm-outputs.md §2; data-model.md `document_pair_assessments`; tasks T055–T061,
+    T093). Sin implementar; config/thresholds.toml sin escribir.
+  - Recogidas diarias automáticas 14–16 (19:35): Cuba guardó 26 documentos nuevos; Granma falló
+    al leer robots.txt (error TLS, primer fallo seguido).
+  - Recogida: si una fuente se edita después de su última recogida correcta, esa fuente revisa
+    de nuevo todo el periodo inicial (test
+    `test_tras_editar_una_fuente_esa_fuente_revisa_de_nuevo_todo_el_periodo_inicial`). Antes el
+    filtro nuevo del Federal Register solo se habría aplicado a documentos futuros.
+  - Recogida 13 de IA con el filtro nuevo: el Federal Register devuelve 7 documentos en 30 días,
+    los 7 ya guardados; 0 nuevos.
+
 ## No verificado
+
+- **Federal Register por agencias** (propuesta, sin aplicar): ids de la API `/agencies`: NIST 352
+  (`national-institute-of-standards-and-technology`), OSTP 464
+  (`science-and-technology-policy-office`), GSA 210 (`general-services-administration`), OMB 280
+  (`management-and-budget-office`). La API combina con AND condiciones distintas (término + tipo
+  PRESDOCU + agencias da 0 resultados), así que harían falta dos fuentes. Volumen bajo: 1
+  documento en 90 días en cada consulta.
 
 - **API del Federal Register**: su documentación web bloquea lectores automáticos; no se ha
   podido confirmar si existe búsqueda solo por título. Los filtros `conditions[type][]` (RULE,
@@ -120,3 +161,7 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   registros de recogida para que esas fuentes volvieran a recoger 30 días con texto completo.
 - 2026-12-27: una recogida falló con HTTP 500 por bytes NUL en un texto real; se deshizo entera.
   Corregido (limpieza de caracteres de control) y con test de regresión.
+- 2026-12-28: 10 documentos del Federal Register IA (ids 113, 115, 116, 117, 119, 123, 125,
+  126, 127, 128) no cumplen el filtro nuevo por tipo (comprobado contra la API). Solo están en el
+  tema IA y aparecen en 17 de los 30 pares de IA ya etiquetados. Sin borrar: pendiente de la
+  decisión del analista. Decisión: se conservan.

@@ -134,9 +134,10 @@ class Collector:
             .limit(1)
         )
         full_window = self._clock() - timedelta(days=topic.initial_window_days)
-        if last_ok is None or topic.updated_at > last_ok:
-            # Primera recogida, o el tema cambió (periodo, palabras clave, fuentes) después de la
-            # última: se revisa de nuevo todo el periodo inicial con la configuración actual.
+        if last_ok is None or topic.updated_at > last_ok or source.updated_at > last_ok:
+            # Primera recogida, o el tema (periodo, palabras clave, fuentes) o la fuente (URL,
+            # filtro) cambió después de la última: se revisa de nuevo todo el periodo inicial
+            # con la configuración actual.
             return full_window
         return last_ok - RESUME_OVERLAP
 

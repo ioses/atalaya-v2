@@ -109,30 +109,56 @@ justificar y se resuelven los puntos que el stack dejaba abiertos.
 
 ## 8. Agrupación por hecho y detección de origen común
 
-- **Decisión**: los tres umbrales **no se fijan a priori**. No tienen valor por defecto en el
-  código: se leen de `config/thresholds.toml`, que produce la calibración (§18). Si el archivo
-  no existe o le falta un valor, la recogida guarda los documentos igualmente pero no agrupa ni
-  propone señales, y el analista ve el motivo ("umbrales sin calibrar"). Nunca se usa un valor
-  inventado.
-  1. **Mismo hecho**: un documento nuevo se une a la señal existente más parecida del tema si
-     la similitud coseno con el centroide de la señal ≥ `same_fact` y el documento se publicó
-     (o recogió, si la publicación es desconocida) dentro de la ventana `same_fact_window_days`
-     (también calibrada). Los documentos sin señal se agrupan entre sí con el mismo criterio
-     (agrupación aglomerativa simple por umbral) y cada grupo es una señal candidata.
-  2. **Mismo origen** dentro de una señal, por reglas explícitas primero:
-     - marcador de agencia en el texto o en el autor (lista configurable: EFE, Europa Press,
-       Reuters, AFP, AP, ANSA, dpa, Xinhua, Prensa Latina…), o
-     - URL canónica o enlace "fuente original" al mismo documento, o
-     - similitud coseno ≥ `same_origin`: copia casi literal.
-  3. **Indeterminado**: si la similitud está entre `undetermined_low` y `same_origin`, y
-     ninguna regla demuestra independencia, los documentos cuentan como un solo origen y se
-     marca "origen indeterminado" (decisión del usuario en clarify).
-  4. **Independencia demostrable** = fuentes distintas, ningún marcador común, similitud
-     < `undetermined_low`.
-- **Razón**: las reglas son explicables en la justificación de la credibilidad; los embeddings
-  cubren las copias sin marcador. El criterio de "indeterminado = uno" evita la falsa
-  corroboración.
-- **Alternativas**: pedir al LLM que decida el origen (caro por documento, menos reproducible).
+- **Decisión (revisada el 2026-12-28 tras la calibración, §18)**: comparación en dos pasos. La
+  similitud de embeddings solo preselecciona; la decisión la toman reglas explícitas y, si no
+  bastan, el modelo del propósito de señales.
+  - Los dos umbrales que quedan (`same_fact`, `same_fact_window_days`) **no tienen valor por
+    defecto** en el código: se leen de `config/thresholds.toml`, que produce la calibración. Si el
+    archivo no existe o le falta un valor, la recogida guarda los documentos igualmente pero no
+    agrupa ni propone señales, y el analista ve el motivo ("umbrales sin calibrar"). Nunca se usa
+    un valor inventado.
+  1. **Paso 1, candidatos**: un par de documentos del mismo tema es candidato si su similitud
+     coseno ≥ `same_fact` y sus fechas (publicación, o recogida si la publicación es
+     desconocida) están dentro de `same_fact_window_days`. Ser candidato no significa nada por
+     sí solo: un par que no es candidato se trata como hechos distintos.
+  2. **Paso 2a, reglas de mismo origen** (explicables y sin coste), sobre cada candidato:
+     - **URL canónica** o enlace "fuente original" al mismo documento → mismo hecho y mismo
+       origen, sin llamar al modelo;
+     - **copia casi literal**: al menos la mitad de las frases del documento más corto aparecen
+       idénticas en el otro (tras normalizar espacios, mayúsculas y puntuación) → mismo hecho y
+       mismo origen, sin llamar al modelo;
+     - **marcador de agencia** común en el texto o en el autor (lista configurable: EFE, Europa
+       Press, Reuters, AFP, AP, ANSA, dpa, Xinhua, Prensa Latina…) → mismo origen; el modelo
+       decide solo si es el mismo hecho (una agencia publica muchas noticias distintas).
+  3. **Paso 2b, modelo**: si ninguna regla resuelve el par, una llamada estructurada
+     (`compare_documents`, [contracts/llm-outputs.md](./contracts/llm-outputs.md) §2) con el
+     modelo y el esfuerzo del propósito de señales devuelve `mismo_hecho` (sí/no) y `origen`
+     (mismo/independiente/no_se_sabe), cada uno con los identificadores de las frases que lo
+     justifican. Cada llamada se registra en `model_calls`. El resultado se guarda por par
+     (`document_pair_assessments`, [data-model.md](./data-model.md)) y no se vuelve a pedir.
+  4. **Orígenes**: `no_se_sabe` cuenta como un solo origen y se marca "origen indeterminado"
+     (decisión del usuario en clarify). El modelo **no puede crear independencia**: un
+     `independiente` del modelo solo cuenta si los documentos son de fuentes distintas y ninguna
+     regla los une; si no, el par cuenta como un solo origen.
+  5. **Agrupación**: los documentos unidos por pares `mismo_hecho = sí` forman una señal
+     candidata (componentes conexos). Un documento nuevo se compara con el documento más parecido
+     de cada señal existente cuyo par sea candidato; si el resultado es `sí`, se une a ella.
+     Orígenes independientes de la señal = grupos de origen distintos entre sus documentos.
+- **Razón**: la calibración (§18) mostró que la similitud no distingue el mismo hecho: los 6
+  pares más parecidos de 150 eran de hechos distintos, y ningún umbral de similitud alcanza
+  precisión 0,95 para el mismo origen (la mejor posible fue 0,30). Por debajo de `same_fact` no
+  hubo ningún par del mismo hecho, así que sí sirve para descartar. Las reglas siguen siendo
+  explicables en la justificación de la credibilidad; el modelo solo juzga lo que las reglas no
+  resuelven, con frases citables como justificación. "Indeterminado = uno" y "el modelo no crea
+  independencia" evitan la falsa corroboración, también ante instrucciones incrustadas en los
+  documentos.
+- **Coste**: con los datos del 2026-12-28 hay 44 pares candidatos en total (0 en Programa
+  Marco, 6 en IA, 38 en Cuba) para 186 documentos; después, solo los pares con documentos nuevos.
+  Cada documento se envía recortado a sus primeras 40 frases para acotar los tokens.
+- **Alternativas**: solo umbrales de similitud (descartado por la calibración); llamar al
+  modelo para todos los pares del tema (coste cuadrático, sin ganancia: por debajo de `same_fact`
+  no hubo positivos); un modelo local de reconocimiento de entidades para comparar hechos
+  (dependencia nueva, principio IV).
 
 ## 9. Ranking de señales candidatas
 
@@ -168,6 +194,9 @@ justificar y se resuelven los puntos que el stack dejaba abiertos.
   porque requieren más juicio. Cada propuesta guardada (señal, driver, conjunto de escenarios,
   informe) enlaza la llamada que la produjo (`model_call_id`), y la instantánea del informe
   guarda el modelo y el esfuerzo configurados para cada uno de los cuatro propósitos.
+  La comparación de pares de documentos (`compare_documents`, §8) usa el modelo y el esfuerzo de
+  Señales, sin variables nuevas; en `model_calls` se registra con su propio propósito para
+  poder ver su coste aparte.
   Solo se implementa `AnthropicProvider`, con el
   SDK oficial `anthropic` y `client.messages.parse(output_format=<modelo Pydantic>)`: la API
   restringe la respuesta al esquema y el SDK devuelve `parsed_output` validado.
@@ -326,41 +355,48 @@ justificar y se resuelven los puntos que el stack dejaba abiertos.
 
 ## 18. Calibración de umbrales de similitud
 
-- **Decisión**: los valores de `same_fact`, `same_fact_window_days`, `same_origin` y
-  `undetermined_low` salen de un conjunto de pares de documentos etiquetados por el analista,
-  unos 30 por tema piloto (unos 90 en total). Se hace como tarea de implementación, después de
-  que la recogida funcione y antes de implementar la agrupación de señales.
+- **Decisión**: los valores de `same_fact` y `same_fact_window_days` salen de pares de
+  documentos etiquetados por el analista. Se hace como tarea de implementación, después de que la
+  recogida funcione y antes de implementar la agrupación de señales. Desde el 2026-12-28 ya no
+  se calibran `same_origin` ni `undetermined_low`: el origen lo deciden las reglas y el modelo
+  (§8).
 - **Método**:
-  1. Tras la primera recogida real de los tres temas, el comando `atalaya calibrate sample`
-     calcula la similitud de pares de documentos del mismo tema y elige unos 30 por tema
-     repartidos por tramos de similitud (para que haya pares claros y dudosos), incluyendo
-     pares de fuentes distintas.
+  1. `atalaya calibrate sample` calcula la similitud de pares de documentos del mismo tema y
+     elige pares repartidos por tramos de similitud y, además, pares de vecinos más próximos
+     (de otra fuente, o de la misma con fecha a ±5 días), porque con pocos documentos los tramos
+     casi no traen pares del mismo hecho ([contracts/cli.md](./contracts/cli.md)).
   2. Exporta un CSV con identificadores, URL, títulos y las primeras frases de cada documento.
      El analista lo etiqueta en una hoja de cálculo con dos columnas:
      - `mismo_hecho`: `sí` / `no`;
      - `origen`: `mismo` / `independiente` / `no_se_sabe`.
-  3. `atalaya calibrate fit` lee el CSV etiquetado y calcula:
-     - `same_fact`: el umbral que maximiza F1 en `mismo_hecho`;
+  3. `atalaya calibrate fit` lee los CSV etiquetados y calcula:
+     - `same_fact`: el umbral que maximiza F1 en `mismo_hecho`; en el diseño de dos pasos solo
+       preselecciona candidatos, así que lo que importa es que no deje fuera pares del mismo
+       hecho (exhaustividad);
      - `same_fact_window_days`: el percentil 95 de la diferencia de fechas entre pares
-       etiquetados como mismo hecho (redondeado al día);
-     - `same_origin`: el umbral más bajo con precisión ≥ 0,95 para `origen = mismo` (copias
-       casi literales);
-     - `undetermined_low`: el umbral más alto por debajo del cual ningún par etiquetado como
-       `mismo` o `no_se_sabe` queda clasificado como `independiente`, priorizando evitar la
-       falsa corroboración (decisión del usuario en clarify).
-  4. Escribe `config/thresholds.toml` y un informe de calibración con la matriz de confusión y
-     los valores elegidos, que se copia en la tabla de abajo.
+       etiquetados como mismo hecho (redondeado al día).
+     La columna `origen` se sigue etiquetando: sirve para evaluar las reglas y el modelo, no
+     para fijar umbrales.
+  4. Escribe `config/thresholds.toml` y un informe con la matriz de confusión, los positivos y
+     negativos de cada umbral y las advertencias. Con menos de 20 pares del mismo hecho, el
+     archivo marca los valores como provisionales (`status = "provisional"`, `positives = N`).
+     Los valores se copian en la tabla de abajo.
 - **Qué se versiona**: `config/thresholds.toml` y el CSV etiquetado con identificadores, URL,
   hashes de contenido y etiquetas, **sin el texto** de los documentos (por licencias). Los
   tests usan pares propios con texto de prueba escrito para los tests, no los reales.
-- **Recalibración**: se repite si cambian el modelo de embeddings o las fuentes de forma
-  importante. Cada recalibración actualiza la tabla.
+- **Recalibración**: se repite cuando los pares etiquetados sumen al menos 20 del mismo hecho
+  (previsto tras unas 4 semanas de recogidas diarias), y también si cambian el modelo de
+  embeddings o las fuentes de forma importante. Cada recalibración actualiza la tabla.
 
 ### Resultados de la calibración
 
-| Fecha | Pares (por tema) | same_fact | same_fact_window_days | same_origin | undetermined_low | F1 mismo hecho | Precisión mismo origen |
-|---|---|---|---|---|---|---|---|
-| Pendiente | — | — | — | — | — | — | — |
+| Fecha | Pares (por tema) | Positivos mismo hecho | same_fact | same_fact_window_days | Precisión / exhaustividad mismo hecho | Estado |
+|---|---|---|---|---|---|---|
+| 2026-12-28 | 150 (50 por tema: 30 por tramos + 20 vecinos) | 6 | 0,9168 | 4 | 0,35 / 1,00 | provisional |
+
+Advertencias de esa calibración: solo 6 positivos; los 6 pares más parecidos eran de hechos
+distintos; ningún umbral de mismo origen alcanzaba precisión 0,95 (mejor posible 0,30); ningún
+par etiquetado `no_se_sabe`. Por eso el origen pasa a decidirse por reglas y modelo (§8).
 
 ## 19. Comprobación previa de fuentes piloto (primera tarea de implementación)
 
