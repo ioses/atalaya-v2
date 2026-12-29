@@ -189,14 +189,14 @@ Antes de marcar cualquier tarea como `[X]`, aplica la skill `atalaya-verificacio
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T070 [P] [US4] Escribir tests/integration/test_scenarios.py con respuestas grabadas: escenarios 1–4 de la Historia 4; exactamente las cuatro combinaciones de polos; plausibilidad vacía tras generar; respuesta del modelo con combinaciones repetidas → error; modelo no disponible → 503 y nada guardado (SC-005); evidencia con instrucciones incrustadas no cambia ningún estado ni asigna plausibilidad (SC-010)
+- [X] T070 [P] [US4] Escribir tests/integration/test_scenarios.py con respuestas grabadas: escenarios 1–4 de la Historia 4; exactamente las cuatro combinaciones de polos; plausibilidad vacía tras generar; respuesta del modelo con combinaciones repetidas → error; modelo no disponible → 503 y nada guardado (SC-005); evidencia con instrucciones incrustadas no cambia ningún estado ni asigna plausibilidad (SC-010)
 
 ### Implementation for User Story 4
 
-- [ ] T071 [US4] Crear modelos y migración de escenarios en src/atalaya/db/models.py (data-model.md: scenarios.pole_a, scenarios.pole_b, scenarios.name, scenarios.narrative, scenarios.logic, scenarios.plausibility, scenarios.plausibility_justification, scenarios.status, scenario_sets.model_call_id, scenario_assumptions.text, scenario_assumptions.confidence, scenario_signposts.observable, scenario_signposts.threshold, scenario_signposts.tracking_source, scenario_signals)
-- [ ] T072 [US4] Implementar el prompt en src/atalaya/llm/prompts/propose_scenarios.py y el esquema `ScenarioSetProposal` con la validación de las cuatro combinaciones en src/atalaya/llm/schemas.py (contracts/llm-outputs.md §4)
-- [ ] T073 [US4] Completar src/atalaya/analysis/scenarios.py: generar, editar, añadir y eliminar supuestos e indicadores, y validar el conjunto con las reglas de FR-023 y FR-025
-- [ ] T074 [US4] Implementar src/atalaya/web/routes/scenarios.py según contracts/http-routes.md y la vista 2×2 en src/atalaya/web/templates/scenarios/
+- [X] T071 [US4] Crear modelos y migración de escenarios en src/atalaya/db/models.py (data-model.md: scenarios.pole_a, scenarios.pole_b, scenarios.name, scenarios.narrative, scenarios.logic, scenarios.plausibility, scenarios.plausibility_justification, scenarios.status, scenario_sets.model_call_id, scenario_assumptions.text, scenario_assumptions.confidence, scenario_signposts.observable, scenario_signposts.threshold, scenario_signposts.tracking_source, scenario_signals)
+- [X] T072 [US4] Implementar el prompt en src/atalaya/llm/prompts/propose_scenarios.py y el esquema `ScenarioSetProposal` con la validación de las cuatro combinaciones en src/atalaya/llm/schemas.py (contracts/llm-outputs.md §4)
+- [X] T073 [US4] Completar src/atalaya/analysis/scenarios.py: generar, editar, añadir y eliminar supuestos e indicadores, y validar el conjunto con las reglas de FR-023 y FR-025
+- [X] T074 [US4] Implementar src/atalaya/web/routes/scenarios.py según contracts/http-routes.md y la vista 2×2 en src/atalaya/web/templates/scenarios/
 
 **Checkpoint**: User Stories 3 y 4 producen un conjunto de escenarios validado
 

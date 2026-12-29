@@ -25,8 +25,10 @@ from atalaya.db.models import (
     ModelCall,
     ModelCallOutcome,
     Scenario,
+    ScenarioAssumption,
     ScenarioSet,
     ScenarioSetStatus,
+    ScenarioSignpost,
     ScenarioStatus,
     Signal,
     SignalStatus,
@@ -513,3 +515,42 @@ def test_instrucciones_incrustadas_no_asignan_plausibilidad_ni_cambian_estados(
     assert all(s.plausibility is None for s in world.scenarios())
     assert world.scenario_set.status == ScenarioSetStatus.DRAFT
     assert all(s.status == SignalStatus.ACCEPTED for s in world.signals)
+
+
+def test_no_se_valida_un_escenario_sin_indicador_de_alerta_temprana(
+    client: TestClient, db_session: Session, csrf_token: str
+) -> None:
+    """FR-023: la validación comprueba cada escenario aunque las rutas ya impidan quitar el último
+    indicador (por ejemplo, un escenario guardado antes o desde otro camino)."""
+    world = World(db_session)
+    for a, b in COMBOS:
+        scenario = Scenario(
+            set_id=world.scenario_set.id,
+            pole_a=a,
+            pole_b=b,
+            name=f"Mundo {a}{b}",
+            narrative="Narrativa.",
+            logic="Lógica.",
+            implications="",
+            plausibility=Level.MEDIUM,
+            plausibility_justification="Justificada.",
+            status=ScenarioStatus.DRAFT,
+        )
+        scenario.assumptions = [ScenarioAssumption(text="Supuesto.", confidence=Level.LOW)]
+        if (a, b) != (2, 1):
+            scenario.signposts = [
+                ScenarioSignpost(observable="Algo", threshold="2", tracking_source="BOE")
+            ]
+        db_session.add(scenario)
+    db_session.flush()
+
+    refused = client.post(
+        f"/scenario-sets/{world.scenario_set.id}/validate",
+        data={"csrf_token": csrf_token},
+        follow_redirects=False,
+    )
+
+    assert refused.status_code == 422
+    assert "«Mundo 21»: falta al menos un indicador de alerta temprana." in refused.text
+    db_session.expire_all()
+    assert world.scenario_set.status == ScenarioSetStatus.DRAFT

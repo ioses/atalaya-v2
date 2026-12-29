@@ -194,8 +194,24 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   indicadores y señales de apoyo (migración `0009` aplicada en la base real), prompt
   `propose_scenarios/1`, generación de los cuatro escenarios sin plausibilidad, edición con
   plausibilidad justificada, supuestos e indicadores (no se puede dejar un escenario sin ellos),
-  validación del conjunto y vista 2×2 (tests en tests/integration/test_scenarios.py, 8).
-  Pendiente: la primera generación real de escenarios.
+  validación del conjunto y vista 2×2 (tests en tests/integration/test_scenarios.py).
+- **Principio III incumplido y comprobación por mutaciones (2026-12-29)**: los 8 tests de
+  test_scenarios.py se escribieron después del código. Se comprobaron rompiendo a propósito, una
+  a una, las reglas que protegen (script de mutaciones; cada archivo se restauró y se comprobó
+  su hash). Resultado: las 8 mutaciones hacen fallar su test (plausibilidad por defecto,
+  combinaciones repetidas, fallo del modelo oculto, señal no enviada, plausibilidad sin
+  justificación, quitar el último supuesto, validar sin plausibilidad, resumen sin escapar). La
+  de "plausibilidad sin justificación" la para además la restricción de la base
+  (`ck_scenarios_plausibility_justified`). Una novena mutación, "validar sin indicador", **no la
+  detectaba ningún test**: se añadió `test_no_se_valida_un_escenario_sin_indicador_de_alerta_temprana`,
+  que falla con la mutación (303 en vez de 422) y pasa con el código. Desde ahora, test primero
+  siempre.
+- **Primera generación real de escenarios (2026-12-29)** por `POST /scenario-sets/{id}/generate`
+  con `claude-opus-5-5`: conjunto 3, Cuba (llamada 147, 8.906 + 5.352 tokens, 0,1427 $);
+  conjunto 1, Programa Marco (148, 6.207 + 5.133, 0,1275 $); conjunto 2, IA (149, 6.382 + 6.017,
+  0,1459 $). Total 0,4161 $; acumulado 2,1960 $. Doce escenarios en borrador, sin plausibilidad y
+  sin validar. T070–T074 marcadas.
+- **Skill atalaya-prospectiva**: impacto e incertidumbre pasan a la escala 1–5 de la spec 001.
 
 ## Para funcionalidades futuras
 
@@ -205,7 +221,20 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   `same_fact` = 0,9168 y nunca llegó a compararse: similitud del documento 233 (Granma) con los de
   la 22: 0,8919 (doc 203), 0,8709 (159), 0,8633 (165); entre centroides de las señales, 0,8997.
   Es la versión de una parte (instalación "civil" frente a "militar") del mismo hecho.
-- **Skill atalaya-prospectiva**: impacto e incertidumbre pasan a la escala 1–5 de la spec 001.
+
+### Ideas futuras (sin número de spec)
+
+- **Simulación «¿y si…?»**, después de cerrar la 001.
+  - Fase 1: escenarios ramificados.
+  - Fase 2: juego de crisis por turnos (piloto: EE. UU.–Cuba).
+  - Descartado: modelo numérico con probabilidades.
+  - Reglas a valorar para la constitución:
+    1. Lo simulado se marca siempre y nunca se mezcla con señales reales.
+    2. Cada actor tiene ficha de objetivos, recursos y líneas rojas, con fuentes.
+    3. Cada resultado enseña sus supuestos y reglas.
+    4. No predice: explora opciones y detecta qué señales vigilar.
+    5. Sus indicios nunca cuentan como evidencia ni suben la credibilidad de una señal.
+  - Paso previo: partida de prueba de Cuba en un chat, 4–5 turnos, sin programar.
 
 ## No verificado
 
@@ -252,6 +281,12 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
 - EUA permite solo uso no comercial: revisar si Atalaya pasa a uso comercial.
 
 ## Incidencias de datos
+
+- **Conjuntos de escenarios 1–3 con texto dañado (2026-12-29)**: la pregunta focal y los polos se
+  enviaron con curl desde Git Bash como argumentos y las letras con tilde se guardaron como
+  U+FFFD (p. ej. "Transici�n negociada"). El modelo recibió ese texto al generar los escenarios;
+  las narrativas responden a la pregunta y a los polos previstos. Pendiente de decisión del
+  analista: corregir el texto (no hay ruta para editar un conjunto) y si regenerar.
 
 - 2026-12-27: la recogida automática de arranque guardó 6 documentos del Federal Register solo con
   el resumen, antes de cambiar su mapeo al texto completo. Se borraron esos 6 documentos y sus 2
