@@ -1,0 +1,89 @@
+{% from "_macros.html" import error %}
+{% set levels = {"low": _("baja"), "medium": _("media"), "high": _("alta")} %}
+{% set editable = scenario.scenario_set.status.value == "draft" %}
+<article id="scenario-{{ scenario.id }}" class="escenario">
+  <h3>{{ scenario.name }} <small>· A{{ scenario.pole_a }} / B{{ scenario.pole_b }}</small></h3>
+  {{ error(scenario_errors, "set") }}
+  <p>{{ scenario.narrative }}</p>
+  <dl class="ficha">
+    <dt>{{ _("Lógica") }}</dt><dd>{{ scenario.logic }}</dd>
+    <dt>{{ _("Implicaciones") }}</dt><dd>{{ scenario.implications }}</dd>
+    <dt>{{ _("Plausibilidad") }}</dt>
+    <dd>{% if scenario.plausibility %}<strong>{{ levels[scenario.plausibility.value] }}</strong> — {{ scenario.plausibility_justification }}{% else %}<span class="aviso">{{ _("sin asignar") }}</span>{% endif %}</dd>
+    <dt>{{ _("Señales que lo apoyan") }}</dt>
+    <dd>{% if scenario.signals %}<ul>{% for signal in scenario.signals %}<li><a href="/signals/{{ signal.id }}">{{ signal.title }}</a></li>{% endfor %}</ul>{% else %}{{ _("ninguna") }}{% endif %}</dd>
+  </dl>
+
+  <h4>{{ _("Supuestos") }}</h4>
+  {{ error(scenario_errors, "assumption") }}
+  <ul>
+    {% for a in scenario.assumptions %}
+    <li>{{ a.text }} <small>({{ _("confianza %(level)s", level=levels[a.confidence.value]) }})</small>
+      {% if editable %}<button type="button" hx-delete="/assumptions/{{ a.id }}" hx-target="#scenario-{{ scenario.id }}" hx-swap="outerHTML">{{ _("Eliminar") }}</button>{% endif %}</li>
+    {% endfor %}
+  </ul>
+
+  <h4>{{ _("Indicadores de alerta temprana") }}</h4>
+  {{ error(scenario_errors, "signpost") }}
+  <table>
+    <thead><tr><th>{{ _("Qué se observa") }}</th><th>{{ _("Umbral") }}</th><th>{{ _("Dónde se sigue") }}</th><th></th></tr></thead>
+    <tbody>
+      {% for g in scenario.signposts %}
+      <tr><td>{{ g.observable }}</td><td>{{ g.threshold }}</td><td>{{ g.tracking_source }}</td>
+        <td>{% if editable %}<button type="button" hx-delete="/signposts/{{ g.id }}" hx-target="#scenario-{{ scenario.id }}" hx-swap="outerHTML">{{ _("Eliminar") }}</button>{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if editable %}
+  <details{% if scenario_errors %} open{% endif %}>
+    <summary>{{ _("Editar el escenario y su plausibilidad") }}</summary>
+    <form method="post" action="/scenarios/{{ scenario.id }}" hx-post="/scenarios/{{ scenario.id }}" hx-target="#scenario-{{ scenario.id }}" hx-swap="outerHTML">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>{{ _("Nombre") }} <input name="name" value="{{ scenario.name }}" required></label>
+      {{ error(scenario_errors, "name") }}
+      <label>{{ _("Narrativa") }} <textarea name="narrative" required>{{ scenario.narrative }}</textarea></label>
+      {{ error(scenario_errors, "narrative") }}
+      <label>{{ _("Lógica") }} <textarea name="logic" required>{{ scenario.logic }}</textarea></label>
+      {{ error(scenario_errors, "logic") }}
+      <label>{{ _("Implicaciones") }} <textarea name="implications">{{ scenario.implications }}</textarea></label>
+      <label>{{ _("Plausibilidad") }}
+        <select name="plausibility">
+          <option value="">—</option>
+          {% for value, label in levels.items() %}<option value="{{ value }}" {% if scenario.plausibility and scenario.plausibility.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      {{ error(scenario_errors, "plausibility") }}
+      <label>{{ _("Justificación de la plausibilidad") }} <textarea name="plausibility_justification">{{ scenario.plausibility_justification or "" }}</textarea></label>
+      {{ error(scenario_errors, "plausibility_justification") }}
+      <button type="submit">{{ _("Guardar") }}</button>
+    </form>
+  </details>
+  <details{% if scenario_errors.get("assumption_text") or scenario_errors.get("assumption_confidence") %} open{% endif %}>
+    <summary>{{ _("Añadir un supuesto") }}</summary>
+    <form method="post" action="/scenarios/{{ scenario.id }}/assumptions" hx-post="/scenarios/{{ scenario.id }}/assumptions" hx-target="#scenario-{{ scenario.id }}" hx-swap="outerHTML">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>{{ _("Supuesto") }} <textarea name="text" required></textarea></label>
+      {{ error(scenario_errors, "assumption_text") }}
+      <label>{{ _("Confianza") }}
+        <select name="confidence" required>{% for value, label in levels.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+      </label>
+      {{ error(scenario_errors, "assumption_confidence") }}
+      <button type="submit">{{ _("Añadir") }}</button>
+    </form>
+  </details>
+  <details{% if scenario_errors.get("signpost_observable") or scenario_errors.get("signpost_threshold") or scenario_errors.get("signpost_tracking_source") %} open{% endif %}>
+    <summary>{{ _("Añadir un indicador") }}</summary>
+    <form method="post" action="/scenarios/{{ scenario.id }}/signposts" hx-post="/scenarios/{{ scenario.id }}/signposts" hx-target="#scenario-{{ scenario.id }}" hx-swap="outerHTML">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>{{ _("Qué se observa") }} <input name="observable" required></label>
+      {{ error(scenario_errors, "signpost_observable") }}
+      <label>{{ _("Umbral") }} <input name="threshold" required></label>
+      {{ error(scenario_errors, "signpost_threshold") }}
+      <label>{{ _("Dónde se sigue") }} <input name="tracking_source" required></label>
+      {{ error(scenario_errors, "signpost_tracking_source") }}
+      <button type="submit">{{ _("Añadir") }}</button>
+    </form>
+  </details>
+  {% endif %}
+</article>

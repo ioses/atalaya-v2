@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Escenario 2×2") }}{% endblock %}
+{% block content %}
+  <p><a href="/topics/{{ topic.id }}/drivers">← {{ _("Drivers de %(topic)s", topic=topic.name) }}</a></p>
+  <h1>{{ scenario_set.focal_question }}</h1>
+  <p>{{ _("Horizonte") }}: {{ scenario_set.horizon_year }} · {{ _("Borrador") if scenario_set.status.value == "draft" else _("Validado") }}</p>
+  {% if scenario_set.correlation_warning %}
+  <p class="aviso" role="alert">{{ _("Los dos ejes comparten más de la mitad de las señales de apoyo de uno de ellos: los cuatro escenarios pueden reducirse a dos. Puedes continuar o elegir otros ejes.") }}</p>
+  {% endif %}
+  <table>
+    <thead><tr><th>{{ _("Eje") }}</th><th>{{ _("Incertidumbre crítica") }}</th><th>{{ _("Polo 1") }}</th><th>{{ _("Polo 2") }}</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>{{ scenario_set.axis_a.name }}</td><td>{{ scenario_set.axis_a_pole_1 }}</td><td>{{ scenario_set.axis_a_pole_2 }}</td></tr>
+      <tr><td>B</td><td>{{ scenario_set.axis_b.name }}</td><td>{{ scenario_set.axis_b_pole_1 }}</td><td>{{ scenario_set.axis_b_pole_2 }}</td></tr>
+    </tbody>
+  </table>
+
+  {% if errors %}
+  <ul class="errores" role="alert">
+    {% for message in errors.values() %}<li class="error">{{ _(message.msgid, **message.params) }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if not scenario_set.scenarios %}
+  <form method="post" action="/scenario-sets/{{ scenario_set.id }}/generate">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <p>{{ _("El sistema propone los cuatro escenarios, sin plausibilidad: la asignas tú con una justificación.") }}</p>
+    <button type="submit">{{ _("Generar los cuatro escenarios") }}</button>
+  </form>
+  {% else %}
+  <h2>{{ _("Matriz 2×2") }}</h2>
+  <table class="matriz">
+    <thead>
+      <tr><th></th><th>A1 · {{ scenario_set.axis_a_pole_1 }}</th><th>A2 · {{ scenario_set.axis_a_pole_2 }}</th></tr>
+    </thead>
+    <tbody>
+      {% for b, pole_b in ((1, scenario_set.axis_b_pole_1), (2, scenario_set.axis_b_pole_2)) %}
+      <tr>
+        <th>B{{ b }} · {{ pole_b }}</th>
+        {% for a in (1, 2) %}{% set sc = cells.get((a, b)) %}
+        <td>{% if sc %}<a href="#scenario-{{ sc.id }}">{{ sc.name }}</a>{% endif %}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% for scenario in scenario_set.scenarios %}
+    {% include "scenarios/_scenario.html" %}
+  {% endfor %}
+
+  {% if scenario_set.status.value == "draft" %}
+  <form method="post" action="/scenario-sets/{{ scenario_set.id }}/validate">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit">{{ _("Validar el conjunto") }}</button>
+  </form>
+  {% endif %}
+  {% endif %}
+{% endblock %}

@@ -4,7 +4,7 @@ escenarios"). Los servicios validan antes de cambiar nada: un 422 no deja cambio
 
 from __future__ import annotations
 
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
@@ -190,15 +190,3 @@ async def new_scenario_set(request: Request, topic_id: int, session: SessionDep)
         )
     session.commit()
     return RedirectResponse(f"/scenario-sets/{scenario_set.id}", status_code=303)
-
-
-@router.get("/scenario-sets/{set_id}", response_class=HTMLResponse)
-def show_scenario_set(request: Request, set_id: int, session: SessionDep) -> HTMLResponse:
-    scenario_set = session.get(ScenarioSet, set_id)
-    if scenario_set is None:
-        raise HTTPException(status_code=404)
-    context: dict[str, Any] = {
-        "scenario_set": scenario_set,
-        "topic": _get_topic(session, scenario_set.topic_id),
-    }
-    return render(request, "drivers/scenario_set.html", context)

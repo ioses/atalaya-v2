@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 
 from atalaya.config import Purpose, Settings
 from atalaya.db.models import (
+    AuthoredBy,
     Channel,
     CollectionKind,
     CollectionRun,
@@ -393,7 +394,11 @@ def test_aceptar_descartar_y_corregir_credibilidad(
 
     accepted = client.post(
         f"/signals/{first.id}/accept",
-        data={"csrf_token": csrf_token, "credibility": "3"},
+        data={
+            "csrf_token": csrf_token,
+            "credibility": "3",
+            "credibility_justification": "Solo un medio lo cuenta.",
+        },
         headers={"HX-Request": "true"},
     )
     assert accepted.status_code == 200 and "Aceptada" in accepted.text
@@ -411,6 +416,83 @@ def test_aceptar_descartar_y_corregir_credibilidad(
     assert (
         client.post(
             f"/signals/{first.id}/accept", data={"csrf_token": csrf_token, "credibility": "9"}
+        ).status_code
+        == 422
+    )
+
+
+def test_cambiar_la_credibilidad_exige_justificacion_del_analista(
+    client: TestClient,
+    db_session: Session,
+    csrf_token: str,
+    respx_mock: respx.MockRouter,
+    llm: AnthropicMock,
+) -> None:
+    """FR-017b: el cambio de credibilidad lleva una justificación del analista que sustituye a
+    la del modelo y queda marcada como suya; sin ella no cambia nada."""
+    world = World(db_session)
+    world.doc(fact=1, source=0)
+    anthropic_world(llm)
+    _empty_feeds(respx_mock, world)
+    _collect(client, world, csrf_token)
+    [signal] = _signals(world)
+    model_text = signal.credibility_justification
+    assert signal.credibility == 2
+    assert signal.credibility_justification_by == AuthoredBy.SYSTEM
+
+    # Al aceptar: cambiar sin justificación → 422 y nada cambia.
+    refused = client.post(
+        f"/signals/{signal.id}/accept",
+        data={"csrf_token": csrf_token, "credibility": "4", "credibility_justification": "  "},
+    )
+    assert refused.status_code == 422
+    assert "Explica por qué cambias la credibilidad." in refused.text
+    db_session.expire_all()
+    assert (signal.status, signal.credibility) == (SignalStatus.PROPOSED, 2)
+    assert signal.credibility_justification == model_text
+
+    # Aceptar sin cambiar la credibilidad no pide justificación ni toca la del modelo.
+    client.post(f"/signals/{signal.id}/accept", data={"csrf_token": csrf_token, "credibility": "2"})
+    db_session.expire_all()
+    assert signal.status == SignalStatus.ACCEPTED
+    assert signal.credibility_justification == model_text
+
+    # En una señal ya aceptada: ruta propia para corregir la credibilidad.
+    missing = client.post(
+        f"/signals/{signal.id}/credibility", data={"csrf_token": csrf_token, "credibility": "1"}
+    )
+    assert missing.status_code == 422
+    db_session.expire_all()
+    assert signal.credibility == 2
+
+    text = "Confirmada por dos fuentes de bandos opuestos."
+    changed = client.post(
+        f"/signals/{signal.id}/credibility",
+        data={"csrf_token": csrf_token, "credibility": "1", "credibility_justification": text},
+        follow_redirects=False,
+    )
+    assert changed.status_code == 303
+    db_session.expire_all()
+    assert signal.credibility == 1
+    assert signal.credibility_justification == text
+    assert signal.credibility_justification_by == AuthoredBy.ANALYST
+    detail = client.get(f"/signals/{signal.id}").text
+    assert text in detail and "escrita por el analista" in detail
+    assert model_text not in detail
+
+    # Credibilidad fuera de rango o señal descartada.
+    assert (
+        client.post(
+            f"/signals/{signal.id}/credibility",
+            data={"csrf_token": csrf_token, "credibility": "7", "credibility_justification": text},
+        ).status_code
+        == 422
+    )
+    client.post(f"/signals/{signal.id}/discard", data={"csrf_token": csrf_token})
+    assert (
+        client.post(
+            f"/signals/{signal.id}/credibility",
+            data={"csrf_token": csrf_token, "credibility": "3", "credibility_justification": text},
         ).status_code
         == 422
     )

@@ -153,6 +153,7 @@ Antes de marcar cualquier tarea como `[X]`, aplica la skill `atalaya-verificacio
 - [X] T061 [US2] Implementar los prompts versionados en src/atalaya/llm/prompts/propose_signals.py y src/atalaya/llm/prompts/compare_documents.py y los esquemas `SignalProposal` y `PairAssessment` en src/atalaya/llm/schemas.py, con su validación de dominio (contracts/llm-outputs.md §1 y §2); `compare_documents` usa la configuración de modelo y esfuerzo de señales
 - [X] T062 [US2] Implementar src/atalaya/signals/service.py: proponer tras la recogida (también con documentos guardados que aún no tienen señal), aceptar, descartar, revisar evidencia nueva, crear señal del analista (≥ 1 documento del tema) y añadir evidencia con las transiciones de data-model.md §3
 - [X] T063 [US2] Implementar src/atalaya/web/routes/signals.py según contracts/http-routes.md, "Recogida y señales", y las plantillas src/atalaya/web/templates/signals/; añadir a la vista del tema los avisos de fuente dominante, fuentes degradadas y señales pendientes de revisión
+- [X] T063a [US2] Justificación del analista al cambiar la credibilidad (FR-017b): columna signals.credibility_justification_by (data-model.md, migración 0008), regla en src/atalaya/signals/service.py, `POST /signals/{id}/credibility` y campos en src/atalaya/web/templates/signals/; test en tests/integration/test_signals.py
 
 **Checkpoint**: User Stories 1 y 2 funcionan; el radar trazable es utilizable
 

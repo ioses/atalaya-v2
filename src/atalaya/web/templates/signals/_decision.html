@@ -6,7 +6,7 @@
   {% if signal.status.value == "discarded" and signal.new_evidence_since_decision %}
   <p class="aviso">{{ _("%(n)s evidencias nuevas desde la decisión", n=signal.new_evidence_since_decision) }}</p>
   {% endif %}
-  {{ error(errors, "credibility") }}{{ error(errors, "action") }}
+  {{ error(errors, "credibility") }}{{ error(errors, "credibility_justification") }}{{ error(errors, "action") }}
   {% if signal.status.value == "proposed" %}
   <form method="post" action="/signals/{{ signal.id }}/accept" hx-post="/signals/{{ signal.id }}/accept" hx-target="#decision-{{ signal.id }}" hx-swap="outerHTML">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -15,6 +15,9 @@
         <option value="">—</option>
         {% for n in range(1, 7) %}<option value="{{ n }}">{{ credibility_label(n) }}</option>{% endfor %}
       </select>
+    </label>
+    <label>{{ _("Justificación del cambio de credibilidad (obligatoria si la cambias)") }}
+      <textarea name="credibility_justification"></textarea>
     </label>
     <button type="submit">{{ _("Aceptar") }}</button>
   </form>
@@ -28,8 +31,25 @@
         {% for n in range(1, 7) %}<option value="{{ n }}">{{ credibility_label(n) }}</option>{% endfor %}
       </select>
     </label>
+    <label>{{ _("Justificación del cambio de credibilidad (obligatoria si la cambias)") }}
+      <textarea name="credibility_justification"></textarea>
+    </label>
     <button type="submit" name="action" value="confirm">{{ _("Confirmar la evidencia nueva") }}</button>
     <button type="submit" name="action" value="discard">{{ _("Descartar la señal") }}</button>
+  </form>
+  {% endif %}
+  {% if signal.status.value == "accepted" and not signal.needs_review %}
+  <form method="post" action="/signals/{{ signal.id }}/credibility" hx-post="/signals/{{ signal.id }}/credibility" hx-target="#decision-{{ signal.id }}" hx-swap="outerHTML">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>{{ _("Credibilidad") }}
+      <select name="credibility">
+        {% for n in range(1, 7) %}<option value="{{ n }}" {% if n == signal.credibility %}selected{% endif %}>{{ credibility_label(n) }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{{ _("Justificación del analista") }}
+      <textarea name="credibility_justification" required></textarea>
+    </label>
+    <button type="submit">{{ _("Corregir la credibilidad") }}</button>
   </form>
   {% endif %}
   {% if signal.status.value != "discarded" and not signal.needs_review %}

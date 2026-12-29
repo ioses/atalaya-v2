@@ -22,6 +22,7 @@ from atalaya.web.routes import (
     health,
     lang,
     model_calls,
+    scenarios,
     signals,
     sources,
     topics,
@@ -78,6 +79,7 @@ def create_app(
     app.include_router(collection.router)
     app.include_router(signals.router)
     app.include_router(drivers.router)
+    app.include_router(scenarios.router)
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_errors(request: Request, exc: StarletteHTTPException) -> Response:

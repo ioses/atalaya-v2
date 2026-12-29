@@ -394,6 +394,10 @@ y consultar la instantánea del informe.
 - **FR-016**: La fiabilidad de la fuente y la credibilidad de la información MUST registrarse y
   mostrarse por separado, nunca combinadas en un solo valor.
 - **FR-017**: El analista MUST poder aceptar o descartar cada señal y corregir su credibilidad.
+- **FR-017b**: Cuando el analista cambia la credibilidad de una señal (al aceptarla, al revisar
+  su evidencia nueva o después, si ya está aceptada), MUST escribir una justificación propia. Esa
+  justificación sustituye a la del modelo y se muestra marcada como escrita por el analista. Sin
+  ella el cambio se rechaza y la señal no cambia.
 - **FR-017a**: El analista MUST poder crear una señal a partir de uno o varios documentos ya
   recogidos del tema, indicando su justificación, su dimensión STEEP+ y su credibilidad (1–6).
   La señal queda aceptada, identificada como creada por el analista, y no cuenta para el límite

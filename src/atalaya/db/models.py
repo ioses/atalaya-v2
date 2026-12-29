@@ -494,6 +494,10 @@ class Signal(TimestampedTable, Base):
     steep_tie: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
     credibility: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     credibility_justification: Mapped[str] = mapped_column(Text, nullable=False)
+    # Quién escribió la justificación de la credibilidad: el sistema o el analista (FR-017b).
+    credibility_justification_by: Mapped[AuthoredBy] = mapped_column(
+        pg_enum(AuthoredBy, "authored_by"), nullable=False, server_default="system"
+    )
     independent_origins: Mapped[int] = mapped_column(Integer, nullable=False)
     undetermined_origins: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     relevance: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -634,3 +638,107 @@ class ScenarioSet(TimestampedTable, Base):
 
     axis_a: Mapped[Driver] = relationship(foreign_keys=[axis_a_driver_id])
     axis_b: Mapped[Driver] = relationship(foreign_keys=[axis_b_driver_id])
+    scenarios: Mapped[list[Scenario]] = relationship(
+        back_populates="scenario_set",
+        cascade="all, delete-orphan",
+        order_by="(Scenario.pole_a, Scenario.pole_b)",
+    )
+
+
+# --- Escenarios (Historia 4; data-model.md §4) --------------------------------------------
+
+
+class Level(StrEnum):
+    """Nivel ordinal para plausibilidad y confianza: bajo, medio, alto."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
+class ScenarioStatus(StrEnum):
+    DRAFT = "draft"
+    VALIDATED = "validated"
+
+
+scenario_signals = Table(
+    "scenario_signals",
+    Base.metadata,
+    Column(
+        "scenario_id", BigInteger, ForeignKey("scenarios.id", ondelete="CASCADE"), primary_key=True
+    ),
+    Column("signal_id", BigInteger, ForeignKey("signals.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+class Scenario(TimestampedTable, Base):
+    """Uno de los cuatro escenarios del 2×2: una combinación de polos (FR-022, FR-025)."""
+
+    __tablename__ = "scenarios"
+    __table_args__ = (
+        UniqueConstraint("set_id", "pole_a", "pole_b", name="uq_scenarios_poles"),
+        CheckConstraint("pole_a IN (1, 2) AND pole_b IN (1, 2)", name="ck_scenarios_poles"),
+        CheckConstraint(
+            "plausibility IS NULL OR btrim(coalesce(plausibility_justification, '')) <> ''",
+            name="ck_scenarios_plausibility_justified",
+        ),
+    )
+
+    set_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("scenario_sets.id", ondelete="CASCADE"), nullable=False
+    )
+    pole_a: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    pole_b: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    narrative: Mapped[str] = mapped_column(Text, nullable=False)
+    logic: Mapped[str] = mapped_column(Text, nullable=False)
+    implications: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
+    # Sin valor por defecto: la asigna el analista con justificación (FR-025).
+    plausibility: Mapped[Level | None] = mapped_column(pg_enum(Level, "level"), nullable=True)
+    plausibility_justification: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[ScenarioStatus] = mapped_column(
+        pg_enum(ScenarioStatus, "scenario_status"), nullable=False
+    )
+
+    scenario_set: Mapped[ScenarioSet] = relationship(back_populates="scenarios")
+    assumptions: Mapped[list[ScenarioAssumption]] = relationship(
+        back_populates="scenario", cascade="all, delete-orphan", order_by="ScenarioAssumption.id"
+    )
+    signposts: Mapped[list[ScenarioSignpost]] = relationship(
+        back_populates="scenario", cascade="all, delete-orphan", order_by="ScenarioSignpost.id"
+    )
+    signals: Mapped[list[Signal]] = relationship(secondary=scenario_signals, order_by="Signal.id")
+
+
+class ScenarioAssumption(TimestampedTable, Base):
+    __tablename__ = "scenario_assumptions"
+    __table_args__ = (CheckConstraint("btrim(text) <> ''", name="ck_scenario_assumptions_text"),)
+
+    scenario_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("scenarios.id", ondelete="CASCADE"), nullable=False
+    )
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    confidence: Mapped[Level] = mapped_column(pg_enum(Level, "level"), nullable=False)
+
+    scenario: Mapped[Scenario] = relationship(back_populates="assumptions")
+
+
+class ScenarioSignpost(TimestampedTable, Base):
+    """Indicador de alerta temprana: qué se observa, umbral y dónde se sigue (FR-024)."""
+
+    __tablename__ = "scenario_signposts"
+    __table_args__ = (
+        CheckConstraint(
+            "btrim(observable) <> '' AND btrim(threshold) <> '' AND btrim(tracking_source) <> ''",
+            name="ck_scenario_signposts_fields",
+        ),
+    )
+
+    scenario_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("scenarios.id", ondelete="CASCADE"), nullable=False
+    )
+    observable: Mapped[str] = mapped_column(Text, nullable=False)
+    threshold: Mapped[str] = mapped_column(Text, nullable=False)
+    tracking_source: Mapped[str] = mapped_column(Text, nullable=False)
+
+    scenario: Mapped[Scenario] = relationship(back_populates="signposts")

@@ -78,3 +78,46 @@ class DriverProposal(StructuredOutput):
 
 class DriverProposalList(StructuredOutput):
     drivers: list[DriverProposal] = Field(min_length=1, max_length=12)
+
+
+# --- Historia 4 (contracts/llm-outputs.md §4) ----------------------------------------------
+
+Confidence = Literal["low", "medium", "high"]
+
+
+class AssumptionProposal(StructuredOutput):
+    text: str = Field(min_length=1)
+    confidence: Confidence
+
+
+class SignpostProposal(StructuredOutput):
+    """Indicador de alerta temprana: qué se observa, umbral y dónde se sigue (FR-024)."""
+
+    observable: str = Field(min_length=1)
+    threshold: str = Field(min_length=1)
+    tracking_source: str = Field(min_length=1)
+
+
+class ScenarioProposal(StructuredOutput):
+    """Un escenario para una combinación de polos. Sin plausibilidad: la asigna el analista."""
+
+    pole_a: Literal[1, 2]
+    pole_b: Literal[1, 2]
+    name: str = Field(min_length=1, max_length=200)
+    narrative: str = Field(min_length=1)
+    logic: str = Field(min_length=1)
+    implications: str = Field(min_length=1)
+    assumptions: list[AssumptionProposal] = Field(min_length=1)
+    signposts: list[SignpostProposal] = Field(min_length=1)
+    supporting_signal_ids: list[int]
+
+
+class ScenarioSetProposal(StructuredOutput):
+    scenarios: list[ScenarioProposal] = Field(min_length=4, max_length=4)
+
+    @model_validator(mode="after")
+    def _four_combinations(self) -> ScenarioSetProposal:
+        combos = {(s.pole_a, s.pole_b) for s in self.scenarios}
+        if combos != {(1, 1), (1, 2), (2, 1), (2, 2)}:
+            raise ValueError("las cuatro combinaciones de polos deben aparecer una vez cada una")
+        return self

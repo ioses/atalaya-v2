@@ -114,8 +114,17 @@ ScenarioProposal
   supporting_signal_ids: list[int]
 ```
 
-Validación de dominio: las 4 combinaciones de polos aparecen una vez cada una. El esquema no
-tiene campo de plausibilidad: la asigna siempre el analista (FR-025).
+Entrada (`PROMPT_VERSION = "propose_scenarios/1"`): tema, pregunta focal, horizonte, los dos
+ejes con sus polos numerados, los demás drivers validados del tema (los de impacto alto e
+incertidumbre baja se tratan como elementos predeterminados, presentes en los cuatro escenarios)
+y las señales aceptadas como en §3. Drivers y señales van dentro de `<driver_no_fiable …>` y
+`<senal_no_fiable …>` con su texto escapado.
+
+Validación de dominio: las 4 combinaciones de polos aparecen una vez cada una (si no, el esquema
+falla y la llamada queda como error); todo `supporting_signal_id` MUST estar entre las señales
+enviadas (si no, `invalid_reference`). En ambos casos no se guarda ningún escenario y la ruta
+responde `503`. El esquema no tiene campo de plausibilidad: la asigna siempre el analista
+(FR-025). Un conjunto que ya tiene escenarios no se vuelve a generar (`422`).
 
 ## 5. `generate_report`
 

@@ -30,7 +30,8 @@
     <dt>{{ _("Dimensión STEEP+") }}</dt>
     <dd>{{ steep_label(signal.steep_primary.value) }}{% for s in signal.steep_secondary %}, {{ steep_label(s) }}{% endfor %}
       {% if signal.steep_tie %}<span class="aviso">{{ _("empate entre dimensiones: elige la principal") }}</span>{% endif %}</dd>
-    <dt>{{ _("Justificación de la credibilidad") }}</dt><dd>{{ signal.credibility_justification }}</dd>
+    <dt>{{ _("Justificación de la credibilidad") }}</dt><dd>{{ signal.credibility_justification }}
+      {% if signal.credibility_justification_by.value == "analyst" %}<small class="autor">({{ _("escrita por el analista") }})</small>{% endif %}</dd>
     <dt>{{ _("Orígenes independientes") }}</dt>
     <dd>{{ signal.independent_origins }}{% if signal.undetermined_origins %} ({{ _("%(n)s indeterminados, contados como uno", n=signal.undetermined_origins) }}){% endif %}</dd>
   </dl>

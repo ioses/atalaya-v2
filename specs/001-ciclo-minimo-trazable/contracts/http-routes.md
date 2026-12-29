@@ -42,9 +42,10 @@ Reglas comunes:
 | `GET /topics/{id}/runs/{run_id}` | Resultado por fuente: guardados, descartados, duplicados, bloqueados por robots.txt, errores; estado de propuesta de señales (incluido "umbrales sin calibrar" o "modelo no disponible") | HTML |
 | `GET /topics/{id}/signals?status=proposed\|accepted\|discarded\|review` | Lista de señales con credibilidad, orígenes independientes, marca de posible señal débil y evidencias | HTML |
 | `GET /signals/{id}` | Detalle: justificación, evidencias (con marca de no revisada), credibilidad y fiabilidad por separado | HTML |
-| `POST /signals/{id}/accept` | Acepta (y opcionalmente corrige credibilidad) | fragmento HTMX |
+| `POST /signals/{id}/accept` | Acepta (y opcionalmente corrige credibilidad, con `credibility_justification` si la cambia) | fragmento HTMX; `422` si cambia la credibilidad sin justificación |
+| `POST /signals/{id}/credibility` | Corrige la credibilidad de una señal aceptada: `credibility` y `credibility_justification` obligatorias (FR-017b) | fragmento HTMX; `422` sin justificación, fuera de 1–6 o si la señal no está aceptada |
 | `POST /signals/{id}/discard` | Descarta | fragmento HTMX |
-| `POST /signals/{id}/review` | Revisa evidencia nueva: `confirm` (marca evidencias como revisadas, puede corregir credibilidad) o `discard` | fragmento HTMX |
+| `POST /signals/{id}/review` | Revisa evidencia nueva: `confirm` (marca evidencias como revisadas, puede corregir credibilidad con justificación, FR-017b) o `discard` | fragmento HTMX |
 | `GET /topics/{id}/documents` | Documentos recogidos del tema (para crear señales) | HTML |
 | `POST /topics/{id}/signals` | Crea señal del analista con ≥ 1 documento del tema, justificación, STEEP+ y credibilidad | `303`; `422` sin documento o sin justificación |
 
@@ -57,12 +58,12 @@ Reglas comunes:
 | `POST /drivers/{id}` | Edita (impacto e incertidumbre 1–5 con justificación) | fragmento |
 | `POST /drivers/{id}/validate`, `POST /drivers/{id}/reject` | Cambia estado | fragmento |
 | `POST /topics/{id}/scenario-sets` | Crea conjunto: pregunta focal, horizonte, dos drivers validados y sus cuatro polos | `303`; `422` si falta un polo; incluye aviso de correlación si aplica |
-| `POST /scenario-sets/{id}/generate` | Genera los 4 escenarios propuestos (sin plausibilidad) | `303`; `503` si falla el modelo |
+| `POST /scenario-sets/{id}/generate` | Genera los 4 escenarios propuestos (sin plausibilidad) | `303`; `503` si falla el modelo; `422` si el conjunto ya tiene escenarios o está validado |
 | `GET /scenario-sets/{id}` | Vista 2×2 | HTML |
-| `POST /scenarios/{id}` | Edita narrativa, lógica, implicaciones, plausibilidad + justificación | fragmento; `422` si plausibilidad sin justificación |
-| `POST /scenarios/{id}/assumptions`, `POST /scenarios/{id}/signposts` | Añade supuesto o indicador | fragmento |
-| `DELETE /assumptions/{id}`, `DELETE /signposts/{id}` | Elimina | fragmento |
-| `POST /scenario-sets/{id}/validate` | Valida el conjunto | `303`; `422` si algún escenario no cumple FR-023/FR-025 |
+| `POST /scenarios/{id}` | Edita nombre, narrativa, lógica, implicaciones, plausibilidad (`low`, `medium`, `high` o vacía) + justificación | fragmento; `422` si plausibilidad sin justificación, si falta nombre, narrativa o lógica, o si el conjunto está validado |
+| `POST /scenarios/{id}/assumptions`, `POST /scenarios/{id}/signposts` | Añade supuesto (texto y confianza) o indicador (observable, umbral y fuente de seguimiento) | fragmento; `422` si falta algún campo |
+| `DELETE /assumptions/{id}`, `DELETE /signposts/{id}` | Elimina (token CSRF en la cabecera) | fragmento; `422` si es el último supuesto o indicador del escenario (FR-023) |
+| `POST /scenario-sets/{id}/validate` | Valida el conjunto; validado, ya no se modifica | `303`; `422` si algún escenario no cumple FR-023/FR-025, indicando qué le falta a cada uno |
 
 ## Informes (Historia 5)
 

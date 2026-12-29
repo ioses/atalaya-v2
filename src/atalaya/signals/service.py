@@ -416,10 +416,31 @@ class SignalService:
             raise InvalidSignal({"credibility": Message(N_("La credibilidad va de 1 a 6."))})
         return value
 
-    def accept(self, signal: Signal, credibility: str | None) -> None:
+    def _apply_credibility(
+        self, signal: Signal, credibility: str | None, justification: str | None
+    ) -> None:
+        """FR-017b: cambiar la credibilidad exige una justificación del analista, que sustituye
+        a la del modelo y queda marcada como suya. No modifica nada si la validación falla."""
         value = self._credibility(credibility)
+        text = (justification or "").strip()
+        if value is not None and value != signal.credibility and not text:
+            raise InvalidSignal(
+                {
+                    "credibility_justification": Message(
+                        N_("Explica por qué cambias la credibilidad.")
+                    )
+                }
+            )
         if value is not None:
             signal.credibility = value
+        if text:
+            signal.credibility_justification = text
+            signal.credibility_justification_by = AuthoredBy.ANALYST
+
+    def accept(
+        self, signal: Signal, credibility: str | None, justification: str | None = None
+    ) -> None:
+        self._apply_credibility(signal, credibility, justification)
         signal.status = SignalStatus.ACCEPTED
         signal.decided_at = self._now
         signal.new_evidence_since_decision = 0
@@ -432,11 +453,41 @@ class SignalService:
         signal.new_evidence_since_decision = 0
         self._session.flush()
 
-    def review(self, signal: Signal, action: str, credibility: str | None) -> None:
+    def correct_credibility(
+        self, signal: Signal, credibility: str | None, justification: str | None
+    ) -> None:
+        """Corrige la credibilidad de una señal ya aceptada (FR-017, FR-017b)."""
+        if signal.status != SignalStatus.ACCEPTED:
+            raise InvalidSignal(
+                {
+                    "credibility": Message(
+                        N_("Solo se corrige la credibilidad de señales aceptadas.")
+                    )
+                }
+            )
+        if self._credibility(credibility) is None:
+            raise InvalidSignal({"credibility": Message(N_("La credibilidad va de 1 a 6."))})
+        if not (justification or "").strip():
+            raise InvalidSignal(
+                {
+                    "credibility_justification": Message(
+                        N_("Explica por qué cambias la credibilidad.")
+                    )
+                }
+            )
+        self._apply_credibility(signal, credibility, justification)
+        signal.decided_at = self._now
+        self._session.flush()
+
+    def review(
+        self,
+        signal: Signal,
+        action: str,
+        credibility: str | None,
+        justification: str | None = None,
+    ) -> None:
         if action == "confirm":
-            value = self._credibility(credibility)
-            if value is not None:
-                signal.credibility = value
+            self._apply_credibility(signal, credibility, justification)
             for evidence in signal.evidence:
                 evidence.reviewed = True
             signal.needs_review = False

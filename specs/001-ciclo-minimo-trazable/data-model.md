@@ -176,7 +176,8 @@ par y no se recalcula.
 | steep_secondary | enum[] | |
 | steep_tie | bool | `true` si el modelo indica empate entre dimensiones: la señal se marca para que el analista elija la dimensión principal, sin forzarla (principio VII) |
 | credibility | smallint 1–6 | obligatorio (BD `CHECK`) |
-| credibility_justification | text | obligatorio; incluye nº de orígenes y casos indeterminados |
+| credibility_justification | text | obligatorio; la del sistema incluye nº de orígenes y casos indeterminados; si el analista cambia la credibilidad, la sustituye su texto literal (FR-017b) |
+| credibility_justification_by | enum `system`, `analyst` | quién escribió la justificación de la credibilidad; por defecto `system` |
 | independent_origins | int | calculado |
 | undetermined_origins | int | calculado: cuántos de esos orígenes son indeterminados (contados como uno); aparece en la justificación de la credibilidad |
 | relevance, novelty | real 0–1 | calculados |
@@ -257,7 +258,7 @@ Regla FR-021: con S(a) y S(b) las señales de apoyo de cada eje, aviso si
 | plausibility | enum `low`, `medium`, `high` | `NULL` hasta que la asigne el analista; sin valor por defecto — FR-025 |
 | plausibility_justification | text | obligatorio si hay plausibilidad (BD `CHECK`) |
 | implications | text | |
-| status | enum `draft`, `validated` | validar exige ≥ 1 supuesto, ≥ 1 indicador y plausibilidad |
+| status | enum `draft`, `validated` | validar exige ≥ 1 supuesto, ≥ 1 indicador y plausibilidad ; no se puede eliminar el último supuesto ni el último indicador; un conjunto validado ya no se modifica |
 
 ### scenario_assumptions
 

@@ -183,6 +183,19 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   conjuntos de escenarios no se han creado: falta la pregunta focal de cada tema.
 - **Drivers de Cuba (2026-12-29)**: 7 propuestos (12–18) con las 11 señales aceptadas; llamada
   146, 6.869 + 1.916 tokens, 0,0658 $. Gasto total acumulado: 1,7799 $.
+- **Justificación del analista al cambiar la credibilidad (FR-017b, T063a)**: migración `0008`
+  aplicada; ruta `POST /signals/{id}/credibility`. Aplicada a la señal 22 (credibilidad 1,
+  justificación del analista). Las señales cuya credibilidad cambió el analista antes de esta
+  regla no tienen justificación propia; no queda registro de cuáles eran, salvo la 22.
+- **Drivers 12–18 validados y tres conjuntos creados (2026-12-29)**: conjunto 1 (Programa Marco,
+  ejes 3 y 2), 2 (IA, ejes 9 y 6) y 3 (Cuba, ejes 12 y 14). Ninguno con aviso FR-021; el de Cuba
+  es el caso límite (comparten 2 de 4 señales), elegido a sabiendas por el analista.
+- **Historia 4, código (2026-12-29)**, 199 passed, ruff y mypy limpios: escenarios, supuestos,
+  indicadores y señales de apoyo (migración `0009` aplicada en la base real), prompt
+  `propose_scenarios/1`, generación de los cuatro escenarios sin plausibilidad, edición con
+  plausibilidad justificada, supuestos e indicadores (no se puede dejar un escenario sin ellos),
+  validación del conjunto y vista 2×2 (tests en tests/integration/test_scenarios.py, 8).
+  Pendiente: la primera generación real de escenarios.
 
 ## Para funcionalidades futuras
 
@@ -195,6 +208,12 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
 - **Skill atalaya-prospectiva**: impacto e incertidumbre pasan a la escala 1–5 de la spec 001.
 
 ## No verificado
+
+- **Catálogo inglés**: el script de regeneración copiaba el texto español en los mensajes nuevos
+  del catálogo inglés y los contaba como traducidos, así que el "0 sin traducir" de la Historia 3
+  no era cierto. Unos 120 mensajes de las Historias 1 y 2 siguen en español en `en/messages.po`
+  (ya lo estaban en el último commit). Los de la Historia 3 y 4 sí están traducidos. Es parte de
+  T087, que bloquea el cierre.
 
 - **Señal 30** (descartada): sus documentos sí mencionan el bombardeo (D152.S1, D166.S10), pero
   como antecedente; su hecho propio eran las declaraciones posteriores. La validación de citas

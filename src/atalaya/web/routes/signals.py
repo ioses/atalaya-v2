@@ -117,7 +117,22 @@ async def accept_signal(request: Request, signal_id: int, session: SessionDep) -
     form = await request.form()
     try:
         SignalService(session, request.app.state.settings).accept(
-            signal, _text(form, "credibility")
+            signal, _text(form, "credibility"), _text(form, "credibility_justification")
+        )
+    except InvalidSignal as exc:
+        return _decision_response(request, signal, exc.errors, 422)
+    session.commit()
+    return _decision_response(request, signal)
+
+
+@router.post("/signals/{signal_id}/credibility")
+async def correct_credibility(request: Request, signal_id: int, session: SessionDep) -> Response:
+    """Corrige la credibilidad de una señal aceptada con justificación del analista (FR-017b)."""
+    signal = _get_signal(session, signal_id)
+    form = await request.form()
+    try:
+        SignalService(session, request.app.state.settings).correct_credibility(
+            signal, _text(form, "credibility"), _text(form, "credibility_justification")
         )
     except InvalidSignal as exc:
         return _decision_response(request, signal, exc.errors, 422)
@@ -139,7 +154,10 @@ async def review_signal(request: Request, signal_id: int, session: SessionDep) -
     form = await request.form()
     try:
         SignalService(session, request.app.state.settings).review(
-            signal, _text(form, "action"), _text(form, "credibility")
+            signal,
+            _text(form, "action"),
+            _text(form, "credibility"),
+            _text(form, "credibility_justification"),
         )
     except InvalidSignal as exc:
         return _decision_response(request, signal, exc.errors, 422)
