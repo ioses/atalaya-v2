@@ -166,15 +166,15 @@ Antes de marcar cualquier tarea como `[X]`, aplica la skill `atalaya-verificacio
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T064 [P] [US3] Escribir tests/integration/test_drivers.py con respuestas grabadas: escenarios 1–4 de la Historia 3; sin señales aceptadas → 422; modelo no disponible → 503 y nada guardado; ids de señal devueltos que no se enviaron → error; aviso de correlación cuando las señales compartidas son más de la mitad de las de cualquiera de los dos ejes, y sin aviso cuando son exactamente la mitad (FR-021); señales con evidencia que contiene instrucciones incrustadas no cambian ningún estado ni disparan acciones (SC-010)
+- [X] T064 [P] [US3] Escribir tests/integration/test_drivers.py con respuestas grabadas: escenarios 1–4 de la Historia 3; sin señales aceptadas → 422; modelo no disponible → 503 y nada guardado; ids de señal devueltos que no se enviaron → error; aviso de correlación cuando las señales compartidas son más de la mitad de las de cualquiera de los dos ejes, y sin aviso cuando son exactamente la mitad (FR-021); señales con evidencia que contiene instrucciones incrustadas no cambian ningún estado ni disparan acciones (SC-010)
 
 ### Implementation for User Story 3
 
-- [ ] T065 [US3] Crear modelos y migración de drivers y conjuntos de escenarios en src/atalaya/db/models.py (data-model.md: drivers.name, drivers.description, drivers.impact, drivers.impact_justification, drivers.uncertainty, drivers.uncertainty_justification, drivers.status, drivers.authored_by, drivers.model_call_id, driver_signals, scenario_sets.focal_question, scenario_sets.horizon_year, scenario_sets.axis_a_driver_id, scenario_sets.axis_b_driver_id, scenario_sets.axis_a_pole_1, scenario_sets.axis_a_pole_2, scenario_sets.axis_b_pole_1, scenario_sets.axis_b_pole_2, scenario_sets.correlation_warning, scenario_sets.status)
-- [ ] T066 [US3] Implementar el prompt en src/atalaya/llm/prompts/propose_drivers.py y el esquema `DriverProposalList` en src/atalaya/llm/schemas.py (contracts/llm-outputs.md §3)
-- [ ] T067 [US3] Implementar src/atalaya/analysis/drivers.py: proponer, editar, validar y rechazar drivers
-- [ ] T068 [US3] Implementar en src/atalaya/analysis/scenarios.py la creación del conjunto con dos drivers validados distintos, sus cuatro polos y el cálculo del aviso de correlación (data-model.md, regla FR-021)
-- [ ] T069 [US3] Implementar src/atalaya/web/routes/drivers.py (drivers y `POST /topics/{id}/scenario-sets`) según contracts/http-routes.md y las plantillas src/atalaya/web/templates/drivers/
+- [X] T065 [US3] Crear modelos y migración de drivers y conjuntos de escenarios en src/atalaya/db/models.py (data-model.md: drivers.name, drivers.description, drivers.impact, drivers.impact_justification, drivers.uncertainty, drivers.uncertainty_justification, drivers.status, drivers.authored_by, drivers.model_call_id, driver_signals, scenario_sets.focal_question, scenario_sets.horizon_year, scenario_sets.axis_a_driver_id, scenario_sets.axis_b_driver_id, scenario_sets.axis_a_pole_1, scenario_sets.axis_a_pole_2, scenario_sets.axis_b_pole_1, scenario_sets.axis_b_pole_2, scenario_sets.correlation_warning, scenario_sets.status)
+- [X] T066 [US3] Implementar el prompt en src/atalaya/llm/prompts/propose_drivers.py y el esquema `DriverProposalList` en src/atalaya/llm/schemas.py (contracts/llm-outputs.md §3)
+- [X] T067 [US3] Implementar src/atalaya/analysis/drivers.py: proponer, editar, validar y rechazar drivers
+- [X] T068 [US3] Implementar en src/atalaya/analysis/scenarios.py la creación del conjunto con dos drivers validados distintos, sus cuatro polos y el cálculo del aviso de correlación (data-model.md, regla FR-021)
+- [X] T069 [US3] Implementar src/atalaya/web/routes/drivers.py (drivers y `POST /topics/{id}/scenario-sets`) según contracts/http-routes.md y las plantillas src/atalaya/web/templates/drivers/
 
 **Checkpoint**: User Story 3 funciona sobre las señales aceptadas
 

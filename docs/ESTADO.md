@@ -166,7 +166,15 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   `<senal_no_fiable>`, edición, validación, rechazo), conjuntos de escenarios con dos drivers
   validados distintos, cuatro polos y aviso FR-021; migración `0007` aplicada en la base real;
   rutas de contracts/http-routes.md enlazadas desde la página del tema (tests en
-  tests/integration/test_drivers.py, 11). Pendiente: la primera propuesta real de drivers.
+  tests/integration/test_drivers.py, 11). T064–T069 marcadas.
+- **Primeras propuestas reales de drivers (2026-12-29)**, por `POST /topics/{id}/drivers/propose`
+  con `claude-opus-5-5`: Programa Marco, 5 drivers (llamada 144, 4.425 + 1.476 tokens,
+  0,0472 $); IA, 6 drivers (llamada 145, 4.451 + 1.740 tokens, 0,0526 $). Todos propuestos y
+  sin validar. Cuba queda pendiente hasta que el analista decida sobre las señales 31–40.
+  Gasto total acumulado en `model_calls`: 1,7141 $.
+- **Señal 38**: es el mismo ataque del 28 de diciembre que la 22 (misma madrugada, mismo puerto,
+  Granma cita el pretexto de los drones y el desmentido de Rodríguez). No se unió a la 22.
+- **Skill atalaya-prospectiva**: impacto e incertidumbre pasan a la escala 1–5 de la spec 001.
 
 ## No verificado
 

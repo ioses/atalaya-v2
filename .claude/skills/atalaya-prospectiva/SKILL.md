@@ -9,7 +9,7 @@ description: Conocimiento de prospectiva para Atalaya. Úsala al especificar, pl
 - **Señal (débil)**: hecho o novedad observado hoy que puede anticipar un cambio. Siempre tiene evidencia y fecha. No es una tendencia.
 - **Tendencia**: dirección de cambio ya observable y sostenida en el tiempo.
 - **Megatendencia / elemento predeterminado**: alto impacto y baja incertidumbre. Aparece en todos los escenarios; nunca es un eje.
-- **Driver (fuerza de cambio)**: fuerza con dirección que mueve el sistema. Se puntúa en `impacto` (0–1) e `incertidumbre` (0–1), cada valor con justificación.
+- **Driver (fuerza de cambio)**: fuerza con dirección que mueve el sistema. Se puntúa en `impacto` (1–5) e `incertidumbre` (1–5), escala ordinal de la spec 001 (FR-018), cada valor con justificación y con las señales que lo apoyan. Si esta skill y la spec discrepan, manda la spec.
 - **Incertidumbre crítica**: driver con alto impacto y alta incertidumbre. Es candidata a eje de escenarios.
 - **Comodín (wild card)**: baja probabilidad y altísimo impacto. Se registra aparte.
 - **Supuesto**: afirmación que el escenario da por cierta sin evidencia completa. Siempre explícito y con confianza.
