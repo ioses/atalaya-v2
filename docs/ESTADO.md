@@ -174,6 +174,24 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   Gasto total acumulado en `model_calls`: 1,7141 $.
 - **Señal 38**: es el mismo ataque del 28 de diciembre que la 22 (misma madrugada, mismo puerto,
   Granma cita el pretexto de los drones y el desmentido de Rodríguez). No se unió a la 22.
+- **Decisiones del analista (2026-12-29, tema Cuba)**: aceptadas 31, 32, 34, 39 y 40;
+  descartadas 33, 35, 36, 37 y 38. La 22 sube a credibilidad 1 (la fuente oficial cubana también
+  confirma el ataque); su justificación de credibilidad, generada antes, sigue diciendo que no se
+  llega a la confirmación plena, y la evidencia de Granma no está entre sus documentos. La 38 se
+  descartó porque el analista no puede editar el título de una señal propuesta.
+- **Drivers validados (2026-12-29)**: los 5 de Programa Marco y los 6 de IA (1–11). Los
+  conjuntos de escenarios no se han creado: falta la pregunta focal de cada tema.
+- **Drivers de Cuba (2026-12-29)**: 7 propuestos (12–18) con las 11 señales aceptadas; llamada
+  146, 6.869 + 1.916 tokens, 0,0658 $. Gasto total acumulado: 1,7799 $.
+
+## Para funcionalidades futuras
+
+- **003**: fusionar señales o añadir evidencia a una señal existente (caso 22–38), y permitir al
+  analista editar el título de una señal propuesta.
+- **T093 (recalibración)**: el par 22–38 es un "mismo hecho" real que quedó por debajo del umbral
+  `same_fact` = 0,9168 y nunca llegó a compararse: similitud del documento 233 (Granma) con los de
+  la 22: 0,8919 (doc 203), 0,8709 (159), 0,8633 (165); entre centroides de las señales, 0,8997.
+  Es la versión de una parte (instalación "civil" frente a "militar") del mismo hecho.
 - **Skill atalaya-prospectiva**: impacto e incertidumbre pasan a la escala 1–5 de la spec 001.
 
 ## No verificado
