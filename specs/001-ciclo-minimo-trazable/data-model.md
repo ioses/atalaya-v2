@@ -171,6 +171,7 @@ par y no se recalcula.
 | title | text | obligatorio |
 | summary | text | obligatorio |
 | justification | text | obligatorio |
+| title_segment_ids, justification_segment_ids | text[] | frases (`D{id}.S{n}`) de sus propios documentos que sostienen título y justificación; vacías en señales del analista y en las propuestas antes del 2026-12-28 |
 | steep_primary | enum S,T,E,En,P,L,Sec | obligatorio |
 | steep_secondary | enum[] | |
 | steep_tie | bool | `true` si el modelo indica empate entre dimensiones: la señal se marca para que el analista elija la dimensión principal, sin forzarla (principio VII) |

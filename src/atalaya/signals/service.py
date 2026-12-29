@@ -28,6 +28,8 @@ from atalaya.db.models import (
     Document,
     DocumentPairAssessment,
     DocumentTopic,
+    ModelCall,
+    ModelCallOutcome,
     OriginGroup,
     OriginGroupKind,
     PairDecidedBy,
@@ -41,6 +43,7 @@ from atalaya.db.models import (
 )
 from atalaya.i18n import N_, Message
 from atalaya.llm.prompts import propose_signals
+from atalaya.llm.prompts._documents import sent_segment_ids
 from atalaya.llm.router import ModelRouter, ModelUnavailableError
 from atalaya.llm.schemas import SignalProposal
 from atalaya.signals.grouping import PairEvaluator, components, origin_links, signal_to_join
@@ -160,8 +163,16 @@ class SignalService:
         created = [
             self._create_proposed(topic, run, candidate, weak, draft, call_id, data)
             for candidate, weak, (draft, call_id) in drafts
+            if draft is not None
         ]
-        return ProposalOutcome(SignalsStatus.PROPOSED, created=created)
+        rejected = sum(1 for _, _, (draft, _) in drafts if draft is None)
+        note = (
+            f"{rejected} propuesta rechazada{'s' if rejected != 1 else ''}: citaba frases que no "
+            "son de los documentos de la señal (principio I)."
+            if rejected
+            else None
+        )
+        return ProposalOutcome(SignalsStatus.PROPOSED, note, created=created)
 
     def _sim(self, data: _TopicDocs, a: int, b: int) -> float:
         return float(data.similarity[data.index[a], data.index[b]])
@@ -265,7 +276,8 @@ class SignalService:
         data: _TopicDocs,
         router: ModelRouter,
         run: CollectionRun,
-    ) -> tuple[SignalProposal, int]:
+    ) -> tuple[SignalProposal | None, int]:
+        """Redacción del modelo, o `None` si cita frases ajenas a los documentos enviados."""
         docs = [d for d in data.docs if d.id in candidate.doc_ids]
         independent, undetermined = self._origins(docs, data)
         result = router.structured(
@@ -276,6 +288,18 @@ class SignalService:
             related_type="collection_run",
             related_id=run.id,
         )
+        allowed = set().union(*(sent_segment_ids(d) for d in propose_signals.shown_documents(docs)))
+        cited = set(result.parsed.title_segment_ids) | set(result.parsed.justification_segment_ids)
+        if not cited <= allowed:
+            call = self._session.get(ModelCall, result.model_call_id)
+            if call is not None:
+                call.outcome = ModelCallOutcome.ERROR
+                call.error = (
+                    "invalid_reference: la propuesta cita frases que no son de los documentos "
+                    f"de la señal ({', '.join(sorted(cited - allowed))})"
+                )
+                self._session.flush()
+            return None, result.model_call_id
         return result.parsed, result.model_call_id
 
     def _create_proposed(
@@ -294,8 +318,10 @@ class SignalService:
         signal = Signal(
             topic_id=topic.id,
             title=draft.title,
+            title_segment_ids=list(draft.title_segment_ids),
             summary=draft.summary,
             justification=draft.justification,
+            justification_segment_ids=list(draft.justification_segment_ids),
             steep_primary=Steep(draft.steep_primary),
             steep_secondary=secondary,
             steep_tie=draft.steep_tie,

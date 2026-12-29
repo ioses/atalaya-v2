@@ -165,11 +165,15 @@ def _message(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _proposal(credibility: int = 2) -> dict[str, Any]:
+def _proposal(
+    cited: list[str], credibility: int = 2, title: str = "Título de la señal"
+) -> dict[str, Any]:
     return {
-        "title": "Título de la señal",
+        "title": title,
+        "title_segment_ids": cited[:1],
         "summary": "Resumen de lo ocurrido.",
         "justification": "Puede anticipar un cambio regulatorio.",
+        "justification_segment_ids": cited,
         "steep_primary": "L",
         "steep_secondary": ["P"],
         "steep_tie": False,
@@ -182,8 +186,18 @@ def _independent(_a: int, _b: int) -> tuple[bool, str]:
     return True, "independent"
 
 
-def anthropic_world(mock: AnthropicMock, decide: Decider = _independent) -> None:
-    """Responde según el propósito: comparación de pares o redacción de señal."""
+Citer = Callable[[list[int]], list[str]]
+
+
+def _own_sentences(doc_ids: list[int]) -> list[str]:
+    return [f"D{doc_ids[0]}.S1"]
+
+
+def anthropic_world(
+    mock: AnthropicMock, decide: Decider = _independent, cite: Citer = _own_sentences
+) -> None:
+    """Responde según el propósito: comparación de pares o redacción de señal (que cita las
+    frases que devuelve `cite` a partir de los documentos enviados)."""
 
     def handler(body: dict[str, Any]) -> dict[str, Any]:
         user = body["messages"][0]["content"]
@@ -198,7 +212,7 @@ def anthropic_world(mock: AnthropicMock, decide: Decider = _independent) -> None
                     "origin_segment_ids": [f"D{b}.S1"] if origin == "same" else [],
                 }
             )
-        return _message(_proposal())
+        return _message(_proposal(cite([int(x) for x in DOC_ID.findall(user)])))
 
     mock.respond_with(handler)
 
@@ -630,3 +644,51 @@ def test_respuesta_real_grabada_de_compare_documents_cumple_el_esquema(
     request = anthropic_mock.last_json()
     assert request["output_config"]["format"]["type"] == "json_schema"
     assert request["output_config"]["effort"] == "medium"
+
+
+def test_propuesta_que_cita_frases_ajenas_a_la_senal_se_rechaza(
+    client: TestClient,
+    db_session: Session,
+    csrf_token: str,
+    respx_mock: respx.MockRouter,
+    llm: AnthropicMock,
+) -> None:
+    """Principio I, caso de la señal 30: un grupo (declaraciones posteriores) recibe un título
+    que se apoya en una frase de otro grupo (el bombardeo). La propuesta se rechaza, la llamada
+    queda registrada como error y la otra señal se crea con sus citas."""
+    world = World(db_session)
+    bombing = world.doc(
+        fact=1,
+        source=0,
+        sentences=["EE. UU. bombardeó el puerto de La Habana.", "Cuba rompe relaciones.", "Fin."],
+    )
+    statements = [
+        world.doc(fact=2, source=1, sentences=["Trump no descarta ir hasta el final.", "A.", "B."]),
+        world.doc(fact=2, source=2, sentences=["Rubio habla de contactos con el régimen.", "C."]),
+    ]
+    statement_ids = {d.id for d in statements}
+
+    def cite(doc_ids: list[int]) -> list[str]:
+        if set(doc_ids) == statement_ids:  # el título del grupo B tira de una frase del grupo A
+            return [f"D{bombing.id}.S1"]
+        return [f"D{doc_ids[0]}.S1", f"D{doc_ids[0]}.S2"]
+
+    anthropic_world(llm, cite=cite)
+    _empty_feeds(respx_mock, world)
+
+    run = _collect(client, world, csrf_token)
+
+    [signal] = _signals(world)
+    assert [e.document_id for e in signal.evidence] == [bombing.id]
+    assert signal.title_segment_ids == [f"D{bombing.id}.S1"]
+    assert signal.justification_segment_ids == [f"D{bombing.id}.S1", f"D{bombing.id}.S2"]
+    assert run.signals_status == SignalsStatus.PROPOSED
+    assert run.signals_error and "1 propuesta rechazada" in run.signals_error
+    rejected = db_session.scalars(
+        select(ModelCall).where(ModelCall.purpose == Purpose.SIGNALS, ModelCall.outcome == "error")
+    ).all()
+    assert len(rejected) == 1 and "invalid_reference" in (rejected[0].error or "")
+    # El detalle muestra las frases citadas, copiadas del documento.
+    detail = client.get(f"/signals/{signal.id}").text
+    assert "EE. UU. bombardeó el puerto de La Habana." in detail
+    assert "1 propuesta rechazada" in client.get(f"/topics/{world.topic.id}/runs/{run.id}").text

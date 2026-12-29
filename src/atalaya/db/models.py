@@ -480,6 +480,13 @@ class Signal(TimestampedTable, Base):
     title: Mapped[str] = mapped_column(Text, nullable=False)
     summary: Mapped[str] = mapped_column(Text, nullable=False)
     justification: Mapped[str] = mapped_column(Text, nullable=False)
+    # Frases (D{doc}.S{n}) de sus propios documentos que sostienen título y justificación.
+    title_segment_ids: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default="{}"
+    )
+    justification_segment_ids: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default="{}"
+    )
     steep_primary: Mapped[Steep] = mapped_column(pg_enum(Steep, "steep"), nullable=False)
     steep_secondary: Mapped[list[str]] = mapped_column(
         ARRAY(Text), nullable=False, server_default="{}"

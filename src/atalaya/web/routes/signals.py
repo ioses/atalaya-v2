@@ -69,7 +69,32 @@ def list_signals(
 def show_signal(request: Request, signal_id: int, session: SessionDep) -> HTMLResponse:
     signal = _get_signal(session, signal_id)
     topic = _get_topic(session, signal.topic_id)
-    return render(request, "signals/detail.html", {"signal": signal, "topic": topic, "errors": {}})
+    return render(
+        request,
+        "signals/detail.html",
+        {
+            "signal": signal,
+            "topic": topic,
+            "errors": {},
+            "title_quotes": _quotes(signal, signal.title_segment_ids),
+            "justification_quotes": _quotes(signal, signal.justification_segment_ids),
+        },
+    )
+
+
+def _quotes(signal: Signal, segment_ids: list[str]) -> list[tuple[str, str]]:
+    """Texto literal de las frases citadas, copiado del documento guardado."""
+    documents = {e.document_id: e.document for e in signal.evidence}
+    quotes = []
+    for segment_id in segment_ids:
+        doc_part, _, idx_part = segment_id.removeprefix("D").partition(".S")
+        document = documents.get(int(doc_part)) if doc_part.isdigit() else None
+        if document is None:
+            continue
+        segment = next((s for s in document.segments if str(s.idx) == idx_part), None)
+        if segment is not None:
+            quotes.append((segment_id, document.content[segment.start_char : segment.end_char]))
+    return quotes
 
 
 def _decision_response(

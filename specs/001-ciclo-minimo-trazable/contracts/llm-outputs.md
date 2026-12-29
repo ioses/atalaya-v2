@@ -29,8 +29,10 @@ describen los campos; los nombres son los del código.
 ```text
 SignalProposal
   title: str (1–200)
+  title_segment_ids: list[str] (1–3)          # frases de los documentos de la señal
   summary: str (1–1000)
   justification: str           # por qué puede anticipar un cambio
+  justification_segment_ids: list[str] (1–5)  # frases de los documentos de la señal
   steep_primary: Literal["S","T","E","En","P","L","Sec"]
   steep_secondary: list[Literal[...]]  (0–3)
   steep_tie: bool              # empate → revisión del analista, no se fuerza dimensión
@@ -40,6 +42,12 @@ SignalProposal
 
 Entrada adicional: número de orígenes independientes y casos indeterminados calculados por las
 reglas (el modelo no los decide).
+
+Validación de dominio (principio I, 2026-12-28): los identificadores citados MUST ser de los
+documentos de la señal enviados en esa llamada. Si no, la propuesta se rechaza: no se crea la
+señal, la llamada queda en `model_calls` con `outcome = error` (`invalid_reference`) y la
+recogida lo indica. El título describe el hecho propio del grupo, no los antecedentes que sus
+documentos mencionan como contexto (`PROMPT_VERSION = "propose_signals/2"`).
 
 ## 2. `compare_documents` (una llamada por par candidato que las reglas no resuelven)
 

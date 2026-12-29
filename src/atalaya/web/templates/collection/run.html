@@ -47,7 +47,7 @@
     {% elif run.signals_status.value == "skipped_uncalibrated" %}{{ _("No se proponen señales: umbrales sin calibrar.") }}
     {% elif run.signals_status.value == "skipped_model_unavailable" %}<span class="aviso">{{ _("No se proponen señales: modelo no disponible.") }}</span> {{ run.signals_error or "" }}
     {% elif run.signals_status.value == "skipped_no_candidates" %}{{ _("No hay señales candidatas nuevas.") }}
-    {% else %}{{ _("Señales propuestas.") }}{% endif %}
+    {% else %}{{ _("Señales propuestas.") }}{% if run.signals_error %} <span class="aviso">{{ run.signals_error }}</span>{% endif %}{% endif %}
   </p>
   <p><a href="/topics/{{ topic.id }}/documents">{{ _("Ver los documentos del tema") }}</a></p>
 {% endblock %}

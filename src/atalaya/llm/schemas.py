@@ -23,11 +23,20 @@ SEGMENT_ID = r"^D\d+\.S\d+$"
 
 
 class SignalProposal(StructuredOutput):
-    """Redacción de una señal candidata elegida por el ranking (§1)."""
+    """Redacción de una señal candidata elegida por el ranking (§1).
+
+    El título y la justificación citan frases de los documentos de la señal (principio I).
+    """
 
     title: str = Field(min_length=1, max_length=200)
+    title_segment_ids: list[Annotated[str, Field(pattern=SEGMENT_ID)]] = Field(
+        min_length=1, max_length=3
+    )
     summary: str = Field(min_length=1, max_length=1000)
     justification: str = Field(min_length=1)
+    justification_segment_ids: list[Annotated[str, Field(pattern=SEGMENT_ID)]] = Field(
+        min_length=1, max_length=5
+    )
     steep_primary: SteepCode
     steep_secondary: list[SteepCode] = Field(max_length=3)
     steep_tie: bool

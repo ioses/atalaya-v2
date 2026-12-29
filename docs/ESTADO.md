@@ -141,12 +141,22 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   pares: 70 (9 por URL canónica, 1 por agencia, 60 por el modelo; 10 del mismo hecho).
   Granma volvió a fallar en la recogida 21 (robots.txt, error TLS).
 
+- **Citas en las propuestas de señales (2026-12-28)**, 179 passed: `propose_signals/2` exige
+  `title_segment_ids` y `justification_segment_ids` de los documentos de la señal; si cita frases
+  ajenas, la propuesta se rechaza (`invalid_reference` en `model_calls`) y la recogida lo indica
+  (test `test_propuesta_que_cita_frases_ajenas_a_la_senal_se_rechaza`). El detalle de la señal
+  muestra las frases citadas. Migración `0006` aplicada en la base real. Las 30 señales
+  anteriores no tienen citas (se propusieron con la versión 1).
+- **Decisiones del analista (2026-12-28)**: 17 señales aceptadas (1, 2, 3, 7, 8, 10, 13, 14, 15,
+  16, 17, 19, 21, 23, 24, 25, 26) y 12 descartadas (4, 5, 6, 9, 11, 12, 18, 20, 27, 28, 29, 30),
+  por las rutas reales. La 22 sigue propuesta hasta que el analista revise su evidencia.
+
 ## No verificado
 
-- **Calidad de las señales reales** (sin revisar por el analista): en Cuba, las señales 22 y 30
-  llevan el mismo título ("EE. UU. bombardea…"): el modelo juzgó sus documentos como hechos
-  distintos (declaraciones de Trump y Rubio frente al bombardeo), pero la redacción de la 30
-  toma el bombardeo del contexto. Varias señales tienen relación indirecta con el tema (p. ej.
+- **Señal 30** (descartada): sus documentos sí mencionan el bombardeo (D152.S1, D166.S10), pero
+  como antecedente; su hecho propio eran las declaraciones posteriores. La validación de citas
+  no habría rechazado esa propuesta; lo que la corrige es la instrucción nueva del prompt (el
+  título describe el hecho propio del grupo), sin probar todavía con el modelo real. Varias señales tienen relación indirecta con el tema (p. ej.
   Irán, Siria, aprendizaje registrado en EE. UU.); el propio modelo lo dice en la
   justificación. En Programa Marco las 10 señales tienen un solo origen.
 

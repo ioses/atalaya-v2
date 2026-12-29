@@ -11,10 +11,20 @@
   </p>
   {% include "signals/_decision.html" %}
 
+  {% if title_quotes %}
+  <blockquote class="citas">
+    {% for sid, text in title_quotes %}<p><small>{{ sid }}</small> «{{ text }}»</p>{% endfor %}
+  </blockquote>
+  {% endif %}
   <h2>{{ _("Resumen") }}</h2>
   <p>{{ signal.summary }}</p>
   <h2>{{ _("Justificación") }}</h2>
   <p>{{ signal.justification }}</p>
+  {% if justification_quotes %}
+  <blockquote class="citas">
+    {% for sid, text in justification_quotes %}<p><small>{{ sid }}</small> «{{ text }}»</p>{% endfor %}
+  </blockquote>
+  {% endif %}
 
   <dl class="ficha">
     <dt>{{ _("Dimensión STEEP+") }}</dt>
