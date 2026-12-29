@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error %}
+{% block title %}{{ _("Drivers") }}{% endblock %}
+{% block content %}
+  <p><a href="/topics/{{ topic.id }}">← {{ topic.name }}</a></p>
+  <h1>{{ _("Drivers e incertidumbres críticas") }}</h1>
+  {{ error(errors, "signals") }}{{ error(errors, "propose") }}
+  <form method="post" action="/topics/{{ topic.id }}/drivers/propose">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <p>{{ _("Señales aceptadas del tema: %(n)s", n=accepted_count) }}</p>
+    <button type="submit">{{ _("Proponer drivers") }}</button>
+    <small>{{ _("Usa el modelo de IA; las propuestas se añaden a las que ya haya.") }}</small>
+  </form>
+
+  {% if drivers %}
+  {% for driver in drivers %}{% include "drivers/_driver.html" %}{% endfor %}
+  {% else %}
+  <p class="vacio">{{ _("Todavía no hay drivers en este tema.") }}</p>
+  {% endif %}
+
+  <h2>{{ _("Ejes del escenario 2×2") }}</h2>
+  {% if validated | length < 2 %}
+  <p class="vacio">{{ _("Valida al menos dos drivers para elegir los ejes.") }}</p>
+  {{ error(errors, "axis_a_driver_id") }}{{ error(errors, "axis_b_driver_id") }}
+  {% else %}
+  <form method="post" action="/topics/{{ topic.id }}/scenario-sets">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>{{ _("Pregunta focal") }} <textarea name="focal_question" required>{{ set_values.get("focal_question", "") }}</textarea></label>
+    {{ error(errors, "focal_question") }}
+    <label>{{ _("Horizonte (año)") }} <input name="horizon_year" value="{{ set_values.get('horizon_year', '') }}" required></label>
+    {{ error(errors, "horizon_year") }}
+    {% for axis, label in (("a", _("Eje A")), ("b", _("Eje B"))) %}
+    <fieldset>
+      <legend>{{ label }}</legend>
+      <label>{{ _("Incertidumbre crítica") }}
+        <select name="axis_{{ axis }}_driver_id" required>
+          <option value="">—</option>
+          {% for driver in validated %}
+          <option value="{{ driver.id }}"{% if set_values.get("axis_" ~ axis ~ "_driver_id") == driver.id | string %} selected{% endif %}>{{ driver.name }} ({{ _("impacto %(i)s, incertidumbre %(u)s", i=driver.impact, u=driver.uncertainty) }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      {{ error(errors, "axis_" ~ axis ~ "_driver_id") }}
+      <label>{{ _("Polo 1") }} <input name="axis_{{ axis }}_pole_1" value="{{ set_values.get('axis_' ~ axis ~ '_pole_1', '') }}"></label>
+      {{ error(errors, "axis_" ~ axis ~ "_pole_1") }}
+      <label>{{ _("Polo 2") }} <input name="axis_{{ axis }}_pole_2" value="{{ set_values.get('axis_' ~ axis ~ '_pole_2', '') }}"></label>
+      {{ error(errors, "axis_" ~ axis ~ "_pole_2") }}
+    </fieldset>
+    {% endfor %}
+    <button type="submit">{{ _("Guardar los ejes") }}</button>
+  </form>
+  {% endif %}
+
+  {% if scenario_sets %}
+  <h2>{{ _("Conjuntos de escenarios") }}</h2>
+  <ul>
+    {% for s in scenario_sets %}
+    <li><a href="/scenario-sets/{{ s.id }}">{{ s.focal_question }}</a> · {{ s.horizon_year }}{% if s.correlation_warning %} · <span class="aviso">{{ _("ejes muy relacionados") }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endblock %}

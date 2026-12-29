@@ -149,7 +149,24 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   anteriores no tienen citas (se propusieron con la versión 1).
 - **Decisiones del analista (2026-12-28)**: 17 señales aceptadas (1, 2, 3, 7, 8, 10, 13, 14, 15,
   16, 17, 19, 21, 23, 24, 25, 26) y 12 descartadas (4, 5, 6, 9, 11, 12, 18, 20, 27, 28, 29, 30),
-  por las rutas reales. La 22 sigue propuesta hasta que el analista revise su evidencia.
+  por las rutas reales. La 22 se aceptó el 2026-12-29 con credibilidad 2, tras revisar su
+  evidencia.
+- **Granma (2026-12-29)**: el fallo es del sitio, no de nuestros certificados. Desde el equipo
+  (curl con Schannel, Python con OpenSSL) y desde Docker la conexión a `www.granma.cu:443` a
+  veces no se establece y, cuando sí, el saludo TLS tarda 16–19 s (nuestro tiempo de espera es
+  20 s). Un certificado no válido daría un error de verificación, no un tiempo agotado.
+- **Prensa Latina dada de alta (2026-12-29)**, reserva de T001: fuente 15, RSS
+  `https://www.prensa-latina.cu/feed/`, es, fiabilidad C, licencia desconocida, vinculada al
+  tema Cuba (palabras clave intactas). Primera recogida (22): 8 documentos guardados, 2
+  descartados por no relevantes, `ok`. En esa recogida Granma sí respondió (12 guardados).
+  La recogida propuso 10 señales nuevas (31–40), todas con citas de `propose_signals/2` y
+  ninguna rechazada; coste 0,5817 $ (42 comparaciones por 0,4326 $ y 10 propuestas por
+  0,1491 $). Dos de las señales nuevas (32, 33) vienen solo de Prensa Latina.
+- **Historia 3, código (2026-12-29)**, 190 passed: drivers (propuesta con señales aceptadas como
+  `<senal_no_fiable>`, edición, validación, rechazo), conjuntos de escenarios con dos drivers
+  validados distintos, cuatro polos y aviso FR-021; migración `0007` aplicada en la base real;
+  rutas de contracts/http-routes.md enlazadas desde la página del tema (tests en
+  tests/integration/test_drivers.py, 11). Pendiente: la primera propuesta real de drivers.
 
 ## No verificado
 

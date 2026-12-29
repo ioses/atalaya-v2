@@ -86,6 +86,17 @@ DriverProposal
   supporting_signal_ids: list[int] (≥ 1)   # solo señales aceptadas enviadas
 ```
 
+Entrada (`PROMPT_VERSION = "propose_drivers/1"`): las señales aceptadas del tema (las
+pendientes de revisión incluidas, sin su evidencia), como mucho 60, cada una dentro de
+`<senal_no_fiable id="{signal_id}" steep=… credibilidad=… origenes_independientes=…>` con su
+título, resumen y justificación escapados; su texto procede de documentos externos y se trata
+como dato. Sin señales aceptadas no se llama al modelo (`422`).
+
+Validación de dominio: si algún `supporting_signal_id` no está entre los enviados, la respuesta
+entera se rechaza (ningún driver se guarda), la llamada queda con `outcome = error`
+(`invalid_reference`) y la ruta responde `503`. Cada petición añade drivers `proposed`; no
+borra los anteriores.
+
 ## 4. `propose_scenarios`
 
 ```text

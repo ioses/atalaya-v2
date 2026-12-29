@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Atalaya VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 22:41+0100\n"
+"POT-Creation-Date: 2026-12-29 06:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -20,32 +20,101 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: src/atalaya/signals/service.py:380 src/atalaya/signals/service.py:383
-#: src/atalaya/signals/service.py:444
+#: src/atalaya/analysis/drivers.py:81
+msgid "No hay señales aceptadas en este tema: acepta alguna primero."
+msgstr "No hay señales aceptadas en este tema: acepta alguna primero."
+
+#: src/atalaya/analysis/drivers.py:133 src/atalaya/topics/service.py:97
+#: src/atalaya/topics/service.py:221
+msgid "El nombre es obligatorio."
+msgstr "El nombre es obligatorio."
+
+#: src/atalaya/analysis/drivers.py:135 src/atalaya/topics/service.py:230
+msgid "La descripción es obligatoria."
+msgstr "La descripción es obligatoria."
+
+#: src/atalaya/analysis/drivers.py:137
+msgid "El impacto va de 1 a 5."
+msgstr "El impacto va de 1 a 5."
+
+#: src/atalaya/analysis/drivers.py:140
+msgid "La justificación del impacto es obligatoria."
+msgstr "La justificación del impacto es obligatoria."
+
+#: src/atalaya/analysis/drivers.py:143
+msgid "La incertidumbre va de 1 a 5."
+msgstr "La incertidumbre va de 1 a 5."
+
+#: src/atalaya/analysis/drivers.py:146
+msgid "La justificación de la incertidumbre es obligatoria."
+msgstr "La justificación de la incertidumbre es obligatoria."
+
+#: src/atalaya/analysis/drivers.py:171
+msgid "Este driver es un eje de un conjunto de escenarios."
+msgstr "Este driver es un eje de un conjunto de escenarios."
+
+#: src/atalaya/analysis/scenarios.py:34
+msgid "Falta el primer polo del eje A."
+msgstr "Falta el primer polo del eje A."
+
+#: src/atalaya/analysis/scenarios.py:35
+msgid "Falta el segundo polo del eje A."
+msgstr "Falta el segundo polo del eje A."
+
+#: src/atalaya/analysis/scenarios.py:36
+msgid "Falta el primer polo del eje B."
+msgstr "Falta el primer polo del eje B."
+
+#: src/atalaya/analysis/scenarios.py:37
+msgid "Falta el segundo polo del eje B."
+msgstr "Falta el segundo polo del eje B."
+
+#: src/atalaya/analysis/scenarios.py:50
+msgid "La pregunta focal es obligatoria."
+msgstr "La pregunta focal es obligatoria."
+
+#: src/atalaya/analysis/scenarios.py:53
+msgid "El horizonte es un año de cuatro cifras."
+msgstr "El horizonte es un año de cuatro cifras."
+
+#: src/atalaya/analysis/scenarios.py:65
+msgid "El eje A debe ser un driver validado de este tema."
+msgstr "El eje A debe ser un driver validado de este tema."
+
+#: src/atalaya/analysis/scenarios.py:70
+msgid "El eje B debe ser un driver validado de este tema."
+msgstr "El eje B debe ser un driver validado de este tema."
+
+#: src/atalaya/analysis/scenarios.py:73
+msgid "Elige dos drivers distintos."
+msgstr "Elige dos drivers distintos."
+
+#: src/atalaya/signals/service.py:413 src/atalaya/signals/service.py:416
+#: src/atalaya/signals/service.py:477
 msgid "La credibilidad va de 1 a 6."
 msgstr "La credibilidad va de 1 a 6."
 
-#: src/atalaya/signals/service.py:416
+#: src/atalaya/signals/service.py:449
 msgid "Acción de revisión no válida."
 msgstr "Acción de revisión no válida."
 
-#: src/atalaya/signals/service.py:431
+#: src/atalaya/signals/service.py:464
 msgid "El título es obligatorio."
 msgstr "El título es obligatorio."
 
-#: src/atalaya/signals/service.py:433
+#: src/atalaya/signals/service.py:466
 msgid "El resumen es obligatorio."
 msgstr "El resumen es obligatorio."
 
-#: src/atalaya/signals/service.py:435
+#: src/atalaya/signals/service.py:468
 msgid "La justificación es obligatoria."
 msgstr "La justificación es obligatoria."
 
-#: src/atalaya/signals/service.py:437
+#: src/atalaya/signals/service.py:470
 msgid "Elige una dimensión STEEP+."
 msgstr "Elige una dimensión STEEP+."
 
-#: src/atalaya/signals/service.py:454
+#: src/atalaya/signals/service.py:487
 msgid "Elige al menos un documento recogido de este tema."
 msgstr "Elige al menos un documento recogido de este tema."
 
@@ -65,10 +134,6 @@ msgstr "El mapeo de campos debe ser un objeto JSON con textos."
 #, python-format
 msgid "Al mapeo le faltan campos (%(missing)s) o sobran (%(unknown)s)."
 msgstr "Al mapeo le faltan campos (%(missing)s) o sobran (%(unknown)s)."
-
-#: src/atalaya/topics/service.py:97 src/atalaya/topics/service.py:221
-msgid "El nombre es obligatorio."
-msgstr "El nombre es obligatorio."
 
 #: src/atalaya/topics/service.py:103
 msgid "Escribe una URL http o https completa."
@@ -111,10 +176,6 @@ msgstr ""
 msgid "Ya existe un tema con ese nombre."
 msgstr "Ya existe un tema con ese nombre."
 
-#: src/atalaya/topics/service.py:230
-msgid "La descripción es obligatoria."
-msgstr "La descripción es obligatoria."
-
 #: src/atalaya/topics/service.py:238
 #, python-format
 msgid "El horizonte no puede ser anterior a %(year)s."
@@ -150,6 +211,11 @@ msgstr ""
 "No hay ninguna fuente del tema en: %(rejected)s. Idiomas admitidos: "
 "%(allowed)s."
 
+#: src/atalaya/web/routes/drivers.py:122
+#, python-format
+msgid "No se han podido proponer drivers: %(error)s. No se ha guardado nada."
+msgstr "No se han podido proponer drivers: %(error)s. No se ha guardado nada."
+
 #: src/atalaya/web/routes/model_calls.py:33
 #: src/atalaya/web/templates/collection/run.html:43
 #: src/atalaya/web/templates/signals/list.html:3
@@ -159,6 +225,8 @@ msgid "Señales"
 msgstr "Señales"
 
 #: src/atalaya/web/routes/model_calls.py:34
+#: src/atalaya/web/templates/drivers/list.html:3
+#: src/atalaya/web/templates/topics/detail.html:11
 msgid "Drivers"
 msgstr "Drivers"
 
@@ -220,7 +288,7 @@ msgstr "F · No se puede juzgar"
 
 #: src/atalaya/web/templates/_macros.html:20
 #: src/atalaya/web/templates/collection/documents.html:24
-#: src/atalaya/web/templates/signals/detail.html:46
+#: src/atalaya/web/templates/signals/detail.html:56
 msgid "desconocida"
 msgstr "desconocida"
 
@@ -249,7 +317,7 @@ msgstr "Temas"
 #: src/atalaya/web/templates/base.html:15
 #: src/atalaya/web/templates/sources/list.html:3
 #: src/atalaya/web/templates/sources/list.html:5
-#: src/atalaya/web/templates/topics/detail.html:40
+#: src/atalaya/web/templates/topics/detail.html:41
 #: src/atalaya/web/templates/topics/list.html:12
 msgid "Fuentes"
 msgstr "Fuentes"
@@ -263,7 +331,7 @@ msgstr "Uso de modelos"
 #: src/atalaya/web/templates/base.html:20
 #: src/atalaya/web/templates/collection/documents.html:14
 #: src/atalaya/web/templates/sources/list.html:13
-#: src/atalaya/web/templates/topics/detail.html:46
+#: src/atalaya/web/templates/topics/detail.html:47
 msgid "Idioma"
 msgstr "Idioma"
 
@@ -344,13 +412,13 @@ msgstr "Título"
 
 #: src/atalaya/web/templates/collection/documents.html:11
 #: src/atalaya/web/templates/collection/run.html:15
-#: src/atalaya/web/templates/signals/detail.html:33
+#: src/atalaya/web/templates/signals/detail.html:43
 #: src/atalaya/web/templates/sources/form.html:3
 msgid "Fuente"
 msgstr "Fuente"
 
 #: src/atalaya/web/templates/collection/documents.html:12
-#: src/atalaya/web/templates/signals/detail.html:35
+#: src/atalaya/web/templates/signals/detail.html:45
 msgid "Publicado"
 msgstr "Publicado"
 
@@ -440,6 +508,197 @@ msgstr "Señales propuestas."
 msgid "Ver los documentos del tema"
 msgstr "Ver los documentos del tema"
 
+#: src/atalaya/web/templates/drivers/_driver.html:2
+msgid "Propuesto"
+msgstr "Propuesto"
+
+#: src/atalaya/web/templates/drivers/_driver.html:2
+#: src/atalaya/web/templates/drivers/scenario_set.html:6
+msgid "Validado"
+msgstr "Validado"
+
+#: src/atalaya/web/templates/drivers/_driver.html:2
+msgid "Rechazado"
+msgstr "Rechazado"
+
+#: src/atalaya/web/templates/drivers/_driver.html:4
+msgid "propuesto por el sistema"
+msgstr "propuesto por el sistema"
+
+#: src/atalaya/web/templates/drivers/_driver.html:7
+msgid "Impacto"
+msgstr "Impacto"
+
+#: src/atalaya/web/templates/drivers/_driver.html:8
+msgid "Incertidumbre"
+msgstr "Incertidumbre"
+
+#: src/atalaya/web/templates/drivers/_driver.html:9
+msgid "Señales que lo apoyan"
+msgstr "Señales que lo apoyan"
+
+#: src/atalaya/web/templates/drivers/_driver.html:14
+#: src/atalaya/web/templates/sources/list.html:31
+msgid "Editar"
+msgstr "Editar"
+
+#: src/atalaya/web/templates/drivers/_driver.html:17
+#: src/atalaya/web/templates/sources/form.html:10
+#: src/atalaya/web/templates/sources/list.html:11
+#: src/atalaya/web/templates/topics/detail.html:45
+#: src/atalaya/web/templates/topics/form.html:10
+msgid "Nombre"
+msgstr "Nombre"
+
+#: src/atalaya/web/templates/drivers/_driver.html:19
+#: src/atalaya/web/templates/topics/form.html:14
+msgid "Descripción"
+msgstr "Descripción"
+
+#: src/atalaya/web/templates/drivers/_driver.html:21
+msgid "Impacto (1–5)"
+msgstr "Impacto (1–5)"
+
+#: src/atalaya/web/templates/drivers/_driver.html:23
+msgid "Justificación del impacto"
+msgstr "Justificación del impacto"
+
+#: src/atalaya/web/templates/drivers/_driver.html:25
+msgid "Incertidumbre (1–5)"
+msgstr "Incertidumbre (1–5)"
+
+#: src/atalaya/web/templates/drivers/_driver.html:27
+msgid "Justificación de la incertidumbre"
+msgstr "Justificación de la incertidumbre"
+
+#: src/atalaya/web/templates/drivers/_driver.html:29
+#: src/atalaya/web/templates/sources/form.html:62
+#: src/atalaya/web/templates/topics/form.html:58
+msgid "Guardar"
+msgstr "Guardar"
+
+#: src/atalaya/web/templates/drivers/_driver.html:35
+msgid "Validar"
+msgstr "Validar"
+
+#: src/atalaya/web/templates/drivers/_driver.html:41
+msgid "Rechazar"
+msgstr "Rechazar"
+
+#: src/atalaya/web/templates/drivers/list.html:6
+msgid "Drivers e incertidumbres críticas"
+msgstr "Drivers e incertidumbres críticas"
+
+#: src/atalaya/web/templates/drivers/list.html:10
+#, python-format
+msgid "Señales aceptadas del tema: %(n)s"
+msgstr "Señales aceptadas del tema: %(n)s"
+
+#: src/atalaya/web/templates/drivers/list.html:11
+msgid "Proponer drivers"
+msgstr "Proponer drivers"
+
+#: src/atalaya/web/templates/drivers/list.html:12
+msgid "Usa el modelo de IA; las propuestas se añaden a las que ya haya."
+msgstr "Usa el modelo de IA; las propuestas se añaden a las que ya haya."
+
+#: src/atalaya/web/templates/drivers/list.html:18
+msgid "Todavía no hay drivers en este tema."
+msgstr "Todavía no hay drivers en este tema."
+
+#: src/atalaya/web/templates/drivers/list.html:21
+msgid "Ejes del escenario 2×2"
+msgstr "Ejes del escenario 2×2"
+
+#: src/atalaya/web/templates/drivers/list.html:23
+msgid "Valida al menos dos drivers para elegir los ejes."
+msgstr "Valida al menos dos drivers para elegir los ejes."
+
+#: src/atalaya/web/templates/drivers/list.html:28
+msgid "Pregunta focal"
+msgstr "Pregunta focal"
+
+#: src/atalaya/web/templates/drivers/list.html:30
+msgid "Horizonte (año)"
+msgstr "Horizonte (año)"
+
+#: src/atalaya/web/templates/drivers/list.html:32
+msgid "Eje A"
+msgstr "Eje A"
+
+#: src/atalaya/web/templates/drivers/list.html:32
+msgid "Eje B"
+msgstr "Eje B"
+
+#: src/atalaya/web/templates/drivers/list.html:35
+#: src/atalaya/web/templates/drivers/scenario_set.html:11
+msgid "Incertidumbre crítica"
+msgstr "Incertidumbre crítica"
+
+#: src/atalaya/web/templates/drivers/list.html:39
+#, python-format
+msgid "impacto %(i)s, incertidumbre %(u)s"
+msgstr "impacto %(i)s, incertidumbre %(u)s"
+
+#: src/atalaya/web/templates/drivers/list.html:44
+#: src/atalaya/web/templates/drivers/scenario_set.html:11
+msgid "Polo 1"
+msgstr "Polo 1"
+
+#: src/atalaya/web/templates/drivers/list.html:46
+#: src/atalaya/web/templates/drivers/scenario_set.html:11
+msgid "Polo 2"
+msgstr "Polo 2"
+
+#: src/atalaya/web/templates/drivers/list.html:50
+msgid "Guardar los ejes"
+msgstr "Guardar los ejes"
+
+#: src/atalaya/web/templates/drivers/list.html:55
+msgid "Conjuntos de escenarios"
+msgstr "Conjuntos de escenarios"
+
+#: src/atalaya/web/templates/drivers/list.html:58
+msgid "ejes muy relacionados"
+msgstr "ejes muy relacionados"
+
+#: src/atalaya/web/templates/drivers/scenario_set.html:2
+msgid "Escenario 2×2"
+msgstr "Escenario 2×2"
+
+#: src/atalaya/web/templates/drivers/scenario_set.html:4
+#, python-format
+msgid "Drivers de %(topic)s"
+msgstr "Drivers de %(topic)s"
+
+#: src/atalaya/web/templates/drivers/scenario_set.html:6
+#: src/atalaya/web/templates/topics/detail.html:29
+#: src/atalaya/web/templates/topics/list.html:11
+msgid "Horizonte"
+msgstr "Horizonte"
+
+#: src/atalaya/web/templates/drivers/scenario_set.html:6
+msgid "Borrador"
+msgstr "Borrador"
+
+#: src/atalaya/web/templates/drivers/scenario_set.html:8
+msgid ""
+"Los dos ejes comparten más de la mitad de las señales de apoyo de uno de "
+"ellos: los cuatro escenarios pueden reducirse a dos. Puedes continuar o "
+"elegir otros ejes."
+msgstr ""
+"Los dos ejes comparten más de la mitad de las señales de apoyo de uno de "
+"ellos: los cuatro escenarios pueden reducirse a dos. Puedes continuar o "
+"elegir otros ejes."
+
+#: src/atalaya/web/templates/drivers/scenario_set.html:11
+msgid "Eje"
+msgstr "Eje"
+
+#: src/atalaya/web/templates/drivers/scenario_set.html:17
+msgid "La generación de los cuatro escenarios llega con la Historia 4."
+msgstr "La generación de los cuatro escenarios llega con la Historia 4."
+
 #: src/atalaya/web/templates/errors/404.html:2
 #: src/atalaya/web/templates/errors/404.html:4
 msgid "Página no encontrada"
@@ -451,7 +710,7 @@ msgstr "La dirección no corresponde a ninguna página de Atalaya."
 
 #: src/atalaya/web/templates/signals/_decision.html:4
 #: src/atalaya/web/templates/sources/list.html:17
-#: src/atalaya/web/templates/topics/detail.html:50
+#: src/atalaya/web/templates/topics/detail.html:51
 msgid "Estado"
 msgstr "Estado"
 
@@ -576,59 +835,59 @@ msgstr "Creada por el analista"
 msgid "Propuesta por el sistema"
 msgstr "Propuesta por el sistema"
 
-#: src/atalaya/web/templates/signals/detail.html:14
+#: src/atalaya/web/templates/signals/detail.html:19
 #: src/atalaya/web/templates/signals/new.html:12
 msgid "Resumen"
 msgstr "Resumen"
 
-#: src/atalaya/web/templates/signals/detail.html:16
+#: src/atalaya/web/templates/signals/detail.html:21
 #: src/atalaya/web/templates/signals/new.html:14
 msgid "Justificación"
 msgstr "Justificación"
 
-#: src/atalaya/web/templates/signals/detail.html:20
+#: src/atalaya/web/templates/signals/detail.html:30
 #: src/atalaya/web/templates/signals/new.html:16
 msgid "Dimensión STEEP+"
 msgstr "Dimensión STEEP+"
 
-#: src/atalaya/web/templates/signals/detail.html:22
+#: src/atalaya/web/templates/signals/detail.html:32
 msgid "empate entre dimensiones: elige la principal"
 msgstr "empate entre dimensiones: elige la principal"
 
-#: src/atalaya/web/templates/signals/detail.html:23
+#: src/atalaya/web/templates/signals/detail.html:33
 msgid "Justificación de la credibilidad"
 msgstr "Justificación de la credibilidad"
 
-#: src/atalaya/web/templates/signals/detail.html:24
+#: src/atalaya/web/templates/signals/detail.html:34
 msgid "Orígenes independientes"
 msgstr "Orígenes independientes"
 
-#: src/atalaya/web/templates/signals/detail.html:25
+#: src/atalaya/web/templates/signals/detail.html:35
 #, python-format
 msgid "%(n)s indeterminados, contados como uno"
 msgstr "%(n)s indeterminados, contados como uno"
 
-#: src/atalaya/web/templates/signals/detail.html:28
+#: src/atalaya/web/templates/signals/detail.html:38
 msgid "Evidencias"
 msgstr "Evidencias"
 
-#: src/atalaya/web/templates/signals/detail.html:32
+#: src/atalaya/web/templates/signals/detail.html:42
 msgid "Documento"
 msgstr "Documento"
 
-#: src/atalaya/web/templates/signals/detail.html:34
+#: src/atalaya/web/templates/signals/detail.html:44
 msgid "Fiabilidad de la fuente"
 msgstr "Fiabilidad de la fuente"
 
-#: src/atalaya/web/templates/signals/detail.html:36
+#: src/atalaya/web/templates/signals/detail.html:46
 msgid "Revisada"
 msgstr "Revisada"
 
-#: src/atalaya/web/templates/signals/detail.html:47
+#: src/atalaya/web/templates/signals/detail.html:57
 msgid "sí"
 msgstr "sí"
 
-#: src/atalaya/web/templates/signals/detail.html:47
+#: src/atalaya/web/templates/signals/detail.html:57
 msgid "no: no se citará hasta revisarla"
 msgstr "no: no se citará hasta revisarla"
 
@@ -694,13 +953,6 @@ msgstr "Editar fuente"
 msgid "Revisa los campos marcados."
 msgstr "Revisa los campos marcados."
 
-#: src/atalaya/web/templates/sources/form.html:10
-#: src/atalaya/web/templates/sources/list.html:11
-#: src/atalaya/web/templates/topics/detail.html:44
-#: src/atalaya/web/templates/topics/form.html:10
-msgid "Nombre"
-msgstr "Nombre"
-
 #: src/atalaya/web/templates/sources/form.html:14
 msgid "Página web de la fuente"
 msgstr "Página web de la fuente"
@@ -732,7 +984,7 @@ msgstr "Idioma (código de dos letras)"
 #: src/atalaya/web/templates/sources/form.html:39
 #: src/atalaya/web/templates/sources/form.html:42
 #: src/atalaya/web/templates/sources/list.html:14
-#: src/atalaya/web/templates/topics/detail.html:47
+#: src/atalaya/web/templates/topics/detail.html:48
 msgid "Licencia"
 msgstr "Licencia"
 
@@ -760,29 +1012,20 @@ msgstr ""
 msgid "Sin esta confirmación la fuente se guarda, pero no se recoge."
 msgstr "Sin esta confirmación la fuente se guarda, pero no se recoge."
 
-#: src/atalaya/web/templates/sources/form.html:62
-#: src/atalaya/web/templates/topics/form.html:58
-msgid "Guardar"
-msgstr "Guardar"
-
 #: src/atalaya/web/templates/sources/list.html:12
-#: src/atalaya/web/templates/topics/detail.html:45
+#: src/atalaya/web/templates/topics/detail.html:46
 msgid "Canal"
 msgstr "Canal"
 
 #: src/atalaya/web/templates/sources/list.html:15
-#: src/atalaya/web/templates/topics/detail.html:48
+#: src/atalaya/web/templates/topics/detail.html:49
 msgid "Fiabilidad"
 msgstr "Fiabilidad"
 
 #: src/atalaya/web/templates/sources/list.html:16
-#: src/atalaya/web/templates/topics/detail.html:49
+#: src/atalaya/web/templates/topics/detail.html:50
 msgid "Condiciones de uso"
 msgstr "Condiciones de uso"
-
-#: src/atalaya/web/templates/sources/list.html:31
-msgid "Editar"
-msgstr "Editar"
 
 #: src/atalaya/web/templates/sources/list.html:37
 msgid "Todavía no hay fuentes. Crea al menos tres para poder definir un tema."
@@ -793,28 +1036,30 @@ msgstr "Todavía no hay fuentes. Crea al menos tres para poder definir un tema."
 msgid "Editar tema"
 msgstr "Editar tema"
 
-#: src/atalaya/web/templates/topics/detail.html:13
+#: src/atalaya/web/templates/topics/detail.html:14
 #, python-format
 msgid ""
 "%(source)s aporta el %(percent)s %% de los documentos del tema (más del "
 "60 %%)."
-msgstr "%(source)s aporta el %(percent)s %% de los documentos del tema (más del 60 %%)."
+msgstr ""
+"%(source)s aporta el %(percent)s %% de los documentos del tema (más del "
+"60 %%)."
 
-#: src/atalaya/web/templates/topics/detail.html:16
+#: src/atalaya/web/templates/topics/detail.html:17
 #, python-format
 msgid "Fuentes degradadas: %(names)s"
 msgstr "Fuentes degradadas: %(names)s"
 
-#: src/atalaya/web/templates/topics/detail.html:19
+#: src/atalaya/web/templates/topics/detail.html:20
 #, python-format
 msgid "Señales aceptadas con evidencia nueva pendientes de revisión: %(n)s"
 msgstr "Señales aceptadas con evidencia nueva pendientes de revisión: %(n)s"
 
-#: src/atalaya/web/templates/topics/detail.html:23
+#: src/atalaya/web/templates/topics/detail.html:24
 msgid "Recoger ahora"
 msgstr "Recoger ahora"
 
-#: src/atalaya/web/templates/topics/detail.html:24
+#: src/atalaya/web/templates/topics/detail.html:25
 msgid ""
 "Puede tardar unos minutos: se descargan los feeds y las páginas de los "
 "artículos."
@@ -822,53 +1067,48 @@ msgstr ""
 "Puede tardar unos minutos: se descargan los feeds y las páginas de los "
 "artículos."
 
-#: src/atalaya/web/templates/topics/detail.html:28
-#: src/atalaya/web/templates/topics/list.html:11
-msgid "Horizonte"
-msgstr "Horizonte"
-
-#: src/atalaya/web/templates/topics/detail.html:29
+#: src/atalaya/web/templates/topics/detail.html:30
 #: src/atalaya/web/templates/topics/list.html:13
 msgid "Regiones"
 msgstr "Regiones"
 
-#: src/atalaya/web/templates/topics/detail.html:30
+#: src/atalaya/web/templates/topics/detail.html:31
 msgid "Periodo inicial de recogida"
 msgstr "Periodo inicial de recogida"
 
-#: src/atalaya/web/templates/topics/detail.html:30
+#: src/atalaya/web/templates/topics/detail.html:31
 #, python-format
 msgid "%(days)s días"
 msgstr "%(days)s días"
 
-#: src/atalaya/web/templates/topics/detail.html:33
+#: src/atalaya/web/templates/topics/detail.html:34
 msgid "Palabras clave"
 msgstr "Palabras clave"
 
-#: src/atalaya/web/templates/topics/detail.html:51
+#: src/atalaya/web/templates/topics/detail.html:52
 msgid "Historial disponible"
 msgstr "Historial disponible"
 
-#: src/atalaya/web/templates/topics/detail.html:63
+#: src/atalaya/web/templates/topics/detail.html:64
 #, python-format
 msgid "%(n)s fallos seguidos"
 msgstr "%(n)s fallos seguidos"
 
-#: src/atalaya/web/templates/topics/detail.html:64
+#: src/atalaya/web/templates/topics/detail.html:65
 #, python-format
 msgid "Documentos desde %(date)s"
 msgstr "Documentos desde %(date)s"
 
-#: src/atalaya/web/templates/topics/detail.html:70
+#: src/atalaya/web/templates/topics/detail.html:71
 msgid "Últimas recogidas"
 msgstr "Últimas recogidas"
 
-#: src/atalaya/web/templates/topics/detail.html:75
+#: src/atalaya/web/templates/topics/detail.html:76
 #, python-format
 msgid "%(n)s documentos guardados"
 msgstr "%(n)s documentos guardados"
 
-#: src/atalaya/web/templates/topics/detail.html:79
+#: src/atalaya/web/templates/topics/detail.html:80
 msgid "Todavía no se ha recogido este tema."
 msgstr "Todavía no se ha recogido este tema."
 
@@ -881,10 +1121,6 @@ msgstr "Tema"
 #: src/atalaya/web/templates/topics/list.html:5
 msgid "Nuevo tema"
 msgstr "Nuevo tema"
-
-#: src/atalaya/web/templates/topics/form.html:14
-msgid "Descripción"
-msgstr "Descripción"
 
 #: src/atalaya/web/templates/topics/form.html:18
 msgid "Regiones de interés (separadas por comas)"

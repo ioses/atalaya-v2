@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Escenario 2×2") }}{% endblock %}
+{% block content %}
+  <p><a href="/topics/{{ topic.id }}/drivers">← {{ _("Drivers de %(topic)s", topic=topic.name) }}</a></p>
+  <h1>{{ scenario_set.focal_question }}</h1>
+  <p>{{ _("Horizonte") }}: {{ scenario_set.horizon_year }} · {{ _("Borrador") if scenario_set.status.value == "draft" else _("Validado") }}</p>
+  {% if scenario_set.correlation_warning %}
+  <p class="aviso" role="alert">{{ _("Los dos ejes comparten más de la mitad de las señales de apoyo de uno de ellos: los cuatro escenarios pueden reducirse a dos. Puedes continuar o elegir otros ejes.") }}</p>
+  {% endif %}
+  <table>
+    <thead><tr><th>{{ _("Eje") }}</th><th>{{ _("Incertidumbre crítica") }}</th><th>{{ _("Polo 1") }}</th><th>{{ _("Polo 2") }}</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>{{ scenario_set.axis_a.name }}</td><td>{{ scenario_set.axis_a_pole_1 }}</td><td>{{ scenario_set.axis_a_pole_2 }}</td></tr>
+      <tr><td>B</td><td>{{ scenario_set.axis_b.name }}</td><td>{{ scenario_set.axis_b_pole_1 }}</td><td>{{ scenario_set.axis_b_pole_2 }}</td></tr>
+    </tbody>
+  </table>
+  <p class="vacio">{{ _("La generación de los cuatro escenarios llega con la Historia 4.") }}</p>
+{% endblock %}

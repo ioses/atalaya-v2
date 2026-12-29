@@ -539,3 +539,98 @@ class SignalEvidence(Base):
 
     signal: Mapped[Signal] = relationship(back_populates="evidence")
     document: Mapped[Document] = relationship()
+
+
+# --- Drivers y conjuntos de escenarios (Historia 3; data-model.md §4) ---------------------
+
+
+class DriverStatus(StrEnum):
+    PROPOSED = "proposed"
+    VALIDATED = "validated"
+    REJECTED = "rejected"
+
+
+driver_signals = Table(
+    "driver_signals",
+    Base.metadata,
+    Column("driver_id", BigInteger, ForeignKey("drivers.id", ondelete="CASCADE"), primary_key=True),
+    Column("signal_id", BigInteger, ForeignKey("signals.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+class Driver(TimestampedTable, Base):
+    """Fuerza de cambio con impacto e incertidumbre 1–5 justificados (FR-018)."""
+
+    __tablename__ = "drivers"
+    __table_args__ = (
+        CheckConstraint("impact BETWEEN 1 AND 5", name="ck_drivers_impact"),
+        CheckConstraint("uncertainty BETWEEN 1 AND 5", name="ck_drivers_uncertainty"),
+        Index("ix_drivers_topic_status", "topic_id", "status"),
+    )
+
+    topic_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("topics.id", ondelete="CASCADE"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    impact: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    impact_justification: Mapped[str] = mapped_column(Text, nullable=False)
+    uncertainty: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    uncertainty_justification: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[DriverStatus] = mapped_column(
+        pg_enum(DriverStatus, "driver_status"), nullable=False
+    )
+    authored_by: Mapped[AuthoredBy] = mapped_column(
+        pg_enum(AuthoredBy, "authored_by"), nullable=False
+    )
+    model_call_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("model_calls.id", ondelete="RESTRICT"), nullable=True
+    )
+
+    signals: Mapped[list[Signal]] = relationship(secondary=driver_signals, order_by="Signal.id")
+
+
+class ScenarioSetStatus(StrEnum):
+    DRAFT = "draft"
+    VALIDATED = "validated"
+
+
+class ScenarioSet(TimestampedTable, Base):
+    """Conjunto 2×2: pregunta focal, horizonte, dos ejes y sus cuatro polos (FR-019–FR-021)."""
+
+    __tablename__ = "scenario_sets"
+    __table_args__ = (
+        CheckConstraint("axis_a_driver_id <> axis_b_driver_id", name="ck_scenario_sets_axes"),
+        CheckConstraint(
+            "btrim(axis_a_pole_1) <> '' AND btrim(axis_a_pole_2) <> '' "
+            "AND btrim(axis_b_pole_1) <> '' AND btrim(axis_b_pole_2) <> ''",
+            name="ck_scenario_sets_poles",
+        ),
+        CheckConstraint("btrim(focal_question) <> ''", name="ck_scenario_sets_focal_question"),
+    )
+
+    topic_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("topics.id", ondelete="CASCADE"), nullable=False
+    )
+    focal_question: Mapped[str] = mapped_column(Text, nullable=False)
+    horizon_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    axis_a_driver_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("drivers.id", ondelete="RESTRICT"), nullable=False
+    )
+    axis_b_driver_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("drivers.id", ondelete="RESTRICT"), nullable=False
+    )
+    axis_a_pole_1: Mapped[str] = mapped_column(Text, nullable=False)
+    axis_a_pole_2: Mapped[str] = mapped_column(Text, nullable=False)
+    axis_b_pole_1: Mapped[str] = mapped_column(Text, nullable=False)
+    axis_b_pole_2: Mapped[str] = mapped_column(Text, nullable=False)
+    correlation_warning: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    status: Mapped[ScenarioSetStatus] = mapped_column(
+        pg_enum(ScenarioSetStatus, "scenario_set_status"), nullable=False
+    )
+    model_call_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("model_calls.id", ondelete="RESTRICT"), nullable=True
+    )
+
+    axis_a: Mapped[Driver] = relationship(foreign_keys=[axis_a_driver_id])
+    axis_b: Mapped[Driver] = relationship(foreign_keys=[axis_b_driver_id])

@@ -59,3 +59,22 @@ class PairAssessment(StructuredOutput):
         if self.origin == "same" and not self.origin_segment_ids:
             raise ValueError("origin = same requiere al menos una frase en origin_segment_ids")
         return self
+
+
+# --- Historia 3 (contracts/llm-outputs.md §3) ----------------------------------------------
+
+
+class DriverProposal(StructuredOutput):
+    """Fuerza de cambio propuesta a partir de las señales aceptadas (FR-018)."""
+
+    name: str = Field(min_length=1, max_length=200)
+    description: str = Field(min_length=1)
+    impact: int = Field(ge=1, le=5)
+    impact_justification: str = Field(min_length=1)
+    uncertainty: int = Field(ge=1, le=5)
+    uncertainty_justification: str = Field(min_length=1)
+    supporting_signal_ids: list[int] = Field(min_length=1)
+
+
+class DriverProposalList(StructuredOutput):
+    drivers: list[DriverProposal] = Field(min_length=1, max_length=12)

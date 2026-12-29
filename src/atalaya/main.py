@@ -16,7 +16,16 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from atalaya.config import Settings
 from atalaya.db.session import build_engine, build_session_factory
 from atalaya.ingest.scheduler import start_scheduler
-from atalaya.web.routes import collection, health, lang, model_calls, signals, sources, topics
+from atalaya.web.routes import (
+    collection,
+    drivers,
+    health,
+    lang,
+    model_calls,
+    signals,
+    sources,
+    topics,
+)
 from atalaya.web.security import ALLOWED_HOSTS, CsrfCookieMiddleware, csrf_protect
 from atalaya.web.templating import STATIC_DIR, render
 
@@ -68,6 +77,7 @@ def create_app(
     app.include_router(sources.router)
     app.include_router(collection.router)
     app.include_router(signals.router)
+    app.include_router(drivers.router)
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_errors(request: Request, exc: StarletteHTTPException) -> Response:

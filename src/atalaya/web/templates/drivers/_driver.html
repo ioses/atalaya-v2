@@ -1,0 +1,44 @@
+{% from "_macros.html" import error %}
+{% set status_names = {"proposed": _("Propuesto"), "validated": _("Validado"), "rejected": _("Rechazado")} %}
+<article id="driver-{{ driver.id }}" class="driver">
+  <h3>{{ driver.name }} <small>· {{ status_names[driver.status.value] }}{% if driver.authored_by.value == "system" %} · {{ _("propuesto por el sistema") }}{% endif %}</small></h3>
+  <p>{{ driver.description }}</p>
+  <dl class="ficha">
+    <dt>{{ _("Impacto") }}</dt><dd><strong>{{ driver.impact }}/5</strong> — {{ driver.impact_justification }}</dd>
+    <dt>{{ _("Incertidumbre") }}</dt><dd><strong>{{ driver.uncertainty }}/5</strong> — {{ driver.uncertainty_justification }}</dd>
+    <dt>{{ _("Señales que lo apoyan") }}</dt>
+    <dd><ul>{% for signal in driver.signals %}<li><a href="/signals/{{ signal.id }}">{{ signal.title }}</a></li>{% endfor %}</ul></dd>
+  </dl>
+  {{ error(driver_errors, "status") }}
+  <details{% if driver_errors %} open{% endif %}>
+    <summary>{{ _("Editar") }}</summary>
+    <form method="post" action="/drivers/{{ driver.id }}" hx-post="/drivers/{{ driver.id }}" hx-target="#driver-{{ driver.id }}" hx-swap="outerHTML">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>{{ _("Nombre") }} <input name="name" value="{{ driver.name }}" required></label>
+      {{ error(driver_errors, "name") }}
+      <label>{{ _("Descripción") }} <textarea name="description" required>{{ driver.description }}</textarea></label>
+      {{ error(driver_errors, "description") }}
+      <label>{{ _("Impacto (1–5)") }} <input name="impact" type="number" min="1" max="5" value="{{ driver.impact }}" required></label>
+      {{ error(driver_errors, "impact") }}
+      <label>{{ _("Justificación del impacto") }} <textarea name="impact_justification" required>{{ driver.impact_justification }}</textarea></label>
+      {{ error(driver_errors, "impact_justification") }}
+      <label>{{ _("Incertidumbre (1–5)") }} <input name="uncertainty" type="number" min="1" max="5" value="{{ driver.uncertainty }}" required></label>
+      {{ error(driver_errors, "uncertainty") }}
+      <label>{{ _("Justificación de la incertidumbre") }} <textarea name="uncertainty_justification" required>{{ driver.uncertainty_justification }}</textarea></label>
+      {{ error(driver_errors, "uncertainty_justification") }}
+      <button type="submit">{{ _("Guardar") }}</button>
+    </form>
+  </details>
+  {% if driver.status.value != "validated" %}
+  <form method="post" action="/drivers/{{ driver.id }}/validate" hx-post="/drivers/{{ driver.id }}/validate" hx-target="#driver-{{ driver.id }}" hx-swap="outerHTML">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit">{{ _("Validar") }}</button>
+  </form>
+  {% endif %}
+  {% if driver.status.value != "rejected" %}
+  <form method="post" action="/drivers/{{ driver.id }}/reject" hx-post="/drivers/{{ driver.id }}/reject" hx-target="#driver-{{ driver.id }}" hx-swap="outerHTML">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit">{{ _("Rechazar") }}</button>
+  </form>
+  {% endif %}
+</article>
