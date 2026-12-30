@@ -36,6 +36,8 @@ class Purpose(StrEnum):
 class ModelChoice:
     model: str
     effort: Effort
+    # Límite de tokens de salida (incluido el razonamiento del modelo).
+    max_tokens: int = 16000
 
 
 class Settings(BaseSettings):
@@ -57,6 +59,8 @@ class Settings(BaseSettings):
     atalaya_llm_effort_drivers: Effort = "medium"
     atalaya_llm_effort_scenarios: Effort = "medium"
     atalaya_llm_effort_report: Effort = "medium"
+    # Límite de salida: el informe necesita más que los demás propósitos (16 000).
+    atalaya_llm_max_tokens_report: int = Field(default=32000, ge=1024)
 
     # Verificador (research.md §11 y §16).
     min_quote_chars: int = Field(default=20, ge=1)
@@ -94,7 +98,11 @@ class Settings(BaseSettings):
                     self.atalaya_llm_model_scenarios, self.atalaya_llm_effort_scenarios
                 )
             case Purpose.REPORT:
-                return ModelChoice(self.atalaya_llm_model_report, self.atalaya_llm_effort_report)
+                return ModelChoice(
+                    self.atalaya_llm_model_report,
+                    self.atalaya_llm_effort_report,
+                    self.atalaya_llm_max_tokens_report,
+                )
 
 
 @dataclass(frozen=True)

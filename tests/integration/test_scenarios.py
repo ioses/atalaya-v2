@@ -214,6 +214,7 @@ def test_genera_los_cuatro_escenarios_sin_plausibilidad(
     assert response.status_code == 303, response.text
     request = mock.last_json()
     assert request["model"] == "claude-opus-5-5"
+    assert request["max_tokens"] == 16000  # el límite del informe no afecta a los escenarios
     user = request["messages"][0]["content"]
     for text in (
         "¿Cómo cambiará la vigilancia hasta 2030?",

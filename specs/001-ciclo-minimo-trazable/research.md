@@ -194,6 +194,10 @@ justificar y se resuelven los puntos que el stack dejaba abiertos.
   | Escenarios (`propose_scenarios`) | `ATALAYA_LLM_MODEL_SCENARIOS` | `claude-opus-5-5` | `ATALAYA_LLM_EFFORT_SCENARIOS` | `medium` |
   | Informe (`generate_report`) | `ATALAYA_LLM_MODEL_REPORT` | `claude-opus-5-5` | `ATALAYA_LLM_EFFORT_REPORT` | `medium` |
 
+  Límite de salida (incluido el razonamiento): 16 000 tokens en todos los propósitos salvo el
+  informe, que tiene el suyo, `ATALAYA_LLM_MAX_TOKENS_REPORT` (32 000 por defecto; decisión del
+  analista del 2026-12-30, porque el informe es la salida más larga).
+
   El proveedor es común (`ATALAYA_LLM_PROVIDER=anthropic`). El esfuerzo se fija siempre de
   forma explícita, porque el valor por defecto de la API cambia según el modelo (`medium` en
   Opus 5.5, `high` en Sonnet 5.5). Las señales usan Sonnet porque son la llamada más frecuente

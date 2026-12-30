@@ -192,9 +192,16 @@ class AnthropicMock:
         self.requests.append(request)
         if self.connect_error:
             raise httpx2.ConnectError("sin red", request=request)
+        body = json.loads(request.content)
         if self.handler is not None:
-            return httpx2.Response(200, json=self.handler(json.loads(request.content)))
-        return httpx2.Response(self.status, json=self.body)
+            status, message = 200, self.handler(body)
+        else:
+            status, message = self.status, self.body
+        if status == 200 and body.get("stream"):
+            return httpx2.Response(
+                200, content=_sse(message), headers={"content-type": "text/event-stream"}
+            )
+        return httpx2.Response(status, json=message)
 
     def client(self) -> anthropic.Anthropic:
         return anthropic.Anthropic(
@@ -203,6 +210,43 @@ class AnthropicMock:
             max_retries=0,
             http_client=anthropic.DefaultHttpxClient(transport=httpx2.MockTransport(self._handle)),
         )
+
+
+def _sse(message: dict[str, Any]) -> bytes:
+    """El mismo mensaje como eventos de streaming de la API (el proveedor usa streaming)."""
+    usage = message.get("usage", {})
+    start = {
+        **{k: v for k, v in message.items() if k not in ("content", "usage")},
+        "content": [],
+        "stop_reason": None,
+        "stop_sequence": None,
+        "usage": {"input_tokens": usage.get("input_tokens", 0), "output_tokens": 0},
+    }
+    events: list[dict[str, Any]] = [{"type": "message_start", "message": start}]
+    for index, block in enumerate(message.get("content", [])):
+        if block["type"] == "text":
+            empty: dict[str, Any] = {"type": "text", "text": ""}
+            delta: dict[str, Any] = {"type": "text_delta", "text": block["text"]}
+        else:  # thinking
+            empty = {"type": "thinking", "thinking": "", "signature": ""}
+            delta = {"type": "thinking_delta", "thinking": block.get("thinking", "")}
+        events += [
+            {"type": "content_block_start", "index": index, "content_block": empty},
+            {"type": "content_block_delta", "index": index, "delta": delta},
+            {"type": "content_block_stop", "index": index},
+        ]
+    events += [
+        {
+            "type": "message_delta",
+            "delta": {
+                "stop_reason": message.get("stop_reason"),
+                "stop_sequence": message.get("stop_sequence"),
+            },
+            "usage": {"output_tokens": usage.get("output_tokens", 0)},
+        },
+        {"type": "message_stop"},
+    ]
+    return "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events).encode()
 
 
 @pytest.fixture

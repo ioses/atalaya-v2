@@ -23,7 +23,14 @@ class Provider(Protocol):
     name: str
 
     def complete(
-        self, *, model: str, effort: Effort, system: str, user: str, schema: type[BaseModel]
+        self,
+        *,
+        model: str,
+        effort: Effort,
+        max_tokens: int,
+        system: str,
+        user: str,
+        schema: type[BaseModel],
     ) -> ProviderResponse: ...
 
 
@@ -74,7 +81,12 @@ class ModelRouter:
 
         try:
             response = self._provider.complete(
-                model=choice.model, effort=choice.effort, system=system, user=user, schema=schema
+                model=choice.model,
+                effort=choice.effort,
+                max_tokens=choice.max_tokens,
+                system=system,
+                user=user,
+                schema=schema,
             )
         except ProviderError as exc:
             self._record(call, ModelCallOutcome.ERROR, error=str(exc))

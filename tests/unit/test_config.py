@@ -20,6 +20,7 @@ def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
         "ATALAYA_LLM_EFFORT_DRIVERS",
         "ATALAYA_LLM_EFFORT_SCENARIOS",
         "ATALAYA_LLM_EFFORT_REPORT",
+        "ATALAYA_LLM_MAX_TOKENS_REPORT",
     ]:
         monkeypatch.delenv(name, raising=False)
 
@@ -82,3 +83,17 @@ def test_compare_documents_usa_el_modelo_y_el_esfuerzo_de_senales(
     monkeypatch.setenv("ATALAYA_LLM_EFFORT_SIGNALS", "low")
     settings = Settings(database_url=DB)
     assert settings.model_for(Purpose.COMPARE) == settings.model_for(Purpose.SIGNALS)
+
+
+def test_limite_de_salida_por_proposito(monkeypatch: pytest.MonkeyPatch) -> None:
+    """El informe tiene su propio límite de salida (32 000 por defecto, configurable); los demás
+    propósitos mantienen 16 000."""
+    settings = Settings(database_url=DB)
+    assert settings.model_for(Purpose.REPORT).max_tokens == 32000
+    for purpose in (Purpose.SIGNALS, Purpose.COMPARE, Purpose.DRIVERS, Purpose.SCENARIOS):
+        assert settings.model_for(purpose).max_tokens == 16000
+
+    monkeypatch.setenv("ATALAYA_LLM_MAX_TOKENS_REPORT", "24000")
+    settings = Settings(database_url=DB)
+    assert settings.model_for(Purpose.REPORT).max_tokens == 24000
+    assert settings.model_for(Purpose.SCENARIOS).max_tokens == 16000

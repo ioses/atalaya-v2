@@ -96,6 +96,8 @@ def test_genera_un_informe_verificado_solo_con_elementos_validados_y_su_fecha_de
     assert (
         call is not None and call.purpose == Purpose.REPORT and call.outcome == ModelCallOutcome.OK
     )
+    assert anthropic_mock.last_json()["max_tokens"] == 32000  # límite propio del informe
+    assert anthropic_mock.last_json()["stream"] is True  # respuestas largas: en streaming
 
     sent = _sent(anthropic_mock)
     for expected in (

@@ -4,6 +4,7 @@
 - Sin herramientas: el modelo solo devuelve datos, nunca ejecuta acciones (FR-011).
 - Sin `temperature` ni fallback de modelo (FR-037a).
 - Se comprueba `stop_reason` antes de validar la salida.
+- Siempre en streaming; el límite de salida llega por propósito desde la configuración.
 """
 
 from __future__ import annotations
@@ -17,8 +18,6 @@ from anthropic.types import MessageParam, OutputConfigParam
 from pydantic import TypeAdapter
 
 from atalaya.config import Effort
-
-MAX_TOKENS = 16000
 
 
 class ProviderError(Exception):
@@ -46,7 +45,14 @@ class AnthropicProvider:
         self._client = client
 
     def complete(
-        self, *, model: str, effort: Effort, system: str, user: str, schema: type[Any]
+        self,
+        *,
+        model: str,
+        effort: Effort,
+        max_tokens: int,
+        system: str,
+        user: str,
+        schema: type[Any],
     ) -> ProviderResponse:
         messages: list[MessageParam] = [{"role": "user", "content": user}]
         output_config: OutputConfigParam = {
@@ -54,13 +60,16 @@ class AnthropicProvider:
             "format": {"type": "json_schema", "schema": json_schema_for(schema)},
         }
         try:
-            message = self._client.messages.create(
+            # Streaming siempre: el SDK lo exige para salidas largas (el informe, 32 000 tokens) y
+            # evita cortes de red en respuestas que tardan minutos.
+            with self._client.messages.stream(
                 model=model,
-                max_tokens=MAX_TOKENS,
+                max_tokens=max_tokens,
                 system=system,
                 messages=messages,
                 output_config=output_config,
-            )
+            ) as stream:
+                message = stream.get_final_message()
         except anthropic.APIError as exc:
             raise ProviderError(f"{type(exc).__name__}: {exc}") from exc
 

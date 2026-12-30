@@ -233,6 +233,21 @@ Historias 1 a 4 y el código de la Historia 5 (T075–T086). Pendiente: Pulido (
   (WeasyPrint) y rutas. 261 passed, 2 deselected; ruff y mypy (85 archivos) sin errores. El PDF
   del test se genera de verdad y se lee con `pypdf` (dependencia nueva, solo de desarrollo).
   Catálogos: 415 mensajes en es y en, los 108 nuevos traducidos.
+- **Límite de salida del informe (2026-12-30)**: `ATALAYA_LLM_MAX_TOKENS_REPORT`, 32 000 por
+  defecto; los demás propósitos siguen en 16 000 (tests primero: test_config.py y la petición
+  real en test_reports.py y test_scenarios.py, en rojo antes del cambio). El SDK exige streaming
+  por encima de unos 21 300 tokens, así que el proveedor usa siempre `messages.stream` y el
+  simulador de los tests responde con eventos SSE. 262 passed; ruff y mypy sin errores.
+- **Primer informe real (2026-12-30)**, Cuba, español, conjunto 3, corte 2026-12-30 18:03 UTC,
+  con confirmación del analista (tope 0,60 $), por `POST /topics/3/reports` en un contenedor aparte
+  con `ATALAYA_LLM_MAX_TOKENS_REPORT=18000` (el máximo que garantizaba el tope; el valor por
+  defecto sigue en 32 000). Llamada 187: 48 128 tokens de entrada y 7 488 de salida, 0,3423 $.
+  Informe 1 `verified`: 41 afirmaciones (19 hechos, 3 tendencias, 19 juicios) en las 8
+  secciones, 65 citas, 0 fallos; 1 187 palabras; sin fuentes degradadas ni fuente dominante.
+  Exportado a Markdown por `GET /reports/1/export.md` (200; la exportación volvió a verificar:
+  2 verificaciones, ambas correctas) → estado `exported`. Sin PDF ni ediciones, a petición del
+  analista. Coste acumulado 2,9792 $; entre la 149 y la 187 están además las recogidas
+  periódicas del 2026-12-29 (llamadas 150–186, 0,4409 $).
 - **Mutaciones de la Historia 5 (2026-12-30)**: 11 de 11 cazadas por test_reports.py y
   test_export.py (evidencia pendiente no detectada, sin filtro de fecha de corte, exportación sin
   re-verificar, autoría no marcada, juicio sin confianza aceptado, señales no aceptadas, drivers
@@ -287,14 +302,22 @@ Historias 1 a 4 y el código de la Historia 5 (T075–T086). Pendiente: Pulido (
   probada aún con datos reales.
 - **"Enlace fuente original"**: fuera de la funcionalidad 001 (decisión del analista); la regla
   de URL canónica solo compara las URL de los documentos.
-- **Informe en inglés con elementos validados en español**: los nombres, narrativas, supuestos e
-  indicadores de los escenarios se muestran en el informe tal como los validó el analista (en
-  español), también en un informe en inglés. Solo las afirmaciones se traducen. Sin probar con
-  el modelo real.
 - **Selector de frases**: `GET /documents/{id}?for_report=` muestra las frases con sus
   identificadores para copiarlos; no hay selección con un clic.
 
 ## Conocido como roto
+
+- **Markdown con líneas en blanco de más**: el informe exportado deja varias líneas vacías
+  seguidas al inicio de cada sección (control de espacios de la plantilla). No cambia el
+  contenido; las citas con saltos de línea del original (p. ej. Federal Register) se copian tal
+  cual dentro de la nota al pie.
+
+- **Informe en inglés con bloques en español**: escenarios, indicadores y nota metodológica salen
+  de la instantánea en el idioma en que los validó el analista (español), también en un informe
+  en inglés; solo las afirmaciones se traducen. Anotado en T087 (bloquea el cierre).
+- **`.env.example` no está en el repositorio**: la entrada de T006 dice "versionado", pero
+  `git log --all -- .env.example` no devuelve nada; `.gitignore` y `.dockerignore` lo excluyen
+  de la ignorancia, pero el archivo no existe.
 
 - **Catálogo en inglés incompleto**: en `src/atalaya/web/i18n/en/LC_MESSAGES/messages.po`, 109
   de los 141 mensajes anteriores a las señales tienen como traducción el texto en español: la
