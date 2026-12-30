@@ -197,6 +197,7 @@ Antes de marcar cualquier tarea como `[X]`, aplica la skill `atalaya-verificacio
 - [X] T072 [US4] Implementar el prompt en src/atalaya/llm/prompts/propose_scenarios.py y el esquema `ScenarioSetProposal` con la validación de las cuatro combinaciones en src/atalaya/llm/schemas.py (contracts/llm-outputs.md §4)
 - [X] T073 [US4] Completar src/atalaya/analysis/scenarios.py: generar, editar, añadir y eliminar supuestos e indicadores, y validar el conjunto con las reglas de FR-023 y FR-025
 - [X] T074 [US4] Implementar src/atalaya/web/routes/scenarios.py según contracts/http-routes.md y la vista 2×2 en src/atalaya/web/templates/scenarios/
+- [X] T074a [US4] Editar la pregunta focal y los polos de un conjunto en borrador (`POST /scenario-sets/{id}`, contracts/http-routes.md) en src/atalaya/analysis/scenarios.py, src/atalaya/web/routes/scenarios.py y src/atalaya/web/templates/scenarios/set.html; test en tests/integration/test_scenarios.py
 
 **Checkpoint**: User Stories 3 y 4 producen un conjunto de escenarios validado
 

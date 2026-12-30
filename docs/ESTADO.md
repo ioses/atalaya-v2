@@ -212,6 +212,14 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   0,1459 $). Total 0,4161 $; acumulado 2,1960 $. Doce escenarios en borrador, sin plausibilidad y
   sin validar. T070–T074 marcadas.
 - **Skill atalaya-prospectiva**: impacto e incertidumbre pasan a la escala 1–5 de la spec 001.
+- **Edición del conjunto en borrador (T074a, 2026-12-29)**: test escrito primero y visto en rojo
+  (405), después el código; 201 passed, ruff y mypy limpios.
+- **Cuba, decisiones del analista (2026-12-29)**: plausibilidad de los cuatro escenarios con
+  justificación (1 baja, 2 media, 3 media, 4 baja). Umbrales afinados: escenario 1, "al menos 100
+  excarcelaciones"; escenario 2, "por encima de la media trimestral de 2026" (el corpus no tiene
+  la cifra de interceptaciones de migrantes de la Guardia Costera; solo cargamentos de diésel).
+  Como no hay ruta para editar un indicador, se añadió el nuevo y se eliminó el anterior. Nada
+  validado todavía.
 
 ## Para funcionalidades futuras
 
@@ -285,8 +293,12 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
 - **Conjuntos de escenarios 1–3 con texto dañado (2026-12-29)**: la pregunta focal y los polos se
   enviaron con curl desde Git Bash como argumentos y las letras con tilde se guardaron como
   U+FFFD (p. ej. "Transici�n negociada"). El modelo recibió ese texto al generar los escenarios;
-  las narrativas responden a la pregunta y a los polos previstos. Pendiente de decisión del
-  analista: corregir el texto (no hay ruta para editar un conjunto) y si regenerar.
+  las narrativas responden a la pregunta y a los polos previstos. **Resuelto el 2026-12-29**: el
+  analista decidió mantener los escenarios y corregir el texto por una ruta nueva (T074a,
+  `POST /scenario-sets/{id}`, test primero); los tres conjuntos tienen ya los textos exactos del
+  analista. Una búsqueda de U+FFFD en las 54 columnas de texto de la base (temas, palabras clave,
+  fuentes, documentos, señales, drivers, escenarios…) encontró solo esos 9 campos de
+  scenario_sets; ninguna palabra clave estaba dañada. Tras la corrección: 0 filas.
 
 - 2026-12-27: la recogida automática de arranque guardó 6 documentos del Federal Register solo con
   el resumen, antes de cambiar su mapeo al texto completo. Se borraron esos 6 documentos y sus 2

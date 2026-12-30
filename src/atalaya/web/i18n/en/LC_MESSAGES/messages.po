@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Atalaya VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 16:45+0000\n"
+"POT-Creation-Date: 2026-12-29 17:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -23,7 +23,7 @@ msgstr ""
 msgid "No hay señales aceptadas en este tema: acepta alguna primero."
 msgstr "There are no accepted signals in this topic: accept some first."
 
-#: src/atalaya/analysis/drivers.py:133 src/atalaya/analysis/scenarios.py:231
+#: src/atalaya/analysis/drivers.py:133 src/atalaya/analysis/scenarios.py:262
 #: src/atalaya/topics/service.py:97 src/atalaya/topics/service.py:221
 msgid "El nombre es obligatorio."
 msgstr "The name is required."
@@ -68,7 +68,8 @@ msgstr "The first pole of axis B is missing."
 msgid "Falta el segundo polo del eje B."
 msgstr "The second pole of axis B is missing."
 
-#: src/atalaya/analysis/scenarios.py:74 src/atalaya/analysis/scenarios.py:320
+#: src/atalaya/analysis/scenarios.py:74 src/atalaya/analysis/scenarios.py:138
+#: src/atalaya/analysis/scenarios.py:351
 msgid "La pregunta focal es obligatoria."
 msgstr "The focal question is required."
 
@@ -88,78 +89,78 @@ msgstr "Axis B must be a validated driver of this topic."
 msgid "Elige dos drivers distintos."
 msgstr "Choose two different drivers."
 
-#: src/atalaya/analysis/scenarios.py:138
+#: src/atalaya/analysis/scenarios.py:134 src/atalaya/analysis/scenarios.py:169
 msgid "El conjunto ya está validado: no se puede modificar."
 msgstr "The set is already validated: it cannot be changed."
 
-#: src/atalaya/analysis/scenarios.py:155
+#: src/atalaya/analysis/scenarios.py:186
 msgid "Este conjunto ya tiene sus cuatro escenarios."
 msgstr "This set already has its four scenarios."
 
-#: src/atalaya/analysis/scenarios.py:232
+#: src/atalaya/analysis/scenarios.py:263
 msgid "La narrativa es obligatoria."
 msgstr "The narrative is required."
 
-#: src/atalaya/analysis/scenarios.py:233
+#: src/atalaya/analysis/scenarios.py:264
 msgid "La lógica es obligatoria."
 msgstr "The logic is required."
 
-#: src/atalaya/analysis/scenarios.py:240
+#: src/atalaya/analysis/scenarios.py:271
 msgid "Elige una plausibilidad: baja, media o alta."
 msgstr "Choose a plausibility: low, medium or high."
 
-#: src/atalaya/analysis/scenarios.py:243
+#: src/atalaya/analysis/scenarios.py:274
 msgid "La plausibilidad necesita una justificación."
 msgstr "Plausibility needs a justification."
 
-#: src/atalaya/analysis/scenarios.py:259
+#: src/atalaya/analysis/scenarios.py:290
 msgid "El supuesto necesita un texto."
 msgstr "The assumption needs a text."
 
-#: src/atalaya/analysis/scenarios.py:262
+#: src/atalaya/analysis/scenarios.py:293
 msgid "Elige la confianza del supuesto: baja, media o alta."
 msgstr "Choose the assumption's confidence: low, medium or high."
 
-#: src/atalaya/analysis/scenarios.py:276
+#: src/atalaya/analysis/scenarios.py:307
 msgid "Un escenario necesita al menos un supuesto."
 msgstr "A scenario needs at least one assumption."
 
-#: src/atalaya/analysis/scenarios.py:287
+#: src/atalaya/analysis/scenarios.py:318
 msgid "Indica qué se observa."
 msgstr "State what is observed."
 
-#: src/atalaya/analysis/scenarios.py:288
+#: src/atalaya/analysis/scenarios.py:319
 msgid "Indica el umbral."
 msgstr "State the threshold."
 
-#: src/atalaya/analysis/scenarios.py:289
+#: src/atalaya/analysis/scenarios.py:320
 msgid "Indica dónde se sigue."
 msgstr "State where it is tracked."
 
-#: src/atalaya/analysis/scenarios.py:309
+#: src/atalaya/analysis/scenarios.py:340
 msgid "Un escenario necesita al menos un indicador."
 msgstr "A scenario needs at least one signpost."
 
-#: src/atalaya/analysis/scenarios.py:322
+#: src/atalaya/analysis/scenarios.py:353
 msgid "Genera primero los cuatro escenarios."
 msgstr "Generate the four scenarios first."
 
-#: src/atalaya/analysis/scenarios.py:344
+#: src/atalaya/analysis/scenarios.py:375
 #, python-format
 msgid "«%(name)s»: faltan el nombre, la narrativa o la lógica."
 msgstr "“%(name)s”: the name, narrative or logic is missing."
 
-#: src/atalaya/analysis/scenarios.py:345
+#: src/atalaya/analysis/scenarios.py:376
 #, python-format
 msgid "«%(name)s»: falta al menos un supuesto."
 msgstr "“%(name)s”: at least one assumption is missing."
 
-#: src/atalaya/analysis/scenarios.py:346
+#: src/atalaya/analysis/scenarios.py:377
 #, python-format
 msgid "«%(name)s»: falta al menos un indicador de alerta temprana."
 msgstr "“%(name)s”: at least one signpost is missing."
 
-#: src/atalaya/analysis/scenarios.py:347
+#: src/atalaya/analysis/scenarios.py:378
 #, python-format
 msgid "«%(name)s»: falta la plausibilidad con su justificación."
 msgstr "“%(name)s”: the plausibility and its justification are missing."
@@ -339,7 +340,7 @@ msgstr "Refused by the model"
 msgid "Cortada por límite de tokens"
 msgstr "Cut off by token limit"
 
-#: src/atalaya/web/routes/scenarios.py:115
+#: src/atalaya/web/routes/scenarios.py:145
 #, python-format
 msgid ""
 "No se han podido generar los escenarios: %(error)s. No se ha guardado "
@@ -665,6 +666,7 @@ msgstr "Uncertainty justification"
 
 #: src/atalaya/web/templates/drivers/_driver.html:29
 #: src/atalaya/web/templates/scenarios/_scenario.html:59
+#: src/atalaya/web/templates/scenarios/set.html:28
 #: src/atalaya/web/templates/sources/form.html:62
 #: src/atalaya/web/templates/topics/form.html:58
 msgid "Guardar"
@@ -708,6 +710,7 @@ msgid "Valida al menos dos drivers para elegir los ejes."
 msgstr "Validate at least two drivers to choose the axes."
 
 #: src/atalaya/web/templates/drivers/list.html:28
+#: src/atalaya/web/templates/scenarios/set.html:23
 msgid "Pregunta focal"
 msgstr "Focal question"
 
@@ -716,10 +719,14 @@ msgid "Horizonte (año)"
 msgstr "Horizon (year)"
 
 #: src/atalaya/web/templates/drivers/list.html:32
+#: src/atalaya/web/templates/scenarios/set.html:24
+#: src/atalaya/web/templates/scenarios/set.html:25
 msgid "Eje A"
 msgstr "Axis A"
 
 #: src/atalaya/web/templates/drivers/list.html:32
+#: src/atalaya/web/templates/scenarios/set.html:26
+#: src/atalaya/web/templates/scenarios/set.html:27
 msgid "Eje B"
 msgstr "Axis B"
 
@@ -735,11 +742,15 @@ msgstr "impact %(i)s, uncertainty %(u)s"
 
 #: src/atalaya/web/templates/drivers/list.html:44
 #: src/atalaya/web/templates/scenarios/set.html:11
+#: src/atalaya/web/templates/scenarios/set.html:24
+#: src/atalaya/web/templates/scenarios/set.html:26
 msgid "Polo 1"
 msgstr "Pole 1"
 
 #: src/atalaya/web/templates/drivers/list.html:46
 #: src/atalaya/web/templates/scenarios/set.html:11
+#: src/atalaya/web/templates/scenarios/set.html:25
+#: src/atalaya/web/templates/scenarios/set.html:27
 msgid "Polo 2"
 msgstr "Pole 2"
 
@@ -898,7 +909,11 @@ msgstr ""
 msgid "Eje"
 msgstr "Axis"
 
-#: src/atalaya/web/templates/scenarios/set.html:27
+#: src/atalaya/web/templates/scenarios/set.html:20
+msgid "Corregir la pregunta focal y los polos"
+msgstr "Correct the focal question and the poles"
+
+#: src/atalaya/web/templates/scenarios/set.html:42
 msgid ""
 "El sistema propone los cuatro escenarios, sin plausibilidad: la asignas "
 "tú con una justificación."
@@ -906,15 +921,15 @@ msgstr ""
 "The system proposes the four scenarios without plausibility: you assign "
 "it with a justification."
 
-#: src/atalaya/web/templates/scenarios/set.html:28
+#: src/atalaya/web/templates/scenarios/set.html:43
 msgid "Generar los cuatro escenarios"
 msgstr "Generate the four scenarios"
 
-#: src/atalaya/web/templates/scenarios/set.html:31
+#: src/atalaya/web/templates/scenarios/set.html:46
 msgid "Matriz 2×2"
 msgstr "2×2 matrix"
 
-#: src/atalaya/web/templates/scenarios/set.html:55
+#: src/atalaya/web/templates/scenarios/set.html:70
 msgid "Validar el conjunto"
 msgstr "Validate the set"
 

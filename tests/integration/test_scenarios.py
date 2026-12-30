@@ -554,3 +554,66 @@ def test_no_se_valida_un_escenario_sin_indicador_de_alerta_temprana(
     assert "«Mundo 21»: falta al menos un indicador de alerta temprana." in refused.text
     db_session.expire_all()
     assert world.scenario_set.status == ScenarioSetStatus.DRAFT
+
+
+# --- Edición del conjunto en borrador -------------------------------------------------------
+
+
+def test_se_editan_la_pregunta_focal_y_los_polos_de_un_conjunto_en_borrador(
+    app: FastAPI,
+    client: TestClient,
+    db_session: Session,
+    csrf_token: str,
+    anthropic_mock: AnthropicMock,
+) -> None:
+    world = World(db_session)
+    scenarios = _generated(app, client, world, csrf_token, anthropic_mock)
+    url = f"/scenario-sets/{world.scenario_set.id}"
+    form = {
+        "csrf_token": csrf_token,
+        "focal_question": "¿Quién ganará la carrera de la IA pública?",
+        "axis_a_pole_1": "Más exigencia regulatoria",
+        "axis_a_pole_2": "Simplificación",
+        "axis_b_pole_1": "Dependencia de hiperescaladores",
+        "axis_b_pole_2": " ",
+    }
+
+    refused = client.post(url, data=form)
+    assert refused.status_code == 422
+    assert "Falta el segundo polo del eje B." in refused.text
+    db_session.expire_all()
+    assert world.scenario_set.focal_question == "¿Cómo cambiará la vigilancia hasta 2030?"
+
+    empty_question = client.post(
+        url, data={**form, "focal_question": "", "axis_b_pole_2": "Soberanía"}
+    )
+    assert empty_question.status_code == 422
+    assert "La pregunta focal es obligatoria." in empty_question.text
+
+    saved = client.post(
+        url, data={**form, "axis_b_pole_2": "Infraestructura soberana"}, follow_redirects=False
+    )
+    assert saved.status_code == 303
+    assert saved.headers["location"] == url
+    db_session.expire_all()
+    s = world.scenario_set
+    assert s.focal_question == "¿Quién ganará la carrera de la IA pública?"
+    assert (s.axis_a_pole_1, s.axis_a_pole_2, s.axis_b_pole_1, s.axis_b_pole_2) == (
+        "Más exigencia regulatoria",
+        "Simplificación",
+        "Dependencia de hiperescaladores",
+        "Infraestructura soberana",
+    )
+    # Los escenarios se mantienen.
+    assert [sc.id for sc in world.scenarios()] == [sc.id for sc in scenarios]
+    page = client.get(url).text
+    assert "¿Quién ganará la carrera de la IA pública?" in page
+    assert "Infraestructura soberana" in page
+
+    # Validado, ya no se edita.
+    s.status = ScenarioSetStatus.VALIDATED
+    db_session.flush()
+    locked = client.post(url, data={**form, "axis_b_pole_2": "Otro"})
+    assert locked.status_code == 422 and "ya está validado" in locked.text
+    db_session.expire_all()
+    assert s.axis_b_pole_2 == "Infraestructura soberana"

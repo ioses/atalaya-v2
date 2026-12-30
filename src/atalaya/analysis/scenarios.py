@@ -117,6 +117,37 @@ def create_scenario_set(session: Session, topic: Topic, data: ScenarioSetInput) 
     return scenario_set
 
 
+@dataclass(frozen=True)
+class ScenarioSetEdit:
+    focal_question: str
+    axis_a_pole_1: str
+    axis_a_pole_2: str
+    axis_b_pole_1: str
+    axis_b_pole_2: str
+
+
+def edit_scenario_set(session: Session, scenario_set: ScenarioSet, data: ScenarioSetEdit) -> None:
+    """Corrige la pregunta focal y los polos de un conjunto en borrador; los escenarios ya
+    generados se mantienen (FR-020, FR-023)."""
+    if scenario_set.status == ScenarioSetStatus.VALIDATED:
+        raise InvalidScenarioSet(
+            {"set": Message(N_("El conjunto ya está validado: no se puede modificar."))}
+        )
+    errors: dict[str, Message] = {}
+    if not data.focal_question.strip():
+        errors["focal_question"] = Message(N_("La pregunta focal es obligatoria."))
+    poles = {field: getattr(data, field).strip() for field in POLE_ERRORS}
+    for field, message in POLE_ERRORS.items():
+        if not poles[field]:
+            errors[field] = Message(message)
+    if errors:
+        raise InvalidScenarioSet(errors)
+    scenario_set.focal_question = data.focal_question.strip()
+    for field, value in poles.items():
+        setattr(scenario_set, field, value)
+    session.flush()
+
+
 # --- Escenarios (Historia 4) ----------------------------------------------------------------
 
 LEVELS = {level.value for level in Level}

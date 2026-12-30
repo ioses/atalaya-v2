@@ -15,6 +15,21 @@
     </tbody>
   </table>
 
+  {% if scenario_set.status.value == "draft" %}
+  <details>
+    <summary>{{ _("Corregir la pregunta focal y los polos") }}</summary>
+    <form method="post" action="/scenario-sets/{{ scenario_set.id }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>{{ _("Pregunta focal") }} <textarea name="focal_question" required>{{ scenario_set.focal_question }}</textarea></label>
+      <label>{{ _("Eje A") }} · {{ _("Polo 1") }} <input name="axis_a_pole_1" value="{{ scenario_set.axis_a_pole_1 }}" required></label>
+      <label>{{ _("Eje A") }} · {{ _("Polo 2") }} <input name="axis_a_pole_2" value="{{ scenario_set.axis_a_pole_2 }}" required></label>
+      <label>{{ _("Eje B") }} · {{ _("Polo 1") }} <input name="axis_b_pole_1" value="{{ scenario_set.axis_b_pole_1 }}" required></label>
+      <label>{{ _("Eje B") }} · {{ _("Polo 2") }} <input name="axis_b_pole_2" value="{{ scenario_set.axis_b_pole_2 }}" required></label>
+      <button type="submit">{{ _("Guardar") }}</button>
+    </form>
+  </details>
+  {% endif %}
+
   {% if errors %}
   <ul class="errores" role="alert">
     {% for message in errors.values() %}<li class="error">{{ _(message.msgid, **message.params) }}</li>{% endfor %}

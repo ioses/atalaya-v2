@@ -13,7 +13,13 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 from starlette.datastructures import FormData
 
-from atalaya.analysis.scenarios import InvalidScenarioSet, ScenarioEdit, ScenarioService
+from atalaya.analysis.scenarios import (
+    InvalidScenarioSet,
+    ScenarioEdit,
+    ScenarioService,
+    ScenarioSetEdit,
+    edit_scenario_set,
+)
 from atalaya.db.models import (
     Scenario,
     ScenarioAssumption,
@@ -29,6 +35,13 @@ from atalaya.web.templating import render
 
 router = APIRouter()
 SessionDep = Annotated[Session, Depends(get_session)]
+SET_EDIT_FIELDS = (
+    "focal_question",
+    "axis_a_pole_1",
+    "axis_a_pole_2",
+    "axis_b_pole_1",
+    "axis_b_pole_2",
+)
 EDIT_FIELDS = (
     "name",
     "narrative",
@@ -95,6 +108,23 @@ def _scenario_response(
 @router.get("/scenario-sets/{set_id}", response_class=HTMLResponse)
 def show_scenario_set(request: Request, set_id: int, session: SessionDep) -> HTMLResponse:
     return _set_page(request, session, _get(session, ScenarioSet, set_id))
+
+
+@router.post("/scenario-sets/{set_id}")
+async def edit_set(request: Request, set_id: int, session: SessionDep) -> Response:
+    """Corrige la pregunta focal y los polos de un conjunto en borrador."""
+    scenario_set: ScenarioSet = _get(session, ScenarioSet, set_id)
+    form = await request.form()
+    try:
+        edit_scenario_set(
+            session,
+            scenario_set,
+            ScenarioSetEdit(**{f: _text(form, f) for f in SET_EDIT_FIELDS}),
+        )
+    except InvalidScenarioSet as exc:
+        return _set_page(request, session, scenario_set, exc.errors, 422)
+    session.commit()
+    return RedirectResponse(f"/scenario-sets/{scenario_set.id}", status_code=303)
 
 
 @router.post("/scenario-sets/{set_id}/generate")

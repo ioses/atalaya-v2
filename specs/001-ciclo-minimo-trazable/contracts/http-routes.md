@@ -58,6 +58,7 @@ Reglas comunes:
 | `POST /drivers/{id}` | Edita (impacto e incertidumbre 1–5 con justificación) | fragmento |
 | `POST /drivers/{id}/validate`, `POST /drivers/{id}/reject` | Cambia estado | fragmento |
 | `POST /topics/{id}/scenario-sets` | Crea conjunto: pregunta focal, horizonte, dos drivers validados y sus cuatro polos | `303`; `422` si falta un polo; incluye aviso de correlación si aplica |
+| `POST /scenario-sets/{id}` | Corrige la pregunta focal y los cuatro polos de un conjunto en borrador; mantiene los escenarios | `303`; `422` si falta la pregunta o un polo, o si el conjunto está validado |
 | `POST /scenario-sets/{id}/generate` | Genera los 4 escenarios propuestos (sin plausibilidad) | `303`; `503` si falla el modelo; `422` si el conjunto ya tiene escenarios o está validado |
 | `GET /scenario-sets/{id}` | Vista 2×2 | HTML |
 | `POST /scenarios/{id}` | Edita nombre, narrativa, lógica, implicaciones, plausibilidad (`low`, `medium`, `high` o vacía) + justificación | fragmento; `422` si plausibilidad sin justificación, si falta nombre, narrativa o lógica, o si el conjunto está validado |
