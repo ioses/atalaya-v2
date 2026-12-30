@@ -31,3 +31,6 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Informes exportados (citas de fuentes con derechos reservados): no se suben.
+exports/

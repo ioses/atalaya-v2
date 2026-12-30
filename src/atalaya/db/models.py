@@ -937,3 +937,25 @@ class ReportSnapshot(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class ReportSnapshotAddendum(Base):
+    """Dato añadido a una instantánea después de generarla, sin modificarla: p. ej. la fiabilidad
+    de las fuentes de los informes generados antes de que la instantánea la guardara. Solo se
+    inserta: un disparador de la base rechaza cualquier `UPDATE` (FR-033)."""
+
+    __tablename__ = "report_snapshot_addenda"
+    __table_args__ = (
+        UniqueConstraint("snapshot_id", "key", name="uq_report_snapshot_addenda_key"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    snapshot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("report_snapshots.id", ondelete="CASCADE"), nullable=False
+    )
+    key: Mapped[str] = mapped_column(Text, nullable=False)
+    value: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

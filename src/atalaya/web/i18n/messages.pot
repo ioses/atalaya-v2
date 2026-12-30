@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 17:53+0000\n"
+"POT-Creation-Date: 2026-12-30 19:02+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -429,7 +429,7 @@ msgstr ""
 
 #: src/atalaya/web/templates/_macros.html:20
 #: src/atalaya/web/templates/collection/documents.html:24
-#: src/atalaya/web/templates/reports/export.md:55
+#: src/atalaya/web/templates/reports/export.md:58
 #: src/atalaya/web/templates/reports/print.html:71
 #: src/atalaya/web/templates/signals/detail.html:57
 msgid "desconocida"
@@ -458,7 +458,7 @@ msgid "Temas"
 msgstr ""
 
 #: src/atalaya/web/templates/base.html:15
-#: src/atalaya/web/templates/reports/export.md:53
+#: src/atalaya/web/templates/reports/export.md:56
 #: src/atalaya/web/templates/reports/print.html:68
 #: src/atalaya/web/templates/sources/list.html:3
 #: src/atalaya/web/templates/sources/list.html:5
@@ -781,7 +781,7 @@ msgid "Horizonte (año)"
 msgstr ""
 
 #: src/atalaya/web/templates/drivers/list.html:32
-#: src/atalaya/web/templates/reports/export.md:23
+#: src/atalaya/web/templates/reports/export.md:24
 #: src/atalaya/web/templates/reports/print.html:44
 #: src/atalaya/web/templates/reports/snapshot.html:46
 #: src/atalaya/web/templates/scenarios/set.html:24
@@ -790,7 +790,7 @@ msgid "Eje A"
 msgstr ""
 
 #: src/atalaya/web/templates/drivers/list.html:32
-#: src/atalaya/web/templates/reports/export.md:23
+#: src/atalaya/web/templates/reports/export.md:24
 #: src/atalaya/web/templates/reports/print.html:44
 #: src/atalaya/web/templates/reports/snapshot.html:46
 #: src/atalaya/web/templates/scenarios/set.html:26
@@ -888,7 +888,7 @@ msgid "horizonte"
 msgstr ""
 
 #: src/atalaya/web/templates/reports/_body.html:39
-#: src/atalaya/web/templates/reports/export.md:32
+#: src/atalaya/web/templates/reports/export.md:33
 #: src/atalaya/web/templates/reports/print.html:49
 #: src/atalaya/web/templates/reports/snapshot.html:48
 #: src/atalaya/web/templates/scenarios/_scenario.html:11
@@ -1183,8 +1183,8 @@ msgid "Frases del documento"
 msgstr ""
 
 #: src/atalaya/web/templates/reports/document.html:6
-#: src/atalaya/web/templates/reports/export.md:55
 #: src/atalaya/web/templates/reports/export.md:58
+#: src/atalaya/web/templates/reports/export.md:61
 #: src/atalaya/web/templates/reports/print.html:71
 #: src/atalaya/web/templates/reports/print.html:78
 #: src/atalaya/web/templates/reports/snapshot.html:33
@@ -1208,38 +1208,38 @@ msgid ""
 "contiguas) en el campo «Citas» de la afirmación."
 msgstr ""
 
-#: src/atalaya/web/templates/reports/export.md:28
+#: src/atalaya/web/templates/reports/export.md:29
 #: src/atalaya/web/templates/reports/print.html:47
 msgid "Escenario validado por el analista; es una hipótesis, no una previsión."
 msgstr ""
 
-#: src/atalaya/web/templates/reports/export.md:34
+#: src/atalaya/web/templates/reports/export.md:35
 #: src/atalaya/web/templates/reports/print.html:50
 #: src/atalaya/web/templates/scenarios/_scenario.html:66
 msgid "Supuesto"
 msgstr ""
 
-#: src/atalaya/web/templates/reports/export.md:40
+#: src/atalaya/web/templates/reports/export.md:41
 #: src/atalaya/web/templates/reports/print.html:54
 msgid "umbral"
 msgstr ""
 
-#: src/atalaya/web/templates/reports/export.md:40
+#: src/atalaya/web/templates/reports/export.md:41
 #: src/atalaya/web/templates/reports/print.html:54
 msgid "seguimiento"
 msgstr ""
 
-#: src/atalaya/web/templates/reports/export.md:55
+#: src/atalaya/web/templates/reports/export.md:58
 #: src/atalaya/web/templates/reports/print.html:71
 msgid "publicado"
 msgstr ""
 
-#: src/atalaya/web/templates/reports/export.md:55
+#: src/atalaya/web/templates/reports/export.md:58
 #: src/atalaya/web/templates/reports/print.html:71
 msgid "licencia"
 msgstr ""
 
-#: src/atalaya/web/templates/reports/export.md:55
+#: src/atalaya/web/templates/reports/export.md:58
 #: src/atalaya/web/templates/reports/print.html:71
 msgid "fiabilidad"
 msgstr ""

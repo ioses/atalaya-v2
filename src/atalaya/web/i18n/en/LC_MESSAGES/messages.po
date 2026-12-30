@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Atalaya VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 17:53+0000\n"
+"POT-Creation-Date: 2026-12-30 19:02+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -248,96 +248,94 @@ msgstr "Choose at least one collected document from this topic."
 
 #: src/atalaya/topics/service.py:70
 msgid "El canal API necesita su mapeo de campos."
-msgstr "El canal API necesita su mapeo de campos."
+msgstr "The API channel needs its field mapping."
 
 #: src/atalaya/topics/service.py:75
 msgid "El mapeo de campos no es un JSON válido."
-msgstr "El mapeo de campos no es un JSON válido."
+msgstr "The field mapping is not valid JSON."
 
 #: src/atalaya/topics/service.py:79
 msgid "El mapeo de campos debe ser un objeto JSON con textos."
-msgstr "El mapeo de campos debe ser un objeto JSON con textos."
+msgstr "The field mapping must be a JSON object of strings."
 
 #: src/atalaya/topics/service.py:86
 #, python-format
 msgid "Al mapeo le faltan campos (%(missing)s) o sobran (%(unknown)s)."
-msgstr "Al mapeo le faltan campos (%(missing)s) o sobran (%(unknown)s)."
+msgstr ""
+"The mapping is missing fields (%(missing)s) or has extra ones "
+"(%(unknown)s)."
 
 #: src/atalaya/topics/service.py:105
 msgid "Escribe una URL http o https completa."
-msgstr "Escribe una URL http o https completa."
+msgstr "Enter a complete http or https URL."
 
 #: src/atalaya/topics/service.py:111
 msgid "Elige el canal: RSS o API."
-msgstr "Elige el canal: RSS o API."
+msgstr "Choose the channel: RSS or API."
 
 #: src/atalaya/topics/service.py:120
 msgid "Indica el idioma de la fuente."
-msgstr "Indica el idioma de la fuente."
+msgstr "Enter the source language."
 
 #: src/atalaya/topics/service.py:123
 msgid "El idioma debe ser un código de dos letras (por ejemplo es, en, fr)."
-msgstr "El idioma debe ser un código de dos letras (por ejemplo es, en, fr)."
+msgstr "The language must be a two-letter code (for example es, en, fr)."
 
 #: src/atalaya/topics/service.py:130
 msgid "Indica si la licencia es conocida o desconocida."
-msgstr "Indica si la licencia es conocida o desconocida."
+msgstr "State whether the licence is known or unknown."
 
 #: src/atalaya/topics/service.py:134
 msgid "Escribe la licencia o márcala como desconocida."
-msgstr "Escribe la licencia o márcala como desconocida."
+msgstr "Enter the licence or mark it as unknown."
 
 #: src/atalaya/topics/service.py:141
 msgid "Indica la fiabilidad de la fuente (A–F)."
-msgstr "Indica la fiabilidad de la fuente (A–F)."
+msgstr "Enter the source reliability (A–F)."
 
 #: src/atalaya/topics/service.py:206
 #, python-format
 msgid ""
 "Línea %(line)s: usa el formato «idioma: término, término» (p. ej. «fr: "
 "embargo»)."
-msgstr ""
-"Línea %(line)s: usa el formato «idioma: término, término» (p. ej. «fr: "
-"embargo»)."
+msgstr "Line %(line)s: use the format “language: term, term” (e.g. “fr: embargo”)."
 
 #: src/atalaya/topics/service.py:227
 msgid "Ya existe un tema con ese nombre."
-msgstr "Ya existe un tema con ese nombre."
+msgstr "A topic with that name already exists."
 
 #: src/atalaya/topics/service.py:240
 #, python-format
 msgid "El horizonte no puede ser anterior a %(year)s."
-msgstr "El horizonte no puede ser anterior a %(year)s."
+msgstr "The horizon cannot be earlier than %(year)s."
 
 #: src/atalaya/topics/service.py:244
 msgid "Indica el año del horizonte (por ejemplo 2030)."
-msgstr "Indica el año del horizonte (por ejemplo 2030)."
+msgstr "Enter the horizon year (for example 2030)."
 
 #: src/atalaya/topics/service.py:254
 msgid "El periodo inicial debe estar entre 1 y 365 días."
-msgstr "El periodo inicial debe estar entre 1 y 365 días."
+msgstr "The initial period must be between 1 and 365 days."
 
 #: src/atalaya/topics/service.py:264
 #, python-format
 msgid "Un tema necesita entre 3 y 6 fuentes (has elegido %(count)s)."
-msgstr "Un tema necesita entre 3 y 6 fuentes (has elegido %(count)s)."
+msgstr "A topic needs between 3 and 6 sources (you chose %(count)s)."
 
 #: src/atalaya/topics/service.py:271
 msgid "Escribe al menos una palabra clave en español."
-msgstr "Escribe al menos una palabra clave en español."
+msgstr "Enter at least one keyword in Spanish."
 
 #: src/atalaya/topics/service.py:273
 msgid "Escribe al menos una palabra clave en inglés."
-msgstr "Escribe al menos una palabra clave en inglés."
+msgstr "Enter at least one keyword in English."
 
 #: src/atalaya/topics/service.py:280
 #, python-format
 msgid ""
 "No hay ninguna fuente del tema en: %(rejected)s. Idiomas admitidos: "
 "%(allowed)s."
-msgstr ""
-"No hay ninguna fuente del tema en: %(rejected)s. Idiomas admitidos: "
-"%(allowed)s."
+msgstr "No topic source is in: %(rejected)s. Allowed languages: %(allowed)s."
 
 #: src/atalaya/web/routes/drivers.py:122
 #, python-format
@@ -408,72 +406,72 @@ msgstr "The scenarios could not be generated: %(error)s. Nothing has been saved.
 #: src/atalaya/web/templates/_macros.html:9
 #: src/atalaya/web/templates/sources/form.html:50
 msgid "A · Totalmente fiable"
-msgstr "A · Totalmente fiable"
+msgstr "A · Completely reliable"
 
 #: src/atalaya/web/templates/_macros.html:10
 #: src/atalaya/web/templates/sources/form.html:50
 msgid "B · Normalmente fiable"
-msgstr "B · Normalmente fiable"
+msgstr "B · Usually reliable"
 
 #: src/atalaya/web/templates/_macros.html:11
 #: src/atalaya/web/templates/sources/form.html:50
 msgid "C · Bastante fiable"
-msgstr "C · Bastante fiable"
+msgstr "C · Fairly reliable"
 
 #: src/atalaya/web/templates/_macros.html:12
 #: src/atalaya/web/templates/sources/form.html:50
 msgid "D · Normalmente no fiable"
-msgstr "D · Normalmente no fiable"
+msgstr "D · Not usually reliable"
 
 #: src/atalaya/web/templates/_macros.html:13
 #: src/atalaya/web/templates/sources/form.html:50
 msgid "E · No fiable"
-msgstr "E · No fiable"
+msgstr "E · Unreliable"
 
 #: src/atalaya/web/templates/_macros.html:14
 #: src/atalaya/web/templates/sources/form.html:50
 msgid "F · No se puede juzgar"
-msgstr "F · No se puede juzgar"
+msgstr "F · Reliability cannot be judged"
 
 #: src/atalaya/web/templates/_macros.html:20
 #: src/atalaya/web/templates/collection/documents.html:24
-#: src/atalaya/web/templates/reports/export.md:55
+#: src/atalaya/web/templates/reports/export.md:58
 #: src/atalaya/web/templates/reports/print.html:71
 #: src/atalaya/web/templates/signals/detail.html:57
 msgid "desconocida"
-msgstr "desconocida"
+msgstr "unknown"
 
 #: src/atalaya/web/templates/_macros.html:25
 msgid "degradada"
-msgstr "degradada"
+msgstr "degraded"
 
 #: src/atalaya/web/templates/_macros.html:27
 msgid "activa"
-msgstr "activa"
+msgstr "active"
 
 #: src/atalaya/web/templates/_macros.html:33
 #, python-format
 msgid "confirmadas el %(date)s"
-msgstr "confirmadas el %(date)s"
+msgstr "confirmed on %(date)s"
 
 #: src/atalaya/web/templates/_macros.html:35
 msgid "sin confirmar: no se recogerá"
-msgstr "sin confirmar: no se recogerá"
+msgstr "not confirmed: it will not be collected"
 
 #: src/atalaya/web/templates/base.html:14
 #: src/atalaya/web/templates/topics/list.html:2
 msgid "Temas"
-msgstr "Temas"
+msgstr "Topics"
 
 #: src/atalaya/web/templates/base.html:15
-#: src/atalaya/web/templates/reports/export.md:53
+#: src/atalaya/web/templates/reports/export.md:56
 #: src/atalaya/web/templates/reports/print.html:68
 #: src/atalaya/web/templates/sources/list.html:3
 #: src/atalaya/web/templates/sources/list.html:5
 #: src/atalaya/web/templates/topics/detail.html:41
 #: src/atalaya/web/templates/topics/list.html:12
 msgid "Fuentes"
-msgstr "Fuentes"
+msgstr "Sources"
 
 #: src/atalaya/web/templates/base.html:16
 #: src/atalaya/web/templates/model_calls.html:2
@@ -557,115 +555,115 @@ msgstr "No calls have been recorded yet."
 
 #: src/atalaya/web/templates/collection/documents.html:2
 msgid "Documentos"
-msgstr "Documentos"
+msgstr "Documents"
 
 #: src/atalaya/web/templates/collection/documents.html:5
 #: src/atalaya/web/templates/topics/detail.html:9
 msgid "Documentos recogidos"
-msgstr "Documentos recogidos"
+msgstr "Collected documents"
 
 #: src/atalaya/web/templates/collection/documents.html:10
 #: src/atalaya/web/templates/signals/new.html:10
 msgid "Título"
-msgstr "Título"
+msgstr "Title"
 
 #: src/atalaya/web/templates/collection/documents.html:11
 #: src/atalaya/web/templates/collection/run.html:15
 #: src/atalaya/web/templates/signals/detail.html:44
 #: src/atalaya/web/templates/sources/form.html:3
 msgid "Fuente"
-msgstr "Fuente"
+msgstr "Source"
 
 #: src/atalaya/web/templates/collection/documents.html:12
 #: src/atalaya/web/templates/signals/detail.html:46
 msgid "Publicado"
-msgstr "Publicado"
+msgstr "Published"
 
 #: src/atalaya/web/templates/collection/documents.html:13
 msgid "Recogido"
-msgstr "Recogido"
+msgstr "Collected"
 
 #: src/atalaya/web/templates/collection/documents.html:15
 msgid "Frases"
-msgstr "Frases"
+msgstr "Sentences"
 
 #: src/atalaya/web/templates/collection/documents.html:16
 msgid "Palabras clave encontradas"
-msgstr "Palabras clave encontradas"
+msgstr "Keywords found"
 
 #: src/atalaya/web/templates/collection/documents.html:34
 #: src/atalaya/web/templates/signals/new.html:35
 msgid "Todavía no hay documentos. Lanza una recogida desde la página del tema."
-msgstr "Todavía no hay documentos. Lanza una recogida desde la página del tema."
+msgstr "There are no documents yet. Start a collection from the topic page."
 
 #: src/atalaya/web/templates/collection/run.html:2
 msgid "Recogida"
-msgstr "Recogida"
+msgstr "Collection"
 
 #: src/atalaya/web/templates/collection/run.html:5
 #, python-format
 msgid "Recogida del %(date)s"
-msgstr "Recogida del %(date)s"
+msgstr "Collection of %(date)s"
 
 #: src/atalaya/web/templates/collection/run.html:7
 msgid "Primera recogida del tema"
-msgstr "Primera recogida del tema"
+msgstr "First collection of the topic"
 
 #: src/atalaya/web/templates/collection/run.html:8
 msgid "Recogida periódica"
-msgstr "Recogida periódica"
+msgstr "Periodic collection"
 
 #: src/atalaya/web/templates/collection/run.html:9
 msgid "Recogida manual"
-msgstr "Recogida manual"
+msgstr "Manual collection"
 
 #: src/atalaya/web/templates/collection/run.html:17
 msgid "Guardados"
-msgstr "Guardados"
+msgstr "Saved"
 
 #: src/atalaya/web/templates/collection/run.html:18
 msgid "Descartados por no relevantes"
-msgstr "Descartados por no relevantes"
+msgstr "Discarded as not relevant"
 
 #: src/atalaya/web/templates/collection/run.html:19
 msgid "Duplicados"
-msgstr "Duplicados"
+msgstr "Duplicates"
 
 #: src/atalaya/web/templates/collection/run.html:20
 msgid "Bloqueados por robots.txt"
-msgstr "Bloqueados por robots.txt"
+msgstr "Blocked by robots.txt"
 
 #: src/atalaya/web/templates/collection/run.html:30
 msgid "Fallida"
-msgstr "Fallida"
+msgstr "Failed"
 
 #: src/atalaya/web/templates/collection/run.html:31
 msgid "No recogida: condiciones de uso sin confirmar"
-msgstr "No recogida: condiciones de uso sin confirmar"
+msgstr "Not collected: terms of use not confirmed"
 
 #: src/atalaya/web/templates/collection/run.html:46
 msgid "Recogida en curso."
-msgstr "Recogida en curso."
+msgstr "Collection in progress."
 
 #: src/atalaya/web/templates/collection/run.html:47
 msgid "No se proponen señales: umbrales sin calibrar."
-msgstr "No se proponen señales: umbrales sin calibrar."
+msgstr "No signals proposed: thresholds not calibrated."
 
 #: src/atalaya/web/templates/collection/run.html:48
 msgid "No se proponen señales: modelo no disponible."
-msgstr "No se proponen señales: modelo no disponible."
+msgstr "No signals proposed: model unavailable."
 
 #: src/atalaya/web/templates/collection/run.html:49
 msgid "No hay señales candidatas nuevas."
-msgstr "No hay señales candidatas nuevas."
+msgstr "There are no new candidate signals."
 
 #: src/atalaya/web/templates/collection/run.html:50
 msgid "Señales propuestas."
-msgstr "Señales propuestas."
+msgstr "Signals proposed."
 
 #: src/atalaya/web/templates/collection/run.html:52
 msgid "Ver los documentos del tema"
-msgstr "Ver los documentos del tema"
+msgstr "See the topic's documents"
 
 #: src/atalaya/web/templates/drivers/_driver.html:2
 msgid "Propuesto"
@@ -701,7 +699,7 @@ msgstr "Supporting signals"
 #: src/atalaya/web/templates/reports/_body.html:66
 #: src/atalaya/web/templates/sources/list.html:31
 msgid "Editar"
-msgstr "Editar"
+msgstr "Edit"
 
 #: src/atalaya/web/templates/drivers/_driver.html:17
 #: src/atalaya/web/templates/scenarios/_scenario.html:43
@@ -710,12 +708,12 @@ msgstr "Editar"
 #: src/atalaya/web/templates/topics/detail.html:45
 #: src/atalaya/web/templates/topics/form.html:10
 msgid "Nombre"
-msgstr "Nombre"
+msgstr "Name"
 
 #: src/atalaya/web/templates/drivers/_driver.html:19
 #: src/atalaya/web/templates/topics/form.html:14
 msgid "Descripción"
-msgstr "Descripción"
+msgstr "Description"
 
 #: src/atalaya/web/templates/drivers/_driver.html:21
 msgid "Impacto (1–5)"
@@ -739,7 +737,7 @@ msgstr "Uncertainty justification"
 #: src/atalaya/web/templates/sources/form.html:62
 #: src/atalaya/web/templates/topics/form.html:58
 msgid "Guardar"
-msgstr "Guardar"
+msgstr "Save"
 
 #: src/atalaya/web/templates/drivers/_driver.html:35
 msgid "Validar"
@@ -791,7 +789,7 @@ msgid "Horizonte (año)"
 msgstr "Horizon (year)"
 
 #: src/atalaya/web/templates/drivers/list.html:32
-#: src/atalaya/web/templates/reports/export.md:23
+#: src/atalaya/web/templates/reports/export.md:24
 #: src/atalaya/web/templates/reports/print.html:44
 #: src/atalaya/web/templates/reports/snapshot.html:46
 #: src/atalaya/web/templates/scenarios/set.html:24
@@ -800,7 +798,7 @@ msgid "Eje A"
 msgstr "Axis A"
 
 #: src/atalaya/web/templates/drivers/list.html:32
-#: src/atalaya/web/templates/reports/export.md:23
+#: src/atalaya/web/templates/reports/export.md:24
 #: src/atalaya/web/templates/reports/print.html:44
 #: src/atalaya/web/templates/reports/snapshot.html:46
 #: src/atalaya/web/templates/scenarios/set.html:26
@@ -858,7 +856,7 @@ msgstr "This address does not match any Atalaya page."
 #: src/atalaya/web/templates/sources/list.html:17
 #: src/atalaya/web/templates/topics/detail.html:51
 msgid "Estado"
-msgstr "Estado"
+msgstr "Status"
 
 #: src/atalaya/web/templates/reports/_body.html:9
 #, python-format
@@ -904,7 +902,7 @@ msgid "horizonte"
 msgstr "horizon"
 
 #: src/atalaya/web/templates/reports/_body.html:39
-#: src/atalaya/web/templates/reports/export.md:32
+#: src/atalaya/web/templates/reports/export.md:33
 #: src/atalaya/web/templates/reports/print.html:49
 #: src/atalaya/web/templates/reports/snapshot.html:48
 #: src/atalaya/web/templates/scenarios/_scenario.html:11
@@ -1208,8 +1206,8 @@ msgid "Frases del documento"
 msgstr "Document sentences"
 
 #: src/atalaya/web/templates/reports/document.html:6
-#: src/atalaya/web/templates/reports/export.md:55
 #: src/atalaya/web/templates/reports/export.md:58
+#: src/atalaya/web/templates/reports/export.md:61
 #: src/atalaya/web/templates/reports/print.html:71
 #: src/atalaya/web/templates/reports/print.html:78
 #: src/atalaya/web/templates/reports/snapshot.html:33
@@ -1237,38 +1235,38 @@ msgstr ""
 "Copy the identifiers of the sentences you want to cite (1 to 3 contiguous"
 " ones) into the claim's “Citations” field."
 
-#: src/atalaya/web/templates/reports/export.md:28
+#: src/atalaya/web/templates/reports/export.md:29
 #: src/atalaya/web/templates/reports/print.html:47
 msgid "Escenario validado por el analista; es una hipótesis, no una previsión."
 msgstr "Scenario validated by the analyst; it is a hypothesis, not a forecast."
 
-#: src/atalaya/web/templates/reports/export.md:34
+#: src/atalaya/web/templates/reports/export.md:35
 #: src/atalaya/web/templates/reports/print.html:50
 #: src/atalaya/web/templates/scenarios/_scenario.html:66
 msgid "Supuesto"
 msgstr "Assumption"
 
-#: src/atalaya/web/templates/reports/export.md:40
+#: src/atalaya/web/templates/reports/export.md:41
 #: src/atalaya/web/templates/reports/print.html:54
 msgid "umbral"
 msgstr "threshold"
 
-#: src/atalaya/web/templates/reports/export.md:40
+#: src/atalaya/web/templates/reports/export.md:41
 #: src/atalaya/web/templates/reports/print.html:54
 msgid "seguimiento"
 msgstr "tracking"
 
-#: src/atalaya/web/templates/reports/export.md:55
+#: src/atalaya/web/templates/reports/export.md:58
 #: src/atalaya/web/templates/reports/print.html:71
 msgid "publicado"
 msgstr "published"
 
-#: src/atalaya/web/templates/reports/export.md:55
+#: src/atalaya/web/templates/reports/export.md:58
 #: src/atalaya/web/templates/reports/print.html:71
 msgid "licencia"
 msgstr "licence"
 
-#: src/atalaya/web/templates/reports/export.md:55
+#: src/atalaya/web/templates/reports/export.md:58
 #: src/atalaya/web/templates/reports/print.html:71
 msgid "fiabilidad"
 msgstr "reliability"
@@ -1306,7 +1304,7 @@ msgstr ""
 #: src/atalaya/web/templates/topics/form.html:3
 #: src/atalaya/web/templates/topics/list.html:10
 msgid "Tema"
-msgstr "Tema"
+msgstr "Topic"
 
 #: src/atalaya/web/templates/reports/snapshot.html:12
 msgid "Instantánea creada"
@@ -1742,99 +1740,99 @@ msgstr "Create accepted signal"
 #: src/atalaya/web/templates/sources/form.html:5
 #: src/atalaya/web/templates/sources/list.html:6
 msgid "Nueva fuente"
-msgstr "Nueva fuente"
+msgstr "New source"
 
 #: src/atalaya/web/templates/sources/form.html:5
 msgid "Editar fuente"
-msgstr "Editar fuente"
+msgstr "Edit source"
 
 #: src/atalaya/web/templates/sources/form.html:6
 #: src/atalaya/web/templates/topics/form.html:6
 msgid "Revisa los campos marcados."
-msgstr "Revisa los campos marcados."
+msgstr "Check the highlighted fields."
 
 #: src/atalaya/web/templates/sources/form.html:14
 msgid "Página web de la fuente"
-msgstr "Página web de la fuente"
+msgstr "Source website"
 
 #: src/atalaya/web/templates/sources/form.html:19
 msgid "Canal de recogida"
-msgstr "Canal de recogida"
+msgstr "Collection channel"
 
 #: src/atalaya/web/templates/sources/form.html:25
 msgid "URL del canal (feed o endpoint de la API)"
-msgstr "URL del canal (feed o endpoint de la API)"
+msgstr "Channel URL (feed or API endpoint)"
 
 #: src/atalaya/web/templates/sources/form.html:29
 msgid "Mapeo de campos (solo para API)"
-msgstr "Mapeo de campos (solo para API)"
+msgstr "Field mapping (API only)"
 
 #: src/atalaya/web/templates/sources/form.html:31
 msgid ""
 "Obligatorios: list_path, title, content y url. Opcionales: published y "
 "language."
 msgstr ""
-"Obligatorios: list_path, title, content y url. Opcionales: published y "
+"Required: list_path, title, content and url. Optional: published and "
 "language."
 
 #: src/atalaya/web/templates/sources/form.html:34
 msgid "Idioma (código de dos letras)"
-msgstr "Idioma (código de dos letras)"
+msgstr "Language (two-letter code)"
 
 #: src/atalaya/web/templates/sources/form.html:39
 #: src/atalaya/web/templates/sources/form.html:42
 #: src/atalaya/web/templates/sources/list.html:14
 #: src/atalaya/web/templates/topics/detail.html:48
 msgid "Licencia"
-msgstr "Licencia"
+msgstr "Licence"
 
 #: src/atalaya/web/templates/sources/form.html:40
 msgid "Conocida"
-msgstr "Conocida"
+msgstr "Known"
 
 #: src/atalaya/web/templates/sources/form.html:41
 msgid "Desconocida"
-msgstr "Desconocida"
+msgstr "Unknown"
 
 #: src/atalaya/web/templates/sources/form.html:47
 msgid "Fiabilidad de la fuente (escala Admiralty/OTAN)"
-msgstr "Fiabilidad de la fuente (escala Admiralty/OTAN)"
+msgstr "Source reliability (Admiralty/NATO scale)"
 
 #: src/atalaya/web/templates/sources/form.html:58
 msgid ""
 "He revisado las condiciones de uso de la fuente y permiten la recogida "
 "automática"
 msgstr ""
-"He revisado las condiciones de uso de la fuente y permiten la recogida "
-"automática"
+"I have reviewed the source's terms of use and they allow automated "
+"collection"
 
 #: src/atalaya/web/templates/sources/form.html:60
 msgid "Sin esta confirmación la fuente se guarda, pero no se recoge."
-msgstr "Sin esta confirmación la fuente se guarda, pero no se recoge."
+msgstr "Without this confirmation the source is saved but not collected."
 
 #: src/atalaya/web/templates/sources/list.html:12
 #: src/atalaya/web/templates/topics/detail.html:46
 msgid "Canal"
-msgstr "Canal"
+msgstr "Channel"
 
 #: src/atalaya/web/templates/sources/list.html:15
 #: src/atalaya/web/templates/topics/detail.html:49
 msgid "Fiabilidad"
-msgstr "Fiabilidad"
+msgstr "Reliability"
 
 #: src/atalaya/web/templates/sources/list.html:16
 #: src/atalaya/web/templates/topics/detail.html:50
 msgid "Condiciones de uso"
-msgstr "Condiciones de uso"
+msgstr "Terms of use"
 
 #: src/atalaya/web/templates/sources/list.html:37
 msgid "Todavía no hay fuentes. Crea al menos tres para poder definir un tema."
-msgstr "Todavía no hay fuentes. Crea al menos tres para poder definir un tema."
+msgstr "There are no sources yet. Create at least three to define a topic."
 
 #: src/atalaya/web/templates/topics/detail.html:8
 #: src/atalaya/web/templates/topics/form.html:5
 msgid "Editar tema"
-msgstr "Editar tema"
+msgstr "Edit topic"
 
 #: src/atalaya/web/templates/topics/detail.html:14
 #, python-format
@@ -1857,60 +1855,58 @@ msgstr "Accepted signals with new evidence awaiting review: %(n)s"
 
 #: src/atalaya/web/templates/topics/detail.html:24
 msgid "Recoger ahora"
-msgstr "Recoger ahora"
+msgstr "Collect now"
 
 #: src/atalaya/web/templates/topics/detail.html:25
 msgid ""
 "Puede tardar unos minutos: se descargan los feeds y las páginas de los "
 "artículos."
-msgstr ""
-"Puede tardar unos minutos: se descargan los feeds y las páginas de los "
-"artículos."
+msgstr "It may take a few minutes: feeds and article pages are downloaded."
 
 #: src/atalaya/web/templates/topics/detail.html:30
 #: src/atalaya/web/templates/topics/list.html:13
 msgid "Regiones"
-msgstr "Regiones"
+msgstr "Regions"
 
 #: src/atalaya/web/templates/topics/detail.html:31
 msgid "Periodo inicial de recogida"
-msgstr "Periodo inicial de recogida"
+msgstr "Initial collection period"
 
 #: src/atalaya/web/templates/topics/detail.html:31
 #, python-format
 msgid "%(days)s días"
-msgstr "%(days)s días"
+msgstr "%(days)s days"
 
 #: src/atalaya/web/templates/topics/detail.html:34
 msgid "Palabras clave"
-msgstr "Palabras clave"
+msgstr "Keywords"
 
 #: src/atalaya/web/templates/topics/detail.html:52
 msgid "Historial disponible"
-msgstr "Historial disponible"
+msgstr "Available history"
 
 #: src/atalaya/web/templates/topics/detail.html:64
 #, python-format
 msgid "%(n)s fallos seguidos"
-msgstr "%(n)s fallos seguidos"
+msgstr "%(n)s failures in a row"
 
 #: src/atalaya/web/templates/topics/detail.html:65
 #, python-format
 msgid "Documentos desde %(date)s"
-msgstr "Documentos desde %(date)s"
+msgstr "Documents since %(date)s"
 
 #: src/atalaya/web/templates/topics/detail.html:71
 msgid "Últimas recogidas"
-msgstr "Últimas recogidas"
+msgstr "Latest collections"
 
 #: src/atalaya/web/templates/topics/detail.html:76
 #, python-format
 msgid "%(n)s documentos guardados"
-msgstr "%(n)s documentos guardados"
+msgstr "%(n)s documents saved"
 
 #: src/atalaya/web/templates/topics/detail.html:80
 msgid "Todavía no se ha recogido este tema."
-msgstr "Todavía no se ha recogido este tema."
+msgstr "This topic has not been collected yet."
 
 #: src/atalaya/web/templates/topics/detail.html:83
 msgid "Informes"
@@ -1955,65 +1951,63 @@ msgstr "A validated scenario set is needed to generate a report."
 #: src/atalaya/web/templates/topics/form.html:5
 #: src/atalaya/web/templates/topics/list.html:5
 msgid "Nuevo tema"
-msgstr "Nuevo tema"
+msgstr "New topic"
 
 #: src/atalaya/web/templates/topics/form.html:18
 msgid "Regiones de interés (separadas por comas)"
-msgstr "Regiones de interés (separadas por comas)"
+msgstr "Regions of interest (comma-separated)"
 
 #: src/atalaya/web/templates/topics/form.html:21
 msgid "Horizonte temporal (año)"
-msgstr "Horizonte temporal (año)"
+msgstr "Time horizon (year)"
 
 #: src/atalaya/web/templates/topics/form.html:25
 msgid "Periodo inicial de recogida (días hacia atrás)"
-msgstr "Periodo inicial de recogida (días hacia atrás)"
+msgstr "Initial collection period (days back)"
 
 #: src/atalaya/web/templates/topics/form.html:27
 msgid ""
 "La primera recogida trae los documentos de estos días. Si lo dejas vacío,"
 " 30."
-msgstr ""
-"La primera recogida trae los documentos de estos días. Si lo dejas vacío,"
-" 30."
+msgstr "The first collection brings documents from these days. If left empty, 30."
 
 #: src/atalaya/web/templates/topics/form.html:30
 msgid "Palabras clave en español (una por línea o separadas por comas)"
-msgstr "Palabras clave en español (una por línea o separadas por comas)"
+msgstr "Keywords in Spanish (one per line or comma-separated)"
 
 #: src/atalaya/web/templates/topics/form.html:34
 msgid "Palabras clave en inglés"
-msgstr "Palabras clave en inglés"
+msgstr "Keywords in English"
 
 #: src/atalaya/web/templates/topics/form.html:38
 msgid "Palabras clave en otros idiomas de las fuentes (opcional)"
-msgstr "Palabras clave en otros idiomas de las fuentes (opcional)"
+msgstr "Keywords in other source languages (optional)"
 
 #: src/atalaya/web/templates/topics/form.html:40
 msgid ""
 "Una línea por idioma: «código: término, término». Solo idiomas de las "
 "fuentes del tema."
 msgstr ""
-"Una línea por idioma: «código: término, término». Solo idiomas de las "
-"fuentes del tema."
+"One line per language: “code: term, term”. Only languages of the topic's "
+"sources."
 
 #: src/atalaya/web/templates/topics/form.html:44
 msgid "Fuentes (entre 3 y 6)"
-msgstr "Fuentes (entre 3 y 6)"
+msgstr "Sources (between 3 and 6)"
 
 #: src/atalaya/web/templates/topics/form.html:53
 msgid "No hay fuentes todavía."
-msgstr "No hay fuentes todavía."
+msgstr "There are no sources yet."
 
 #: src/atalaya/web/templates/topics/form.html:53
 msgid "Crea una fuente"
-msgstr "Crea una fuente"
+msgstr "Create a source"
 
 #: src/atalaya/web/templates/topics/list.html:4
 msgid "Temas de vigilancia"
-msgstr "Temas de vigilancia"
+msgstr "Monitoring topics"
 
 #: src/atalaya/web/templates/topics/list.html:28
 msgid "Todavía no hay temas. Primero crea las fuentes y después el tema."
-msgstr "Todavía no hay temas. Primero crea las fuentes y después el tema."
+msgstr "There are no topics yet. Create the sources first and then the topic."
 

@@ -13,10 +13,20 @@ from collections.abc import Sequence
 from datetime import datetime
 from importlib.metadata import PackageNotFoundError, version
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from atalaya.config import Purpose, Settings, load_thresholds
-from atalaya.db.models import Document, Driver, ModelCall, Report, ScenarioSet, Signal
+from atalaya.db.models import (
+    Document,
+    Driver,
+    ModelCall,
+    Report,
+    ReportSnapshot,
+    ReportSnapshotAddendum,
+    ScenarioSet,
+    Signal,
+)
 from atalaya.llm.prompts import (
     compare_documents,
     generate_report,
@@ -181,8 +191,30 @@ def build_payload(
             "min_quote_chars": rules_from(settings).min_quote_chars,
             "max_segments_per_citation": rules_from(settings).max_segments,
         },
+        # Fiabilidad (A–F) de las fuentes del tema y de las de su evidencia, por id de fuente.
+        "source_reliability": {
+            str(src.id): src.reliability.value
+            for src in sorted(
+                {*report.topic.sources, *(d.source for _, docs in signals for d in docs)},
+                key=lambda x: x.id,
+            )
+        },
         "report_length_words": [settings.report_min_words, settings.report_max_words],
         "degraded_sources": list(report.degraded_sources),
         "dominance_topic": (report.dominance_warning or {}).get("topic"),
         "app_version": _app_version(),
     }
+
+
+def source_reliability(session: Session, snapshot: ReportSnapshot) -> dict[int, str]:
+    """Fiabilidad de las fuentes guardada con el informe: en la instantánea o, en los informes
+    generados antes de que la guardara, en su anexo. Vacía si no está en ninguno."""
+    stored = snapshot.payload.get("source_reliability")
+    if stored is None:
+        stored = session.scalar(
+            select(ReportSnapshotAddendum.value).where(
+                ReportSnapshotAddendum.snapshot_id == snapshot.id,
+                ReportSnapshotAddendum.key == "source_reliability",
+            )
+        )
+    return {int(k): str(v) for k, v in (stored or {}).items()} if isinstance(stored, dict) else {}

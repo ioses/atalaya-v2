@@ -68,14 +68,14 @@
 <h2>{{ _("Fuentes") }}</h2>
 <ul>
 {% for d in doc.sources %}
-  <li>{{ d.source.name }} — {{ d.title or d.url }} — <span class="url">{{ d.url }}</span> — {{ _("publicado") }}: {{ d.published_at | day if d.published_at else _("desconocida") }} — {{ _("recogido") }}: {{ d.retrieved_at | day }} — {{ _("licencia") }}: {{ d.license or _("desconocida") }} — {{ _("fiabilidad") }}: {{ d.source.reliability.value }}</li>
+  <li>{{ d.source.name }} — {{ d.title or d.url }} — <span class="url">{{ d.url }}</span> — {{ _("publicado") }}: {{ d.published_at | day if d.published_at else _("desconocida") }} — {{ _("recogido") }}: {{ d.retrieved_at | day }} — {{ _("licencia") }}: {{ d.license or _("desconocida") }} — {{ _("fiabilidad") }}: {{ doc.reliability_of(d) }}</li>
 {% endfor %}
 </ul>
 
 <h2>{{ _("Referencias") }}</h2>
 <ol class="refs">
 {% for ref in doc.references %}
-  <li>“{{ ref.quote }}” — {{ ref.document.source.name }}, <a class="url" href="{{ ref.document.url }}">{{ ref.document.url }}</a> ({{ _("recogido") }} {{ ref.document.retrieved_at | day }})</li>
+  <li>“{{ ref.quote }}” — {{ ref.document.source.name }} [{{ ref.rating }}], <a class="url" href="{{ ref.document.url }}">{{ ref.document.url }}</a> ({{ _("recogido") }} {{ ref.document.retrieved_at | day }})</li>
 {% endfor %}
 </ol>
 </body>

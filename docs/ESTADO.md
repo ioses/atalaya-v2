@@ -248,6 +248,45 @@ Historias 1 a 4 y el código de la Historia 5 (T075–T086). Pendiente: Pulido (
   2 verificaciones, ambas correctas) → estado `exported`. Sin PDF ni ediciones, a petición del
   analista. Coste acumulado 2,9792 $; entre la 149 y la 187 están además las recogidas
   periódicas del 2026-12-29 (llamadas 150–186, 0,4409 $).
+- **Informes de Programa Marco e IA (2026-12-30)**, español, corte en el momento de generar,
+  con confirmación del analista (tope 1 $), con `ATALAYA_LLM_MAX_TOKENS_REPORT=20000` (peor caso
+  0,96 $). Informe 2 (Programa Marco, llamada 188: 17 385 + 5 936 tokens, 0,1883 $): 36
+  afirmaciones (14 hechos, 1 tendencia, 21 juicios), 44 citas, 0 fallos, 1 150 palabras; aviso
+  de fuente dominante: "Comisión Europea, I+D e innovación" aporta el 96 % de los documentos
+  del tema y el 100 % de las citas. Informe 3 (IA, llamada 189: 19 162 + 7 459 tokens, 0,2258 $):
+  41 afirmaciones (16 hechos, 5 tendencias, 20 juicios), 48 citas, 0 fallos, 1 293 palabras;
+  aviso: "Federal Register, IA" aporta el 77 % de los documentos del tema y "Comisión Europea,
+  estrategia digital" el 60 % de las citas. Ambos `verified`, sin exportar. Coste acumulado
+  3,3933 $.
+- **Valoración Admiralty en las notas (2026-12-30)**: cada nota al pie del Markdown y del PDF
+  lleva fiabilidad de la fuente y credibilidad de la señal, p. ej. "[C3]"; credibilidades
+  distintas de varias señales, "[C2/C3]"; documento que no es evidencia de ninguna señal del
+  informe, 6 ("no se puede juzgar"). La credibilidad sale de la instantánea; la fiabilidad, de la
+  fuente actual (la instantánea no la guarda). Sin líneas en blanco sobrantes en el Markdown.
+  Test primero (rojo: faltaba "[B2]"); 263 passed, ruff y mypy sin errores. `.env.example`
+  creado con todas las variables y sin valores reales; `git check-ignore` confirma que `.env`
+  sigue ignorado.
+- **Afirmación del analista en el informe 1 (2026-12-30)**, por `POST /reports/1/claims`: hecho
+  en "Situación actual" ("Según Granma, órgano oficial cubano…"), citas D233.S86 y D233.S90–S91;
+  autoría `analyst_written`, citas copiadas del documento, verificación correcta (informe 1 pasa
+  de `exported` a `verified`). Las notas metodológicas de los informes 2 y 3 ya mencionaban la
+  fuente dominante (aviso del sistema por documentos y por citas): no se añadió nada.
+- **Fiabilidad de las fuentes guardada con el informe (2026-12-30)**: test primero (rojo:
+  ImportError); la instantánea de los informes nuevos guarda `source_reliability` (fuentes del
+  tema y de su evidencia), y la exportación la usa en las notas y en la lista de fuentes.
+  Migración `0011`: anexo `report_snapshot_addenda`, solo de inserción (disparador que rechaza
+  `UPDATE`), rellenado para los informes 1–3 con la fiabilidad vigente, que es la de la
+  generación (ninguna fuente de sus temas se modificó después: `sources.updated_at <
+  reports.created_at`). La instantánea de 1–3 no se modificó. 265 passed; ruff y mypy limpios.
+- **PDF de los informes 1, 2 y 3 (2026-12-30)** por `GET /reports/{id}/export.pdf` (200, cada
+  exportación volvió a verificar sin fallos): en `exports/` del proyecto (ignorada por git:
+  contiene citas de medios con derechos reservados). Texto extraído con pypdf: fecha de corte,
+  afirmación del analista con "(analista)" y valoraciones Admiralty presentes (Granma [C6]).
+- **T087, catálogos (2026-12-30)**: test primero (tests/unit/test_i18n_complete.py: extrae los
+  textos del código y las plantillas como `pybabel`; rojo: el inglés era copia del español). 111
+  mensajes de las Historias 1 y 2 traducidos; solo quedan iguales en los dos idiomas "Drivers",
+  "Error", "Social", "Legal" y "5 · Improbable". 415 mensajes en es y en; 269 passed; la interfaz
+  en inglés muestra "Monitoring topics" (`GET /` con `lang=en`).
 - **Mutaciones de la Historia 5 (2026-12-30)**: 11 de 11 cazadas por test_reports.py y
   test_export.py (evidencia pendiente no detectada, sin filtro de fecha de corte, exportación sin
   re-verificar, autoría no marcada, juicio sin confianza aceptado, señales no aceptadas, drivers
@@ -263,6 +302,17 @@ Historias 1 a 4 y el código de la Historia 5 (T075–T086). Pendiente: Pulido (
 
 - **003**: fusionar señales o añadir evidencia a una señal existente (caso 22–38), y permitir al
   analista editar el título de una señal propuesta.
+- **003, verificador semántico (aviso, no bloqueo)**: el verificador actual comprueba que la cita
+  existe y es literal, no que respalde lo que dice la afirmación. Una comprobación adicional
+  (p. ej. con el modelo, registrada en `model_calls`) avisaría al analista cuando una cita no
+  sostiene su afirmación, sin bloquear el informe. Caso de ejemplo, informe 1: "El nieto de Raúl
+  Castro, interlocutor informal de Rubio, termina el año…" cita una frase que no dice
+  "interlocutor de Rubio"; eso solo aparece en el título del documento, que no se puede citar.
+- **002/003, más fuentes**: Programa Marco depende de la Comisión Europea (96 % de los documentos
+  del tema, 100 % de las citas del informe 2): añadir fuentes fuera de la Comisión (Parlamento,
+  Consejo, Estados miembros, centros de estudios, prensa especializada). IA está dominada por el
+  Federal Register (77 % de los documentos del tema): añadir fuentes europeas y españolas
+  (AESIA, Gobierno de España, AEPD, Comisión, prensa española).
 - **T093 (recalibración)**: el par 22–38 es un "mismo hecho" real que quedó por debajo del umbral
   `same_fact` = 0,9168 y nunca llegó a compararse: similitud del documento 233 (Granma) con los de
   la 22: 0,8919 (doc 203), 0,8709 (159), 0,8633 (165); entre centroides de las señales, 0,8997.
@@ -284,12 +334,6 @@ Historias 1 a 4 y el código de la Historia 5 (T075–T086). Pendiente: Pulido (
 
 ## No verificado
 
-- **Catálogo inglés**: el script de regeneración copiaba el texto español en los mensajes nuevos
-  del catálogo inglés y los contaba como traducidos, así que el "0 sin traducir" de la Historia 3
-  no era cierto. Unos 120 mensajes de las Historias 1 y 2 siguen en español en `en/messages.po`
-  (ya lo estaban en el último commit). Los de la Historia 3 y 4 sí están traducidos. Es parte de
-  T087, que bloquea el cierre.
-
 - **Señal 30** (descartada): sus documentos sí mencionan el bombardeo (D152.S1, D166.S10), pero
   como antecedente; su hecho propio eran las declaraciones posteriores. La validación de citas
   no habría rechazado esa propuesta; lo que la corrige es la instrucción nueva del prompt (el
@@ -307,40 +351,20 @@ Historias 1 a 4 y el código de la Historia 5 (T075–T086). Pendiente: Pulido (
 
 ## Conocido como roto
 
-- **Markdown con líneas en blanco de más**: el informe exportado deja varias líneas vacías
-  seguidas al inicio de cada sección (control de espacios de la plantilla). No cambia el
-  contenido; las citas con saltos de línea del original (p. ej. Federal Register) se copian tal
-  cual dentro de la nota al pie.
+- **Extensión de los PDF**: los tres informes ocupan 13–15 páginas, frente a las 2–4 de FR-026. El
+  aviso de extensión solo cuenta las palabras de las afirmaciones (1 150–1 293, dentro de 800–
+  2000); las narrativas de los cuatro escenarios, los indicadores y las notas con las citas
+  completas no cuentan. Hay que decidir si el informe resume los escenarios, si las notas
+  recortan las citas largas o si el aviso mide la extensión total.
 
-- **Informe en inglés con bloques en español**: escenarios, indicadores y nota metodológica salen
-  de la instantánea en el idioma en que los validó el analista (español), también en un informe
-  en inglés; solo las afirmaciones se traducen. Anotado en T087 (bloquea el cierre).
-- **`.env.example` no está en el repositorio**: la entrada de T006 dice "versionado", pero
-  `git log --all -- .env.example` no devuelve nada; `.gitignore` y `.dockerignore` lo excluyen
-  de la ignorancia, pero el archivo no existe.
 
-- **Catálogo en inglés incompleto**: en `src/atalaya/web/i18n/en/LC_MESSAGES/messages.po`, 109
-  de los 141 mensajes anteriores a las señales tienen como traducción el texto en español: la
-  interfaz en inglés sale casi toda en español (principio IX). Los 63 mensajes nuevos de señales
-  sí están traducidos. Se corrige en T087, que bloquea el cierre de la funcionalidad.
-
-- La app en marcha usa la imagen anterior a las señales: con `config/thresholds.toml` ya escrito,
-  sus recogidas registran un error de señales hasta que se reconstruya la imagen.
-
-## Notas de entorno
-
-- En el equipo del analista, el puerto 8000 lo usa otro proyecto (`cuadernos-aventura`); para
-  Atalaya hay que fijar `ATALAYA_PORT` (por ejemplo 8765) en `.env`.
-- `uv` necesita `--system-certs` (o `UV_SYSTEM_CERTS=1`) en este equipo porque algo inspecciona
-  el tráfico TLS.
-
-## Decisiones pendientes de revisar
-
-- Fuentes con licencia "desconocida" (EARTO, Granma, CiberCuba): uso local y privado; solo citas
-  breves con enlace; revisar en la funcionalidad 002.
-- EUA permite solo uso no comercial: revisar si Atalaya pasa a uso comercial.
-
-## Incidencias de datos
+- **Informe en inglés con contenido del analista en español (resto de T087, bloquea el cierre)**:
+  el texto del sistema ya sale en el idioma del informe (títulos, marcas, nota metodológica; test
+  en test_export.py), pero el contenido validado por el analista que sale de la instantánea
+  (pregunta focal, polos, nombres y narrativas de los escenarios, supuestos, justificaciones de
+  plausibilidad e indicadores) está escrito en español y así aparece en un informe en inglés.
+  Traducirlo exige o una llamada al modelo (de pago) o textos del analista en los dos idiomas:
+  decisión pendiente del analista.
 
 - **Conjuntos de escenarios 1–3 con texto dañado (2026-12-29)**: la pregunta focal y los polos se
   enviaron con curl desde Git Bash como argumentos y las letras con tilde se guardaron como

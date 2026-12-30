@@ -23,9 +23,15 @@ from atalaya.db.models import (
     Report,
     ReportSnapshot,
 )
+from atalaya.reports.snapshot import source_reliability
 from atalaya.reports.verification import live_claims
 
 SECTION_ORDER = [s for s in ClaimSection]
+
+
+# Credibilidad 6 de la escala Admiralty: "no se puede juzgar". Se usa para un documento que no
+# es evidencia de ninguna señal del informe (p. ej. citado solo por el analista).
+UNJUDGED = 6
 
 
 @dataclass(frozen=True)
@@ -33,6 +39,9 @@ class Reference:
     number: int
     quote: str
     document: Document
+    # Valoración Admiralty: fiabilidad de la fuente (A–F) y credibilidad de la señal (1–6),
+    # p. ej. "C3"; si el documento apoya señales con credibilidades distintas, "C2/C3".
+    rating: str
 
 
 @dataclass(frozen=True)
@@ -52,6 +61,12 @@ class ExportDocument:
     model: ModelCall | None
     sections: dict[ClaimSection, list[ExportClaim]] = field(default_factory=dict)
     references: list[Reference] = field(default_factory=list)
+    # Fiabilidad guardada con el informe, por id de fuente (instantánea o su anexo).
+    reliability: dict[int, str] = field(default_factory=dict)
+
+    def reliability_of(self, document: Document) -> str:
+        """La guardada con el informe; la actual solo si el informe no la guardó."""
+        return self.reliability.get(document.source_id, document.source.reliability.value)
 
     @property
     def sources(self) -> list[Document]:
@@ -77,10 +92,23 @@ def filename(report: Report, extension: str) -> str:
     )
 
 
+def _credibility_by_document(snapshot: dict[str, object]) -> dict[int, list[int]]:
+    """Credibilidades de las señales de la instantánea que tienen cada documento como evidencia."""
+    found: dict[int, set[int]] = {}
+    signals = snapshot.get("signals", [])
+    for signal in signals if isinstance(signals, list) else []:
+        for evidence in signal["evidence"]:
+            found.setdefault(int(evidence["document_id"]), set()).add(int(signal["credibility"]))
+    return {doc_id: sorted(values) for doc_id, values in found.items()}
+
+
 def build(session: Session, report: Report) -> ExportDocument:
     snapshot = session.get(ReportSnapshot, report.snapshot_id) if report.snapshot_id else None
     model = session.get(ModelCall, report.model_call_id) if report.model_call_id else None
     doc = ExportDocument(report=report, snapshot=snapshot.payload if snapshot else {}, model=model)
+    if snapshot is not None:
+        doc.reliability = source_reliability(session, snapshot)
+    credibility = _credibility_by_document(doc.snapshot)
     number = 0
     claims = live_claims(report)
     for section in SECTION_ORDER:
@@ -93,7 +121,14 @@ def build(session: Session, report: Report) -> ExportDocument:
                 if citation.document is None:  # imposible tras una verificación correcta
                     continue
                 number += 1
-                ref = Reference(number=number, quote=citation.quote, document=citation.document)
+                letter = doc.reliability_of(citation.document)
+                values = credibility.get(citation.document.id) or [UNJUDGED]
+                ref = Reference(
+                    number=number,
+                    quote=citation.quote,
+                    document=citation.document,
+                    rating="/".join(f"{letter}{v}" for v in values),
+                )
                 refs.append(ref)
                 doc.references.append(ref)
             items.append(ExportClaim(claim=claim, references=refs))

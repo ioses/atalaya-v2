@@ -11,13 +11,24 @@ import io
 import re
 import unicodedata
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pypdf import PdfReader
 from sqlalchemy import select, text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from atalaya.db.models import Citation, Claim, Report, ReportStatus
+from atalaya.db.models import (
+    Citation,
+    Claim,
+    Reliability,
+    Report,
+    ReportSnapshot,
+    ReportSnapshotAddendum,
+    ReportStatus,
+)
+from atalaya.reports.snapshot import source_reliability
 from tests.conftest import AnthropicMock
 from tests.integration.us5_helpers import CUTOFF, ReportWorld, claim, generated, good_claims, sid
 
@@ -158,3 +169,145 @@ def test_la_exportacion_vuelve_a_verificar(
     db_session.expire_all()
     fresh = db_session.get(Report, report.id)
     assert fresh is not None and fresh.status == ReportStatus.BLOCKED
+
+
+def test_notas_con_valoracion_admiralty_y_sin_lineas_en_blanco_sobrantes(
+    app: FastAPI,
+    client: TestClient,
+    db_session: Session,
+    csrf_token: str,
+    anthropic_mock: AnthropicMock,
+) -> None:
+    """Cada nota lleva la fiabilidad de la fuente y la credibilidad de la señal ("[C4]"); un
+    documento que no es evidencia de ninguna señal del informe lleva credibilidad 6 (no se
+    puede juzgar)."""
+    w = ReportWorld(db_session)
+    w.sources[1].reliability = Reliability.C
+    w.sig_b.credibility = 4
+    loose = w.doc(
+        ["Un documento del tema que no apoya ninguna señal aceptada."], source=0, days_ago=4
+    )
+    db_session.flush()
+    report = generated(app, client, w, csrf_token, anthropic_mock)
+    client.post(
+        f"/reports/{report.id}/claims",
+        data={
+            "csrf_token": csrf_token,
+            "section": "implications",
+            "kind": "fact",
+            "confidence": "",
+            "text": "Hay documentos del tema fuera de las señales.",
+            "citations": sid(loose, 1),
+        },
+    )
+
+    md = client.get(f"/reports/{report.id}/export.md").text
+    d1 = next(line for line in md.splitlines() if line.startswith("[^") and w.d1.url in line)
+    d3 = next(line for line in md.splitlines() if line.startswith("[^") and w.d3.url in line)
+    free = next(line for line in md.splitlines() if line.startswith("[^") and loose.url in line)
+    assert f"{w.sources[0].name} [B2]," in d1
+    assert f"{w.sources[1].name} [C4]," in d3
+    assert f"{w.sources[0].name} [B6]," in free
+    assert "\n\n\n" not in md
+
+    pdf = client.get(f"/reports/{report.id}/export.pdf")
+    extracted = _flat(
+        "".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(pdf.content)).pages)
+    )
+    assert _flat(f"{w.sources[1].name} [C4]") in extracted
+    assert _flat(f"{w.sources[0].name} [B6]") in extracted
+
+
+def test_la_fiabilidad_de_la_fuente_queda_en_la_instantanea(
+    app: FastAPI,
+    client: TestClient,
+    db_session: Session,
+    csrf_token: str,
+    anthropic_mock: AnthropicMock,
+) -> None:
+    """Cambiar después la fiabilidad de una fuente no altera un informe ya generado."""
+    w = ReportWorld(db_session)
+    report = generated(app, client, w, csrf_token, anthropic_mock)
+    snapshot = db_session.get(ReportSnapshot, report.snapshot_id)
+    assert snapshot is not None
+    assert snapshot.payload["source_reliability"] == {
+        str(w.sources[0].id): "B",
+        str(w.sources[1].id): "B",
+    }
+
+    w.sources[1].reliability = Reliability.E
+    db_session.flush()
+    md = client.get(f"/reports/{report.id}/export.md").text
+    d3 = next(line for line in md.splitlines() if line.startswith("[^") and w.d3.url in line)
+    assert f"{w.sources[1].name} [B2]," in d3
+    source_line = next(
+        line for line in md.splitlines() if line.startswith("- ") and w.d3.url in line
+    )
+    assert source_line.endswith("fiabilidad: B")
+
+
+def test_anexo_de_la_instantanea_para_informes_anteriores(
+    db_session: Session,
+) -> None:
+    """Una instantánea sin la fiabilidad (informes generados antes de guardarla) la toma de su
+    anexo, en el que solo se puede insertar."""
+    w = ReportWorld(db_session)
+    report = Report(
+        topic_id=w.topic.id,
+        scenario_set_id=w.scenario_set.id,
+        language="es",
+        cutoff_at=CUTOFF,
+        status=ReportStatus.VERIFIED,
+    )
+    db_session.add(report)
+    db_session.flush()
+    snapshot = ReportSnapshot(report_id=report.id, payload={"signals": []})
+    db_session.add(snapshot)
+    db_session.flush()
+    assert source_reliability(db_session, snapshot) == {}
+    addendum = ReportSnapshotAddendum(
+        snapshot_id=snapshot.id,
+        key="source_reliability",
+        value={str(w.sources[0].id): "A"},
+        reason="Rellenado con el valor vigente.",
+    )
+    db_session.add(addendum)
+    db_session.flush()
+    assert source_reliability(db_session, snapshot) == {w.sources[0].id: "A"}
+
+    with pytest.raises(DBAPIError), db_session.begin_nested():
+        db_session.execute(
+            text("UPDATE report_snapshot_addenda SET value = '{}'::jsonb WHERE id = :id"),
+            {"id": addendum.id},
+        )
+
+
+def test_el_texto_del_sistema_sale_en_el_idioma_del_informe(
+    app: FastAPI,
+    client: TestClient,
+    db_session: Session,
+    csrf_token: str,
+    anthropic_mock: AnthropicMock,
+) -> None:
+    """Títulos, marcas y nota metodológica salen en inglés en un informe en inglés, aunque la
+    interfaz esté en español (T087)."""
+    w = ReportWorld(db_session)
+    english = [
+        claim("summary", "Brussels unveiled the regulation.", "fact", [[sid(w.d1, 1)]]),
+        claim("drivers", "Regulatory pressure dominates.", "judgment", confidence="high"),
+    ]
+    report = generated(app, client, w, csrf_token, anthropic_mock, english, language="en")
+    md = client.get(f"/reports/{report.id}/export.md").text
+    for expected in (
+        "## Executive summary",
+        "## Methodological note",
+        "## Signposts to watch",
+        "**Judgment (high confidence):**",
+        "Evidence cut-off date",
+        "Method: 2×2 scenarios",
+        "Degraded sources when the report was generated",
+        "Scenario validated by the analyst; it is a hypothesis, not a forecast.",
+    ):
+        assert expected in md, expected
+    for spanish in ("Resumen ejecutivo", "Nota metodológica", "Juicio", "Fecha de corte"):
+        assert spanish not in md, spanish
