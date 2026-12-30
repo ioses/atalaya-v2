@@ -1,0 +1,69 @@
+{# Etiquetas compartidas por la vista, el Markdown y el PDF (en el idioma del entorno). #}
+{% macro section_title(section) -%}
+  {%- set titles = {
+    "summary": _("Resumen ejecutivo"),
+    "current_situation": _("Situación actual"),
+    "key_signals": _("Señales clave"),
+    "drivers": _("Drivers"),
+    "scenarios": _("Escenarios"),
+    "implications": _("Implicaciones"),
+    "signposts": _("Indicadores que vigilar"),
+    "methodology": _("Nota metodológica"),
+  } -%}
+  {{ titles[section] }}
+{%- endmacro %}
+
+{% macro kind_label(kind) -%}
+  {%- set labels = {"fact": _("Hecho"), "trend": _("Tendencia"), "judgment": _("Juicio")} -%}
+  {{ labels[kind] }}
+{%- endmacro %}
+
+{% macro confidence_label(level) -%}
+  {%- set labels = {"low": _("confianza baja"), "medium": _("confianza media"), "high": _("confianza alta")} -%}
+  {{ labels[level] if level else _("sin confianza") }}
+{%- endmacro %}
+
+{% macro level_label(level) -%}
+  {%- set labels = {"low": _("baja"), "medium": _("media"), "high": _("alta")} -%}
+  {{ labels[level] if level else _("sin asignar") }}
+{%- endmacro %}
+
+{% macro status_label(status) -%}
+  {%- set labels = {"draft": _("Borrador"), "blocked": _("Bloqueado"), "verified": _("Verificado"), "exported": _("Exportado")} -%}
+  {{ labels[status] }}
+{%- endmacro %}
+
+{% macro failure_message(rule, detail) -%}
+  {%- set messages = {
+    "missing_citation": _("Un hecho o una tendencia necesita al menos una cita."),
+    "missing_confidence": _("Un juicio necesita su nivel de confianza."),
+    "invalid_kind": _("El tipo «%(detail)s» no es hecho, tendencia ni juicio.", detail=detail),
+    "malformed_id": _("«%(detail)s» no es un identificador de frase válido (D{documento}.S{frase}).", detail=detail),
+    "document_not_found": _("El documento de %(detail)s no existe.", detail=detail),
+    "segment_not_found": _("La frase %(detail)s no existe en su documento.", detail=detail),
+    "not_contiguous": _("Las frases %(detail)s no son contiguas o no son del mismo documento.", detail=detail),
+    "too_many_segments": _("La cita tiene demasiadas frases (%(detail)s).", detail=detail),
+    "other_topic": _("El documento %(detail)s no pertenece a este tema.", detail=detail),
+    "after_cutoff": _("El documento %(detail)s se recogió después de la fecha de corte.", detail=detail),
+    "unreviewed": _("El documento %(detail)s es evidencia nueva pendiente de revisión.", detail=detail),
+    "quote_too_short": _("La cita de %(detail)s está vacía o es demasiado corta.", detail=detail),
+    "quote_mismatch": _("La cita de %(detail)s no coincide con el texto del documento.", detail=detail),
+  } -%}
+  {{ messages.get(rule, rule) }}
+{%- endmacro %}
+
+{% macro methodology_notes(doc_snapshot, model_name, degraded, dominance) -%}
+  {%- set notes = [] -%}
+  {%- set ignored = notes.append(_("Método: escenarios 2×2 a partir de las dos incertidumbres críticas elegidas por el analista; señales, drivers y escenarios propuestos por el sistema y validados por el analista.")) -%}
+  {%- set ignored = notes.append(_("Redacción asistida por IA (%(provider)s, %(model)s) y validada por el analista. Cada hecho y tendencia cita su evidencia; la cita se copia del documento en su idioma original.", provider=doc_snapshot.get("provider", ""), model=model_name or "")) -%}
+  {%- if degraded -%}
+    {%- set ignored = notes.append(_("Fuentes degradadas al generar el informe: %(names)s.", names=degraded | join(", "))) -%}
+  {%- endif -%}
+  {%- if dominance and dominance.get("topic") -%}
+    {%- set ignored = notes.append(_("Aviso: %(source)s aporta el %(percent)s %% de los documentos del tema.", source=dominance["topic"]["source"], percent=dominance["topic"]["percent"])) -%}
+  {%- endif -%}
+  {%- if dominance and dominance.get("citations") -%}
+    {%- set ignored = notes.append(_("Aviso: %(source)s aporta el %(percent)s %% de las citas del informe.", source=dominance["citations"]["source"], percent=dominance["citations"]["percent"])) -%}
+  {%- endif -%}
+  {{ notes | join("\n") }}
+{%- endmacro %}

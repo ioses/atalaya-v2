@@ -5,6 +5,7 @@ Los catálogos `.po` se compilan en memoria al arrancar: no hay archivos `.mo` q
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from functools import cache
 from io import BytesIO
 from pathlib import Path
@@ -46,7 +47,18 @@ def environment(lang: str) -> Environment:
         extensions=["jinja2.ext.i18n"],
     )
     env.install_gettext_translations(translations(lang), newstyle=True)  # type: ignore[attr-defined]
+    env.filters["utc"] = utc
+    env.filters["day"] = day
     return env
+
+
+def utc(value: datetime) -> str:
+    """Fecha y hora en UTC, como se muestra la fecha de corte (FR-027)."""
+    return value.astimezone(UTC).strftime("%Y-%m-%d %H:%M")
+
+
+def day(value: datetime | None) -> str:
+    return value.astimezone(UTC).strftime("%Y-%m-%d") if value else ""
 
 
 def request_language(request: Request) -> str:

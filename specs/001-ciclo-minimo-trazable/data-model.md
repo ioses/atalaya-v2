@@ -285,7 +285,7 @@ Regla FR-021: con S(a) y S(b) las señales de apoyo de cada eje, aviso si
 | status | enum `draft`, `blocked`, `verified`, `exported` | ver transiciones |
 | snapshot_id | fk report_snapshots | obligatorio tras generar |
 | word_count | int | palabras de las afirmaciones no eliminadas; aviso antes de exportar si queda fuera de 800–2000 (FR-026), sin bloquear |
-| dominance_warning | jsonb | fuente y % si alguna supera el 60 % de las citas — FR-034 |
+| dominance_warning | jsonb | `{"topic": {source, percent} \| null, "citations": {source, percent} \| null}`: fuente que supera el 60 % de los documentos del tema al generar y de las citas del informe (se recalcula en cada verificación) — FR-034 |
 | degraded_sources | jsonb | fuentes degradadas del tema al generar — FR-004 |
 | model_call_id | fk model_calls | llamada que generó el borrador |
 
@@ -309,7 +309,7 @@ Solo `verified` y `exported` permiten descargar exportaciones.
 | position | int | orden dentro de la sección |
 | text | text | obligatorio |
 | kind | enum `fact`, `trend`, `judgment` | |
-| confidence | enum `low`, `medium`, `high` | obligatorio si `judgment` (BD `CHECK`) |
+| confidence | enum `low`, `medium`, `high` | obligatorio si `judgment`: lo comprueba el verificador (regla 1) y la ruta del analista lo rechaza con 422. Sin `CHECK` en BD, para que un borrador del modelo con un juicio sin confianza quede guardado y bloqueado con el fallo visible en vez de perderse (contracts/llm-outputs.md §5) |
 | authorship | enum `system`, `analyst_edited`, `analyst_written` | FR-031a |
 | deleted_at | timestamptz | borrado lógico para conservar el historial (FR-031) |
 
@@ -318,9 +318,10 @@ Solo `verified` y `exported` permiten descargar exportaciones.
 | Campo | Tipo | Reglas |
 |---|---|---|
 | claim_id | fk claims | |
-| document_id | fk documents | |
-| first_segment_idx, last_segment_idx | int | frases citadas, contiguas: `first ≤ last`, como mucho 3 frases (configurable) |
-| quote | text | copia que hace el sistema de `content[start(first):end(last)]`; nunca la escribe el modelo ni el analista |
+| segment_ids | text[] | identificadores tal como llegaron del modelo o del analista; es lo que comprueba el verificador |
+| document_id | fk documents | `NULL` si los identificadores están mal formados, son de varios documentos o el documento no existe |
+| first_segment_idx, last_segment_idx | int | frases citadas, contiguas: `first ≤ last`, como mucho 3 frases (configurable); `NULL` si no se pueden resolver |
+| quote | text | copia que hace el sistema de `content[start(first):end(last)]`; nunca la escribe el modelo ni el analista; vacía si las frases no se pueden resolver |
 
 - Las frases se referencian como `(document_id, idx)`; el verificador comprueba que existen
   (no hay clave foránea compuesta para poder mostrar el fallo al analista en lugar de un error

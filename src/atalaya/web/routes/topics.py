@@ -14,8 +14,9 @@ from starlette.datastructures import FormData
 
 from atalaya.db.models import (
     CollectionRun,
-    Document,
-    DocumentTopic,
+    Report,
+    ScenarioSet,
+    ScenarioSetStatus,
     Signal,
     SignalStatus,
     Source,
@@ -23,13 +24,18 @@ from atalaya.db.models import (
     Topic,
 )
 from atalaya.db.session import get_session
-from atalaya.topics.service import InvalidInput, TopicInput, create_topic, update_topic
+from atalaya.topics.service import (
+    InvalidInput,
+    TopicInput,
+    create_topic,
+    dominant_source,
+    update_topic,
+)
 from atalaya.web.templating import render
 
 router = APIRouter()
 SessionDep = Annotated[Session, Depends(get_session)]
 RECENT_RUNS = 10
-DOMINANCE_PERCENT = 60  # FR-034
 
 
 def _topic_input(form: FormData) -> TopicInput:
@@ -138,6 +144,17 @@ def show_topic(request: Request, topic_id: int, session: SessionDep) -> HTMLResp
             "runs": runs,
             "dominant": dominant_source(session, topic),
             "degraded": [s for s in topic.sources if s.status == SourceStatus.DEGRADED],
+            "validated_sets": session.scalars(
+                select(ScenarioSet)
+                .where(
+                    ScenarioSet.topic_id == topic.id,
+                    ScenarioSet.status == ScenarioSetStatus.VALIDATED,
+                )
+                .order_by(ScenarioSet.id)
+            ).all(),
+            "reports": session.scalars(
+                select(Report).where(Report.topic_id == topic.id).order_by(Report.id.desc())
+            ).all(),
             "pending_review": session.scalar(
                 select(func.count())
                 .select_from(Signal)
@@ -150,23 +167,6 @@ def show_topic(request: Request, topic_id: int, session: SessionDep) -> HTMLResp
             or 0,
         },
     )
-
-
-def dominant_source(session: Session, topic: Topic) -> tuple[str, int] | None:
-    """Fuente que aporta más del 60 % de los documentos del tema (FR-034, SC-006)."""
-    rows = session.execute(
-        select(Source.name, func.count())
-        .select_from(DocumentTopic)
-        .join(Document, Document.id == DocumentTopic.document_id)
-        .join(Source, Source.id == Document.source_id)
-        .where(DocumentTopic.topic_id == topic.id)
-        .group_by(Source.name)
-        .order_by(func.count().desc(), Source.name)
-    ).all()
-    total = sum(count for _, count in rows)
-    if not rows or rows[0][1] * 100 <= DOMINANCE_PERCENT * total:
-        return None
-    return rows[0][0], round(rows[0][1] * 100 / total)
 
 
 @router.get("/topics/{topic_id}/edit", response_class=HTMLResponse)

@@ -50,7 +50,7 @@ decide el analista.
 como tal. Escribe en español."""
 
 
-def _render_driver(driver: Driver, label: str) -> str:
+def render_driver(driver: Driver, label: str) -> str:
     return "\n".join(
         [
             f'<driver_no_fiable id="{driver.id}" papel="{label}" impacto="{driver.impact}" '
@@ -77,17 +77,17 @@ def build_user(
         f"Horizonte: {s.horizon_year}",
         "",
         "Eje A:",
-        _render_driver(s.axis_a, "eje A"),
+        render_driver(s.axis_a, "eje A"),
         f"  Polo 1: {escape(s.axis_a_pole_1, quote=False)}",
         f"  Polo 2: {escape(s.axis_a_pole_2, quote=False)}",
         "Eje B:",
-        _render_driver(s.axis_b, "eje B"),
+        render_driver(s.axis_b, "eje B"),
         f"  Polo 1: {escape(s.axis_b_pole_1, quote=False)}",
         f"  Polo 2: {escape(s.axis_b_pole_2, quote=False)}",
         "",
         f"Otros drivers validados: {len(other_drivers)}",
     ]
-    lines += [_render_driver(d, "contexto") for d in other_drivers]
+    lines += [render_driver(d, "contexto") for d in other_drivers]
     lines += ["", f"Señales aceptadas: {len(signals)} (se muestran {len(shown)}).", ""]
     lines += [render_signal(sig) for sig in shown]
     return "\n".join(lines)

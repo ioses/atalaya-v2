@@ -1,0 +1,82 @@
+{% import "reports/_labels.html" as L -%}
+{% set r = doc.report -%}
+{% set s = doc.snapshot.get("scenario_set", {}) -%}
+<!doctype html>
+<html lang="{{ r.language }}">
+<head>
+<meta charset="utf-8">
+<title>{{ _("Informe") }}: {{ r.topic.name }}</title>
+<style>
+  @page { size: A4; margin: 2cm 2cm 2.2cm; @bottom-center { content: counter(page) " / " counter(pages); font-size: 9pt; color: #555; } }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 10.5pt; line-height: 1.4; color: #111; }
+  h1 { font-size: 18pt; margin: 0 0 .3em; }
+  h2 { font-size: 13pt; margin: 1.2em 0 .4em; border-bottom: 1px solid #999; }
+  h3 { font-size: 11pt; margin: .9em 0 .2em; }
+  .meta { color: #333; }
+  .corte { font-weight: bold; }
+  ul { padding-left: 1.2em; }
+  li { margin: .2em 0; }
+  .tipo { font-weight: bold; }
+  .ref { font-size: 8pt; vertical-align: super; }
+  .hipotesis { font-style: italic; color: #444; }
+  table { border-collapse: collapse; width: 100%; margin: .4em 0; }
+  th, td { border: 1px solid #999; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+  .refs li { font-size: 9pt; }
+  .url { word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>{{ _("Informe") }}: {{ r.topic.name }}</h1>
+<p class="meta">{{ _("Idioma") }}: {{ r.language }} · <span class="corte">{{ _("Fecha de corte de la evidencia") }}: {{ r.cutoff_at | utc }} UTC</span> · {{ _("Generado") }}: {{ r.created_at | utc }} UTC</p>
+
+{% for section, items in doc.sections.items() %}
+<h2>{{ L.section_title(section.value) }}</h2>
+{% if section.value == "scenarios" and s %}
+<p><strong>{{ _("Pregunta focal") }}:</strong> {{ s["focal_question"] }} ({{ _("horizonte") }} {{ s["horizon_year"] }})</p>
+<table>
+  <tr><th></th><th>A1 · {{ s["axis_a"]["pole_1"] }}</th><th>A2 · {{ s["axis_a"]["pole_2"] }}</th></tr>
+  {% for b in (1, 2) %}
+  <tr><th>B{{ b }} · {{ s["axis_b"]["pole_" ~ b] }}</th>
+    {% for a in (1, 2) %}<td>{% for sc in s["scenarios"] if sc["pole_a"] == a and sc["pole_b"] == b %}{{ sc["name"] }}{% endfor %}</td>{% endfor %}
+  </tr>
+  {% endfor %}
+</table>
+<p>{{ _("Eje A") }}: {{ s["axis_a"]["name"] }} · {{ _("Eje B") }}: {{ s["axis_b"]["name"] }}</p>
+{% for sc in s["scenarios"] %}
+<h3>{{ sc["name"] }} (A{{ sc["pole_a"] }} · B{{ sc["pole_b"] }})</h3>
+<p class="hipotesis">{{ _("Escenario validado por el analista; es una hipótesis, no una previsión.") }}</p>
+<p>{{ sc["narrative"] }}</p>
+<p><strong>{{ _("Plausibilidad") }}:</strong> {{ L.level_label(sc["plausibility"]) }} — {{ sc["plausibility_justification"] }}</p>
+<ul>{% for a in sc["assumptions"] %}<li>{{ _("Supuesto") }} ({{ L.confidence_label(a["confidence"]) }}): {{ a["text"] }}</li>{% endfor %}</ul>
+{% endfor %}
+{% endif %}
+{% if section.value == "signposts" and s %}
+<ul>{% for sc in s["scenarios"] %}{% for g in sc["signposts"] %}<li><strong>{{ g["observable"] }}</strong> — {{ _("umbral") }}: {{ g["threshold"] }} — {{ _("seguimiento") }}: {{ g["tracking_source"] }} ({{ sc["name"] }})</li>{% endfor %}{% endfor %}</ul>
+{% endif %}
+{% if section.value == "methodology" %}
+<ul>{% for line in L.methodology_notes(doc.snapshot, doc.model.model if doc.model else none, r.degraded_sources, r.dominance_warning).split("\n") %}<li>{{ line }}</li>{% endfor %}</ul>
+{% endif %}
+{% if items %}
+<ul>
+{% for item in items %}{% set c = item.claim %}
+  <li>{% if c.kind.value == "judgment" %}<span class="tipo">{{ _("Juicio") }} ({{ L.confidence_label(c.confidence.value if c.confidence else none) }}):</span> {% elif c.kind.value == "trend" %}<span class="tipo">{{ _("Tendencia") }}:</span> {% endif %}{{ c.text }}{% if item.by_analyst %} {{ _("(analista)") }}{% endif %}{% for ref in item.references %} <span class="ref">[{{ ref.number }}]</span>{% endfor %}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endfor %}
+
+<h2>{{ _("Fuentes") }}</h2>
+<ul>
+{% for d in doc.sources %}
+  <li>{{ d.source.name }} — {{ d.title or d.url }} — <span class="url">{{ d.url }}</span> — {{ _("publicado") }}: {{ d.published_at | day if d.published_at else _("desconocida") }} — {{ _("recogido") }}: {{ d.retrieved_at | day }} — {{ _("licencia") }}: {{ d.license or _("desconocida") }} — {{ _("fiabilidad") }}: {{ d.source.reliability.value }}</li>
+{% endfor %}
+</ul>
+
+<h2>{{ _("Referencias") }}</h2>
+<ol class="refs">
+{% for ref in doc.references %}
+  <li>“{{ ref.quote }}” — {{ ref.document.source.name }}, <a class="url" href="{{ ref.document.url }}">{{ ref.document.url }}</a> ({{ _("recogido") }} {{ ref.document.retrieved_at | day }})</li>
+{% endfor %}
+</ol>
+</body>
+</html>

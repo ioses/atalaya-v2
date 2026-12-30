@@ -121,3 +121,40 @@ class ScenarioSetProposal(StructuredOutput):
         if combos != {(1, 1), (1, 2), (2, 1), (2, 2)}:
             raise ValueError("las cuatro combinaciones de polos deben aparecer una vez cada una")
         return self
+
+
+# --- Historia 5 (contracts/llm-outputs.md §5) ----------------------------------------------
+
+Section = Literal[
+    "summary",
+    "current_situation",
+    "key_signals",
+    "drivers",
+    "scenarios",
+    "implications",
+    "signposts",
+    "methodology",
+]
+
+
+class EvidenceRef(StructuredOutput):
+    """Frases citadas (1–3, contiguas, del mismo documento). Nunca texto de cita.
+
+    Sin restricciones de forma en el esquema: un identificador mal formado o un número de frases
+    fuera de rango no invalida toda la respuesta, sino que lo marca el verificador en esa
+    afirmación y el analista lo ve (contracts/llm-outputs.md §5)."""
+
+    segment_ids: list[str]
+
+
+class ClaimDraft(StructuredOutput):
+    section: Section
+    text: str = Field(min_length=1)
+    kind: Literal["fact", "trend", "judgment"]
+    # Obligatoria en los juicios: si falta, lo marca el verificador (regla 1).
+    confidence: Confidence | None
+    evidence: list[EvidenceRef]
+
+
+class ReportDraft(StructuredOutput):
+    claims: list[ClaimDraft] = Field(min_length=1)

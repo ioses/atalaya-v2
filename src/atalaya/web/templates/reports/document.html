@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Frases del documento") }}{% endblock %}
+{% block content %}
+  <p><a href="/reports/{{ report.id }}">← {{ _("Informe") }}</a></p>
+  <h1>{{ document.title or document.url }}</h1>
+  <p>{{ document.source.name }} · <a href="{{ document.url }}">{{ document.url }}</a> · {{ _("recogido") }} {{ document.retrieved_at | utc }} UTC · {{ _("idioma") }}: {{ document.language }}</p>
+  {% if not citable %}
+  <p class="error" role="alert">{{ _("Este documento no se puede citar en el informe: no es del tema, se recogió después de la fecha de corte o es evidencia pendiente de revisión.") }}</p>
+  {% else %}
+  <p>{{ _("Copia los identificadores de las frases que quieras citar (de 1 a 3 contiguas) en el campo «Citas» de la afirmación.") }}</p>
+  <ol class="frases">
+    {% for sid, text in segments %}
+    <li><code>{{ sid }}</code> {{ text }}</li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+{% endblock %}

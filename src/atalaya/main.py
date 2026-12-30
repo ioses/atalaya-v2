@@ -22,6 +22,7 @@ from atalaya.web.routes import (
     health,
     lang,
     model_calls,
+    reports,
     scenarios,
     signals,
     sources,
@@ -78,6 +79,7 @@ def create_app(
     app.include_router(sources.router)
     app.include_router(collection.router)
     app.include_router(signals.router)
+    app.include_router(reports.router)
     app.include_router(drivers.router)
     app.include_router(scenarios.router)
 

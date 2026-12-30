@@ -742,3 +742,198 @@ class ScenarioSignpost(TimestampedTable, Base):
     tracking_source: Mapped[str] = mapped_column(Text, nullable=False)
 
     scenario: Mapped[Scenario] = relationship(back_populates="signposts")
+
+
+# --- Informes (Historia 5; data-model.md §5) ----------------------------------------------
+
+
+class ReportStatus(StrEnum):
+    DRAFT = "draft"
+    BLOCKED = "blocked"
+    VERIFIED = "verified"
+    EXPORTED = "exported"
+
+
+class ClaimSection(StrEnum):
+    SUMMARY = "summary"
+    CURRENT_SITUATION = "current_situation"
+    KEY_SIGNALS = "key_signals"
+    DRIVERS = "drivers"
+    SCENARIOS = "scenarios"
+    IMPLICATIONS = "implications"
+    SIGNPOSTS = "signposts"
+    METHODOLOGY = "methodology"
+
+
+class ClaimKind(StrEnum):
+    FACT = "fact"
+    TREND = "trend"
+    JUDGMENT = "judgment"
+
+
+class ClaimAuthorship(StrEnum):
+    SYSTEM = "system"
+    ANALYST_EDITED = "analyst_edited"
+    ANALYST_WRITTEN = "analyst_written"
+
+
+class ClaimEditAction(StrEnum):
+    EDIT = "edit"
+    DELETE = "delete"
+    ADD = "add"
+
+
+class Report(TimestampedTable, Base):
+    """Informe trazable (FR-026–FR-035). Su estado lo decide solo el verificador."""
+
+    __tablename__ = "reports"
+    __table_args__ = (
+        CheckConstraint("language IN ('es', 'en')", name="ck_reports_language"),
+        Index("ix_reports_topic", "topic_id"),
+    )
+
+    topic_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("topics.id", ondelete="CASCADE"), nullable=False
+    )
+    scenario_set_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("scenario_sets.id", ondelete="RESTRICT"), nullable=False
+    )
+    language: Mapped[str] = mapped_column(Text, nullable=False)
+    cutoff_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    status: Mapped[ReportStatus] = mapped_column(
+        pg_enum(ReportStatus, "report_status"), nullable=False
+    )
+    # Obligatoria tras generar; la instantánea se crea justo después del informe.
+    snapshot_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("report_snapshots.id", ondelete="RESTRICT", use_alter=True),
+        nullable=True,
+    )
+    word_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    # {"topic": {source, percent} | null, "citations": {source, percent} | null} (FR-034).
+    dominance_warning: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    degraded_sources: Mapped[list[str]] = mapped_column(JSONB, nullable=False, server_default="[]")
+    model_call_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("model_calls.id", ondelete="RESTRICT"), nullable=True
+    )
+
+    topic: Mapped[Topic] = relationship()
+    scenario_set: Mapped[ScenarioSet] = relationship()
+    claims: Mapped[list[Claim]] = relationship(
+        back_populates="report",
+        cascade="all, delete-orphan",
+        order_by="(Claim.section, Claim.position, Claim.id)",
+    )
+
+
+class Claim(TimestampedTable, Base):
+    """Afirmación: hecho, tendencia o juicio (FR-028). Se borra solo de forma lógica (FR-031)."""
+
+    __tablename__ = "claims"
+    __table_args__ = (
+        # Sin CHECK de confianza en los juicios: un borrador del modelo sin ella se guarda y el
+        # verificador lo bloquea (regla 1) para que el analista lo vea; la ruta del analista
+        # lo rechaza con 422 (FR-028, contracts/llm-outputs.md §5).
+        CheckConstraint("btrim(text) <> ''", name="ck_claims_text"),
+    )
+
+    report_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("reports.id", ondelete="CASCADE"), nullable=False
+    )
+    section: Mapped[ClaimSection] = mapped_column(
+        pg_enum(ClaimSection, "claim_section"), nullable=False
+    )
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    kind: Mapped[ClaimKind] = mapped_column(pg_enum(ClaimKind, "claim_kind"), nullable=False)
+    confidence: Mapped[Level | None] = mapped_column(pg_enum(Level, "level"), nullable=True)
+    authorship: Mapped[ClaimAuthorship] = mapped_column(
+        pg_enum(ClaimAuthorship, "claim_authorship"), nullable=False
+    )
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    report: Mapped[Report] = relationship(back_populates="claims")
+    citations: Mapped[list[Citation]] = relationship(
+        back_populates="claim", cascade="all, delete-orphan", order_by="Citation.id"
+    )
+
+
+class Citation(TimestampedTable, Base):
+    """Cita por fragmento: frases contiguas de un documento; el texto lo copia el sistema.
+
+    `segment_ids` guarda los identificadores tal como llegaron (del modelo o del analista):
+    si alguno está mal formado, es de otro documento o no existe, `document_id`, las frases o la
+    cita quedan vacíos y el verificador lo muestra como fallo (contracts/llm-outputs.md §5)."""
+
+    __tablename__ = "citations"
+    __table_args__ = (
+        CheckConstraint(
+            "first_segment_idx IS NULL OR last_segment_idx IS NULL"
+            " OR first_segment_idx <= last_segment_idx",
+            name="ck_citations_segment_order",
+        ),
+    )
+
+    claim_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("claims.id", ondelete="CASCADE"), nullable=False
+    )
+    segment_ids: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
+    document_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("documents.id", ondelete="RESTRICT"), nullable=True
+    )
+    first_segment_idx: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    last_segment_idx: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    quote: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
+
+    claim: Mapped[Claim] = relationship(back_populates="citations")
+    document: Mapped[Document | None] = relationship()
+
+
+class ClaimEdit(Base):
+    """Historial de lo que hizo el analista con cada afirmación (FR-031)."""
+
+    __tablename__ = "claim_edits"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    claim_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("claims.id", ondelete="CASCADE"), nullable=False
+    )
+    action: Mapped[ClaimEditAction] = mapped_column(
+        pg_enum(ClaimEditAction, "claim_edit_action"), nullable=False
+    )
+    before: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    after: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class VerificationRun(Base):
+    __tablename__ = "verification_runs"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    report_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("reports.id", ondelete="CASCADE"), nullable=False
+    )
+    run_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    passed: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    # Lista de {claim_id, rule, detail}.
+    failures: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
+
+
+class ReportSnapshot(Base):
+    """Instantánea inmutable de las entradas del informe (FR-033, SC-008): un disparador de la
+    base rechaza cualquier `UPDATE`."""
+
+    __tablename__ = "report_snapshots"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    report_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("reports.id", ondelete="CASCADE"), nullable=False, unique=True
+    )
+    payload: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

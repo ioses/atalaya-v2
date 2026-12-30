@@ -1,0 +1,114 @@
+{% import "reports/_labels.html" as L %}
+{% from "_macros.html" import error %}
+{% set s = snapshot.get("scenario_set", {}) %}
+<div id="report-body">
+  <section class="verificacion">
+    <h2>{{ _("Estado") }}: {{ L.status_label(report.status.value) }}</h2>
+    {% if failures %}
+    <div class="errores" role="alert">
+      <p>{{ _("La verificación ha encontrado %(n)s fallos. El informe no se puede exportar hasta corregirlos.", n=failures | length) }}</p>
+      <ul>
+        {% for f in failures %}{% set c = claims_by_id.get(f.claim_id) %}
+        <li class="error"><a href="#claim-{{ f.claim_id }}">«{{ c.text if c else f.claim_id }}»</a>: {{ L.failure_message(f.rule, f.detail) }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% else %}
+    <p>{{ _("Todas las afirmaciones superan la verificación: cada hecho y tendencia cita frases reales de documentos del tema recogidos antes de la fecha de corte.") }}</p>
+    {% endif %}
+
+    {% if words < min_words or words > max_words %}
+    <p class="aviso">{{ _("El informe tiene %(n)s palabras, fuera de la extensión objetivo de %(min)s a %(max)s. Puedes exportarlo igualmente.", n=words, min=min_words, max=max_words) }}</p>
+    {% endif %}
+    {% for section in empty_sections %}
+    <p class="aviso">{{ _("La sección «%(section)s» no tiene ninguna afirmación.", section=L.section_title(section.value)) }}</p>
+    {% endfor %}
+
+    {% if report.status.value in ("verified", "exported") %}
+    <p>{{ _("Exportar") }}: <a href="/reports/{{ report.id }}/export.md">Markdown</a> · <a href="/reports/{{ report.id }}/export.pdf">PDF</a></p>
+    {% endif %}
+  </section>
+
+  {% for section, claims in sections.items() %}
+  <section class="seccion-informe">
+    <h2>{{ L.section_title(section.value) }}</h2>
+    {% if section.value == "scenarios" and s %}
+    <p><strong>{{ _("Pregunta focal") }}:</strong> {{ s.focal_question }} ({{ _("horizonte") }} {{ s.horizon_year }})</p>
+    <ul>
+      {% for sc in s.scenarios %}
+      <li><strong>{{ sc.name }}</strong> (A{{ sc.pole_a }} · B{{ sc.pole_b }}) — {{ _("Plausibilidad") }}: {{ L.level_label(sc.plausibility) }} — {{ sc.plausibility_justification }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if section.value == "methodology" %}
+    <ul>{% for line in L.methodology_notes(snapshot, (snapshot.get("report_model_call") or {}).get("model"), report.degraded_sources, report.dominance_warning).split("\n") %}<li>{{ line }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% for c in claims %}
+    {% set claim_failures = failures_by_claim.get(c.id, []) %}
+    <article id="claim-{{ c.id }}" class="afirmacion{% if claim_failures %} con-fallos{% endif %}">
+      <p>
+        <span class="tipo">{{ L.kind_label(c.kind.value) }}{% if c.kind.value == "judgment" %} ({{ L.confidence_label(c.confidence.value if c.confidence else none) }}){% endif %}:</span>
+        {{ c.text }}{% if c.authorship.value != "system" %} <small>{{ _("(analista)") }}</small>{% endif %}
+      </p>
+      {% if c.citations %}
+      <ol class="citas">
+        {% for cit in c.citations %}
+        <li>{% if cit.quote %}«{{ cit.quote }}»{% else %}<span class="aviso">{{ _("sin texto de cita") }}</span>{% endif %}
+          — <code>{{ cit.segment_ids | join(" ") }}</code>
+          {% if cit.document %} — {{ cit.document.source.name }}, <a href="{{ cit.document.url }}">{{ cit.document.url }}</a>
+          (<a href="/documents/{{ cit.document_id }}?for_report={{ report.id }}">{{ _("ver frases") }}</a>){% endif %}</li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+      {% for f in claim_failures %}<p class="error" role="alert">{{ L.failure_message(f.rule, f.detail) }}</p>{% endfor %}
+      {% set errs = claim_errors.get(c.id, {}) %}
+      <details{% if errs %} open{% endif %}>
+        <summary>{{ _("Editar") }}</summary>
+        <form method="post" action="/claims/{{ c.id }}" hx-post="/claims/{{ c.id }}" hx-target="#report-body" hx-swap="outerHTML">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>{{ _("Texto") }} <textarea name="text" required>{{ c.text }}</textarea></label>
+          {{ error(errs, "text") }}
+          <label>{{ _("Tipo") }}
+            <select name="kind">{% for k in ("fact", "trend", "judgment") %}<option value="{{ k }}"{% if c.kind.value == k %} selected{% endif %}>{{ L.kind_label(k) }}</option>{% endfor %}</select>
+          </label>
+          {{ error(errs, "kind") }}
+          <label>{{ _("Confianza (solo juicios)") }}
+            <select name="confidence"><option value="">—</option>{% for l in ("low", "medium", "high") %}<option value="{{ l }}"{% if c.confidence and c.confidence.value == l %} selected{% endif %}>{{ L.level_label(l) }}</option>{% endfor %}</select>
+          </label>
+          {{ error(errs, "confidence") }}
+          <label>{{ _("Citas: una por línea, con identificadores de frase (D12.S3 D12.S4)") }}
+            <textarea name="citations">{% for cit in c.citations %}{{ cit.segment_ids | join(" ") }}
+{% endfor %}</textarea></label>
+          <button type="submit">{{ _("Guardar y verificar") }}</button>
+        </form>
+        <button type="button" hx-delete="/claims/{{ c.id }}" hx-target="#report-body" hx-swap="outerHTML">{{ _("Eliminar la afirmación") }}</button>
+      </details>
+    </article>
+    {% endfor %}
+  </section>
+  {% endfor %}
+
+  <section>
+    <h2>{{ _("Añadir una afirmación") }}</h2>
+    <p>{{ _("Elige las frases en la vista de cada documento («ver frases») y copia sus identificadores. El sistema copia el texto de la cita; nunca se escribe a mano.") }}</p>
+    <form method="post" action="/reports/{{ report.id }}/claims" hx-post="/reports/{{ report.id }}/claims" hx-target="#report-body" hx-swap="outerHTML">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>{{ _("Sección") }}
+        <select name="section">{% for section in sections %}<option value="{{ section.value }}">{{ L.section_title(section.value) }}</option>{% endfor %}</select>
+      </label>
+      {{ error(add_errors, "section") }}
+      <label>{{ _("Texto") }} <textarea name="text" required></textarea></label>
+      {{ error(add_errors, "text") }}
+      <label>{{ _("Tipo") }}
+        <select name="kind">{% for k in ("fact", "trend", "judgment") %}<option value="{{ k }}">{{ L.kind_label(k) }}</option>{% endfor %}</select>
+      </label>
+      {{ error(add_errors, "kind") }}
+      <label>{{ _("Confianza (solo juicios)") }}
+        <select name="confidence"><option value="">—</option>{% for l in ("low", "medium", "high") %}<option value="{{ l }}">{{ L.level_label(l) }}</option>{% endfor %}</select>
+      </label>
+      {{ error(add_errors, "confidence") }}
+      <label>{{ _("Citas: una por línea, con identificadores de frase (D12.S3 D12.S4)") }} <textarea name="citations"></textarea></label>
+      <button type="submit">{{ _("Añadir y verificar") }}</button>
+    </form>
+  </section>
+</div>

@@ -12,11 +12,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from atalaya.db.models import (
     Channel,
+    Document,
+    DocumentTopic,
     LicenseStatus,
     Reliability,
     Source,
@@ -313,3 +315,23 @@ def update_topic(session: Session, topic: Topic, data: TopicInput, current_year:
     topic.sources = sources
     session.flush()
     return topic
+
+
+DOMINANCE_PERCENT = 60  # FR-034
+
+
+def dominant_source(session: Session, topic: Topic) -> tuple[str, int] | None:
+    """Fuente que aporta más del 60 % de los documentos del tema (FR-034, SC-006)."""
+    rows = session.execute(
+        select(Source.name, func.count())
+        .select_from(DocumentTopic)
+        .join(Document, Document.id == DocumentTopic.document_id)
+        .join(Source, Source.id == Document.source_id)
+        .where(DocumentTopic.topic_id == topic.id)
+        .group_by(Source.name)
+        .order_by(func.count().desc(), Source.name)
+    ).all()
+    total = sum(count for _, count in rows)
+    if not rows or rows[0][1] * 100 <= DOMINANCE_PERCENT * total:
+        return None
+    return rows[0][0], round(rows[0][1] * 100 / total)

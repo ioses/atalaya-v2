@@ -79,4 +79,30 @@
   {% else %}
   <p class="vacio">{{ _("Todavía no se ha recogido este tema.") }}</p>
   {% endif %}
+
+  <h2 id="informes">{{ _("Informes") }}</h2>
+  {% set report_status = {"draft": _("Borrador"), "blocked": _("Bloqueado"), "verified": _("Verificado"), "exported": _("Exportado")} %}
+  {% if reports %}
+  <ul>
+    {% for r in reports %}
+    <li><a href="/reports/{{ r.id }}">{{ _("Informe %(id)s", id=r.id) }}</a> · {{ r.language }} · {{ _("corte %(date)s UTC", date=r.cutoff_at | utc) }} · {{ report_status[r.status.value] }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if validated_sets %}
+  <form method="post" action="/topics/{{ topic.id }}/reports">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>{{ _("Conjunto de escenarios validado") }}
+      <select name="scenario_set_id">{% for s in validated_sets %}<option value="{{ s.id }}">{{ s.focal_question }}</option>{% endfor %}</select>
+    </label>
+    <label>{{ _("Idioma del informe") }}
+      <select name="language"><option value="es">Español</option><option value="en">English</option></select>
+    </label>
+    <label>{{ _("Fecha de corte de la evidencia (UTC; vacía = ahora)") }} <input type="datetime-local" name="cutoff"></label>
+    <p>{{ _("Solo entran señales aceptadas con evidencia revisada recogida hasta la fecha de corte, drivers validados y el conjunto elegido. Generar llama al modelo y tiene coste.") }}</p>
+    <button type="submit">{{ _("Generar el informe") }}</button>
+  </form>
+  {% else %}
+  <p class="vacio">{{ _("Para generar un informe hace falta un conjunto de escenarios validado.") }}</p>
+  {% endif %}
 {% endblock %}

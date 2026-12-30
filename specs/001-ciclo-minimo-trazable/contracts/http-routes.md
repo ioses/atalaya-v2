@@ -72,8 +72,8 @@ Reglas comunes:
 |---|---|---|
 | `POST /topics/{id}/reports` | Genera informe: idioma, conjunto de escenarios validado, fecha de corte opcional | `303` a `/reports/{id}` (estado `verified` o `blocked`); `422` si no hay evidencia anterior a la fecha de corte; `503` si falla el modelo |
 | `GET /reports/{id}` | Vista con afirmaciones por sección, tipo, confianza, autoría, citas, resultado de verificación y avisos | HTML |
-| `GET /documents/{id}?for_report={report_id}` | Documento con sus frases numeradas y seleccionables (solo documentos del tema, recogidos antes de la fecha de corte y con evidencia revisada) | HTML / fragmento |
-| `POST /claims/{id}` | Edita texto, tipo, confianza o citas (las citas se envían como identificadores de frase `D{doc}.S{n}`; el servidor copia el texto) → re-verifica | fragmento con resultado |
+| `GET /documents/{id}?for_report={report_id}` | Documento con sus frases numeradas e identificadores para copiar (solo documentos del tema, recogidos antes de la fecha de corte y sin evidencia pendiente de revisión) | HTML; `404` con el motivo si no se puede citar |
+| `POST /claims/{id}` | Edita texto, tipo, confianza o citas (campo `citations`: una cita por línea o separadas por `;`, identificadores de frase `D{doc}.S{n}` separados por espacios o comas; el servidor copia el texto) → re-verifica | fragmento con resultado (HTMX) o `303`; `422` si es juicio sin confianza |
 | `DELETE /claims/{id}` | Elimina (lógico) → re-verifica | fragmento |
 | `POST /reports/{id}/claims` | Añade afirmación del analista con citas por identificador de frase → re-verifica | fragmento; `422` si es juicio sin confianza |
 

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Informe") }} · {{ topic.name }}{% endblock %}
+{% block content %}
+  <p><a href="/topics/{{ topic.id }}">← {{ topic.name }}</a></p>
+  <h1>{{ _("Informe") }}: {{ topic.name }}</h1>
+  <p>
+    {{ _("Idioma del informe") }}: {{ report.language }} ·
+    <strong>{{ _("Fecha de corte de la evidencia") }}: {{ report.cutoff_at | utc }} UTC</strong> ·
+    {{ _("Generado") }}: {{ report.created_at | utc }} UTC ·
+    <a href="/scenario-sets/{{ report.scenario_set_id }}">{{ _("Conjunto de escenarios") }}</a> ·
+    <a href="/reports/{{ report.id }}/snapshot">{{ _("Instantánea") }}</a>
+  </p>
+  {% include "reports/_body.html" %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Informe no generado") }}{% endblock %}
+{% block content %}
+  <p><a href="/topics/{{ topic.id }}">← {{ topic.name }}</a></p>
+  <h1>{{ _("No se ha generado el informe") }}</h1>
+  <ul class="errores" role="alert">
+    {% for message in errors.values() %}<li class="error">{{ _(message.msgid, **message.params) }}</li>{% endfor %}
+  </ul>
+  <p><a href="/topics/{{ topic.id }}#informes">{{ _("Volver al tema para cambiar la petición o reintentar") }}</a></p>
+{% endblock %}

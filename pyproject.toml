@@ -39,6 +39,7 @@ dev = [
     "mypy>=1.11",
     "pre-commit>=3.8",
     "pip-audit>=2.7",
+    "pypdf>=5",
 ]
 
 [build-system]

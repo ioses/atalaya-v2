@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Instantánea del informe") }}{% endblock %}
+{% block content %}
+  {% import "reports/_labels.html" as L %}
+  {% set p = snapshot.payload %}
+  <p><a href="/reports/{{ report.id }}">← {{ _("Informe") }}</a></p>
+  <h1>{{ _("Instantánea del informe") }}</h1>
+  <p>{{ _("Las entradas del informe tal como estaban al generarlo. No cambia aunque esos elementos se editen después.") }}</p>
+  <dl class="ficha">
+    <dt>{{ _("Tema") }}</dt><dd>{{ p.topic.name }}</dd>
+    <dt>{{ _("Fecha de corte de la evidencia") }}</dt><dd>{{ p.cutoff_at }}</dd>
+    <dt>{{ _("Instantánea creada") }}</dt><dd>{{ snapshot.created_at | utc }} UTC</dd>
+    <dt>{{ _("Proveedor") }}</dt><dd>{{ p.provider }}</dd>
+    <dt>{{ _("Versión de la aplicación") }}</dt><dd>{{ p.app_version }}</dd>
+    <dt>{{ _("Umbrales calibrados") }}</dt><dd>{% if p.thresholds %}{{ p.thresholds | tojson }}{% else %}{{ _("sin calibrar") }}{% endif %}</dd>
+  </dl>
+
+  <h2>{{ _("Modelo y esfuerzo por propósito") }}</h2>
+  <table>
+    <thead><tr><th>{{ _("Propósito") }}</th><th>{{ _("Modelo") }}</th><th>{{ _("Esfuerzo") }}</th><th>{{ _("Versión del prompt") }}</th></tr></thead>
+    <tbody>
+      {% for purpose, choice in p.models.items() %}
+      <tr><td>{{ purpose }}</td><td>{{ choice.model }}</td><td>{{ choice.effort }}</td><td>{{ p.prompt_versions.get(purpose, "") }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if p.report_model_call %}<p>{{ _("Llamada que generó el borrador") }}: #{{ p.report_model_call.id }} · {{ p.report_model_call.model }} · {{ p.report_model_call.effort }}</p>{% endif %}
+
+  <h2>{{ _("Señales aceptadas usadas") }} ({{ p.signals | length }})</h2>
+  <ul>
+    {% for sig in p.signals %}
+    <li>#{{ sig.id }} {{ sig.title }} · {{ _("credibilidad") }} {{ sig.credibility }} · {{ _("modelo") }}: {{ sig.model or _("analista") }}
+      <ul>{% for e in sig.evidence %}<li>D{{ e.document_id }} · {{ e.source }} · <a href="{{ e.url }}">{{ e.url }}</a> · {{ _("recogido") }} {{ e.retrieved_at }}</li>{% endfor %}</ul>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <h2>{{ _("Drivers validados usados") }} ({{ p.drivers | length }})</h2>
+  <ul>
+    {% for d in p.drivers %}<li>#{{ d.id }} {{ d.name }} · {{ _("impacto") }} {{ d.impact }} · {{ _("incertidumbre") }} {{ d.uncertainty }} · {{ _("modelo") }}: {{ d.model or _("analista") }}</li>{% endfor %}
+  </ul>
+
+  {% set s = p.scenario_set %}
+  <h2>{{ _("Conjunto de escenarios") }}</h2>
+  <p>{{ s.focal_question }} ({{ _("horizonte") }} {{ s.horizon_year }}) · {{ _("modelo") }}: {{ s.model or _("analista") }}</p>
+  <p>{{ _("Eje A") }}: {{ s.axis_a.name }} ({{ s.axis_a.pole_1 }} / {{ s.axis_a.pole_2 }}) · {{ _("Eje B") }}: {{ s.axis_b.name }} ({{ s.axis_b.pole_1 }} / {{ s.axis_b.pole_2 }})</p>
+  <ul>
+    {% for sc in s.scenarios %}<li>{{ sc.name }} (A{{ sc.pole_a }} · B{{ sc.pole_b }}) · {{ _("Plausibilidad") }}: {{ L.level_label(sc.plausibility) }} — {{ sc.plausibility_justification }}</li>{% endfor %}
+  </ul>
+
+  <details>
+    <summary>{{ _("Contenido completo (JSON)") }}</summary>
+    <pre>{{ p | tojson(indent=2) }}</pre>
+  </details>
+{% endblock %}

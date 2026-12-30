@@ -3,9 +3,9 @@
 Documento único de estado (constitución, principio X). Debe coincidir con el código: si dice
 algo que no se puede demostrar, es un defecto. Cada entrada indica con qué se verificó.
 
-Última actualización: 2026-12-27 · Funcionalidad en curso: 001 (ciclo mínimo trazable),
+Última actualización: 2026-12-30 · Funcionalidad en curso: 001 (ciclo mínimo trazable),
 rama `001-ciclo-minimo-trazable`. Hechas: Preparación (T001–T010), Base común (T011–T030),
-Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037–T050).
+Historias 1 a 4 y el código de la Historia 5 (T075–T086). Pendiente: Pulido (T087 en adelante).
 
 ## Verificado (con evidencia)
 
@@ -220,6 +220,29 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   la cifra de interceptaciones de migrantes de la Guardia Costera; solo cargamentos de diésel).
   Como no hay ruta para editar un indicador, se añadió el nuevo y se eliminó el anterior. Nada
   validado todavía.
+- **Plausibilidad de Programa Marco e IA y validación (2026-12-30)**, por `POST /scenarios/{id}`
+  con los textos del analista (script Python en UTF-8): conjunto 1, escenarios 5 y 6 media, 7 y 8
+  baja; conjunto 2, escenarios 9 y 11 media, 10 y 12 baja. `POST /scenario-sets/{id}/validate`
+  → 303 en los tres: conjuntos 1–3 y escenarios 1–12 `validated` (consulta a la base); 0 filas
+  con U+FFFD en las justificaciones.
+- **Historia 5, código (T075–T086, 2026-12-30)**: tests escritos primero (test_verifier.py,
+  test_reports.py, test_export.py) y vistos en rojo (ImportError: no existían los módulos);
+  después migración `0010` (informes, afirmaciones, citas, historial, verificaciones,
+  instantáneas y disparador que rechaza `UPDATE` en `report_snapshots`), verificador puro,
+  prompt `generate_report/1`, generador, instantánea, edición, exportación Markdown y PDF
+  (WeasyPrint) y rutas. 261 passed, 2 deselected; ruff y mypy (85 archivos) sin errores. El PDF
+  del test se genera de verdad y se lee con `pypdf` (dependencia nueva, solo de desarrollo).
+  Catálogos: 415 mensajes en es y en, los 108 nuevos traducidos.
+- **Mutaciones de la Historia 5 (2026-12-30)**: 11 de 11 cazadas por test_reports.py y
+  test_export.py (evidencia pendiente no detectada, sin filtro de fecha de corte, exportación sin
+  re-verificar, autoría no marcada, juicio sin confianza aceptado, señales no aceptadas, drivers
+  no validados, conjunto en borrador, generar sin evidencia, borrado físico, estado fijo).
+- **Decisión de diseño (Historia 5)**: sin `CHECK` de confianza en `claims`: un juicio sin
+  confianza del modelo se guarda y bloquea el informe (regla 1) en vez de perder la llamada; la
+  ruta del analista lo rechaza con 422. `citations.segment_ids` guarda los identificadores tal
+  como llegan y `document_id` puede ser nulo, para que el verificador muestre identificadores
+  inexistentes (data-model.md actualizado). Los escenarios, indicadores y la nota metodológica
+  del informe salen de la instantánea, no de afirmaciones del modelo.
 
 ## Para funcionalidades futuras
 
@@ -264,6 +287,12 @@ Historia 1, temas y fuentes (T031–T036), e Historia 2 hasta la recogida (T037�
   probada aún con datos reales.
 - **"Enlace fuente original"**: fuera de la funcionalidad 001 (decisión del analista); la regla
   de URL canónica solo compara las URL de los documentos.
+- **Informe en inglés con elementos validados en español**: los nombres, narrativas, supuestos e
+  indicadores de los escenarios se muestran en el informe tal como los validó el analista (en
+  español), también en un informe en inglés. Solo las afirmaciones se traducen. Sin probar con
+  el modelo real.
+- **Selector de frases**: `GET /documents/{id}?for_report=` muestra las frases con sus
+  identificadores para copiarlos; no hay selección con un clic.
 
 ## Conocido como roto
 
