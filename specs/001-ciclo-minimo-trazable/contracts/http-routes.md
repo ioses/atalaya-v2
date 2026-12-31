@@ -58,12 +58,14 @@ Reglas comunes:
 | `POST /drivers/{id}` | Edita (impacto e incertidumbre 1–5 con justificación) | fragmento |
 | `POST /drivers/{id}/validate`, `POST /drivers/{id}/reject` | Cambia estado | fragmento |
 | `POST /topics/{id}/scenario-sets` | Crea conjunto: pregunta focal, horizonte, dos drivers validados y sus cuatro polos | `303`; `422` si falta un polo; incluye aviso de correlación si aplica |
-| `POST /scenario-sets/{id}` | Corrige la pregunta focal y los cuatro polos de un conjunto en borrador; mantiene los escenarios | `303`; `422` si falta la pregunta o un polo, o si el conjunto está validado |
+| `POST /scenario-sets/{id}` | Corrige la pregunta focal y los cuatro polos de un conjunto en borrador (en una traducción, también los nombres de los ejes); mantiene los escenarios | `303`; `422` si falta la pregunta o un polo, o si el conjunto está validado |
 | `POST /scenario-sets/{id}/generate` | Genera los 4 escenarios propuestos (sin plausibilidad) | `303`; `503` si falla el modelo; `422` si el conjunto ya tiene escenarios o está validado |
 | `GET /scenario-sets/{id}` | Vista 2×2 | HTML |
 | `POST /scenarios/{id}` | Edita nombre, narrativa, lógica, implicaciones, plausibilidad (`low`, `medium`, `high` o vacía) + justificación | fragmento; `422` si plausibilidad sin justificación, si falta nombre, narrativa o lógica, o si el conjunto está validado |
 | `POST /scenarios/{id}/assumptions`, `POST /scenarios/{id}/signposts` | Añade supuesto (texto y confianza) o indicador (observable, umbral y fuente de seguimiento) | fragmento; `422` si falta algún campo |
 | `DELETE /assumptions/{id}`, `DELETE /signposts/{id}` | Elimina (token CSRF en la cabecera) | fragmento; `422` si es el último supuesto o indicador del escenario (FR-023) |
+| `POST /signposts/{id}/key` | Marca (`key` no vacío) o desmarca un indicador como clave (va al cuerpo del informe) | fragmento del escenario; `422` si el conjunto está validado |
+| `POST /scenario-sets/{id}/translations` | Propone con el modelo (`translate_scenarios`) la traducción de un conjunto validado al idioma `language`, como conjunto nuevo en borrador que el analista edita y valida con las rutas de cualquier conjunto | `303` a la traducción; `422` sin llamar al modelo si el conjunto no está validado, es una traducción, ya está en ese idioma o ya tiene esa traducción; `503` si falla el modelo o la respuesta no corresponde al original |
 | `POST /scenario-sets/{id}/validate` | Valida el conjunto; validado, ya no se modifica | `303`; `422` si algún escenario no cumple FR-023/FR-025, indicando qué le falta a cada uno |
 
 ## Informes (Historia 5)

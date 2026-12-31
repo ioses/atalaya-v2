@@ -210,6 +210,7 @@ def test_informe_en_ingles_conserva_las_citas_en_espanol(
     anthropic_mock: AnthropicMock,
 ) -> None:
     w = ReportWorld(db_session)
+    w.make_translation()  # un informe en inglés usa la traducción validada del conjunto
     english = [
         claim("summary", "Brussels unveiled the new AI regulation.", "fact", [[sid(w.d1, 1)]]),
         claim("drivers", "Regulatory pressure dominates.", "judgment", confidence="high"),
@@ -499,7 +500,15 @@ def test_avisos_de_extension_secciones_vacias_dominancia_y_degradadas(
     w = ReportWorld(db_session)
     report = generated(app, client, w, csrf_token, anthropic_mock)
     assert report.status == ReportStatus.VERIFIED  # los avisos no bloquean
-    assert report.word_count == sum(len(c.text.split()) for c in _claims(db_session, report))
+    # El aviso mide el cuerpo: afirmaciones fuera de la nota metodológica, nombres de los
+    # escenarios e indicadores clave (FR-026).
+    body_claims = [c for c in _claims(db_session, report) if c.section.value != "methodology"]
+    extra = sum(len(f"Mundo {a}{b}".split()) for a, b in ((1, 1), (1, 2), (2, 1), (2, 2)))
+    extra += sum(
+        len(f"Observable de Mundo {a}{b} Más de 3 casos al año Diario Oficial".split())
+        for a, b in ((1, 1), (1, 2), (2, 1), (2, 2))
+    )
+    assert report.word_count == sum(len(c.text.split()) for c in body_claims) + extra
     assert report.degraded_sources == [w.sources[1].name]
     assert report.dominance_warning is not None
     assert report.dominance_warning["topic"] == {"source": w.sources[0].name, "percent": 80}
@@ -589,6 +598,7 @@ def test_instantanea_con_modelos_y_esfuerzos_que_no_cambia_y_rechaza_update(
         "propose_signals",
         "propose_drivers",
         "propose_scenarios",
+        "translate_scenarios",
         "generate_report",
     }
     assert payload["models"]["generate_report"] == {"model": "claude-opus-5-5", "effort": "medium"}

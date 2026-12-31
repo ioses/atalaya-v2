@@ -29,6 +29,8 @@ class Purpose(StrEnum):
     COMPARE = "compare_documents"
     DRIVERS = "propose_drivers"
     SCENARIOS = "propose_scenarios"
+    # Traducción de un conjunto validado a otro idioma, como borrador para el analista (T087).
+    TRANSLATE = "translate_scenarios"
     REPORT = "generate_report"
 
 
@@ -54,13 +56,16 @@ class Settings(BaseSettings):
     atalaya_llm_model_signals: str = "claude-sonnet-5-5"
     atalaya_llm_model_drivers: str = "claude-opus-5-5"
     atalaya_llm_model_scenarios: str = "claude-opus-5-5"
+    atalaya_llm_model_translate: str = "claude-sonnet-5-5"
     atalaya_llm_model_report: str = "claude-opus-5-5"
     atalaya_llm_effort_signals: Effort = "medium"
     atalaya_llm_effort_drivers: Effort = "medium"
     atalaya_llm_effort_scenarios: Effort = "medium"
+    atalaya_llm_effort_translate: Effort = "medium"
     atalaya_llm_effort_report: Effort = "medium"
     # Límite de salida: el informe necesita más que los demás propósitos (16 000).
     atalaya_llm_max_tokens_report: int = Field(default=32000, ge=1024)
+    atalaya_llm_max_tokens_translate: int = Field(default=16000, ge=1024)
 
     # Verificador (research.md §11 y §16).
     min_quote_chars: int = Field(default=20, ge=1)
@@ -96,6 +101,12 @@ class Settings(BaseSettings):
             case Purpose.SCENARIOS:
                 return ModelChoice(
                     self.atalaya_llm_model_scenarios, self.atalaya_llm_effort_scenarios
+                )
+            case Purpose.TRANSLATE:
+                return ModelChoice(
+                    self.atalaya_llm_model_translate,
+                    self.atalaya_llm_effort_translate,
+                    self.atalaya_llm_max_tokens_translate,
                 )
             case Purpose.REPORT:
                 return ModelChoice(

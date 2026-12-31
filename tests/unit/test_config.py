@@ -97,3 +97,26 @@ def test_limite_de_salida_por_proposito(monkeypatch: pytest.MonkeyPatch) -> None
     settings = Settings(database_url=DB)
     assert settings.model_for(Purpose.REPORT).max_tokens == 24000
     assert settings.model_for(Purpose.SCENARIOS).max_tokens == 16000
+
+
+def test_traduccion_de_escenarios_con_sonnet(monkeypatch: pytest.MonkeyPatch) -> None:
+    """El propósito translate_scenarios usa Sonnet por defecto y es configurable."""
+    monkeypatch.delenv("ATALAYA_LLM_MODEL_TRANSLATE", raising=False)
+    monkeypatch.delenv("ATALAYA_LLM_EFFORT_TRANSLATE", raising=False)
+    choice = Settings(database_url=DB).model_for(Purpose.TRANSLATE)
+    assert Purpose.TRANSLATE.value == "translate_scenarios"
+    assert (choice.model, choice.effort, choice.max_tokens) == (
+        "claude-sonnet-5-5",
+        "medium",
+        16000,
+    )
+    monkeypatch.setenv("ATALAYA_LLM_MODEL_TRANSLATE", "claude-opus-5-5")
+    assert Settings(database_url=DB).model_for(Purpose.TRANSLATE).model == "claude-opus-5-5"
+
+
+def test_limite_de_salida_de_la_traduccion(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Configurable para poder acotar el coste de una traducción (16 000 por defecto)."""
+    monkeypatch.delenv("ATALAYA_LLM_MAX_TOKENS_TRANSLATE", raising=False)
+    assert Settings(database_url=DB).model_for(Purpose.TRANSLATE).max_tokens == 16000
+    monkeypatch.setenv("ATALAYA_LLM_MAX_TOKENS_TRANSLATE", "12000")
+    assert Settings(database_url=DB).model_for(Purpose.TRANSLATE).max_tokens == 12000

@@ -26,10 +26,16 @@
   <h4>{{ _("Indicadores de alerta temprana") }}</h4>
   {{ error(scenario_errors, "signpost") }}
   <table>
-    <thead><tr><th>{{ _("Qué se observa") }}</th><th>{{ _("Umbral") }}</th><th>{{ _("Dónde se sigue") }}</th><th></th></tr></thead>
+    <thead><tr><th>{{ _("Qué se observa") }}</th><th>{{ _("Umbral") }}</th><th>{{ _("Dónde se sigue") }}</th><th>{{ _("Clave (va al cuerpo del informe)") }}</th><th></th></tr></thead>
     <tbody>
       {% for g in scenario.signposts %}
       <tr><td>{{ g.observable }}</td><td>{{ g.threshold }}</td><td>{{ g.tracking_source }}</td>
+        <td>{% if g.is_key %}<strong>{{ _("clave") }}</strong>{% endif %}
+          {% if editable %}<form method="post" action="/signposts/{{ g.id }}/key" hx-post="/signposts/{{ g.id }}/key" hx-target="#scenario-{{ scenario.id }}" hx-swap="outerHTML">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="key" value="{{ '' if g.is_key else 'true' }}">
+            <button type="submit">{{ _("Quitar la marca") if g.is_key else _("Marcar como clave") }}</button>
+          </form>{% endif %}</td>
         <td>{% if editable %}<button type="button" hx-delete="/signposts/{{ g.id }}" hx-target="#scenario-{{ scenario.id }}" hx-swap="outerHTML">{{ _("Eliminar") }}</button>{% endif %}</td></tr>
       {% endfor %}
     </tbody>

@@ -124,11 +124,20 @@ class ScenarioSetEdit:
     axis_a_pole_2: str
     axis_b_pole_1: str
     axis_b_pole_2: str
+    # Solo en una traducción: nombres de los ejes en su idioma (T087).
+    axis_a_label: str = ""
+    axis_b_label: str = ""
+
+
+LABEL_ERRORS = {
+    "axis_a_label": N_("Falta el nombre del eje A."),
+    "axis_b_label": N_("Falta el nombre del eje B."),
+}
 
 
 def edit_scenario_set(session: Session, scenario_set: ScenarioSet, data: ScenarioSetEdit) -> None:
-    """Corrige la pregunta focal y los polos de un conjunto en borrador; los escenarios ya
-    generados se mantienen (FR-020, FR-023)."""
+    """Corrige la pregunta focal y los polos de un conjunto en borrador (y, en una traducción,
+    los nombres de los ejes); los escenarios ya generados se mantienen (FR-020, FR-023)."""
     if scenario_set.status == ScenarioSetStatus.VALIDATED:
         raise InvalidScenarioSet(
             {"set": Message(N_("El conjunto ya está validado: no se puede modificar."))}
@@ -140,11 +149,19 @@ def edit_scenario_set(session: Session, scenario_set: ScenarioSet, data: Scenari
     for field, message in POLE_ERRORS.items():
         if not poles[field]:
             errors[field] = Message(message)
+    labels = {field: getattr(data, field).strip() for field in LABEL_ERRORS}
+    if scenario_set.translation_of_id is not None:
+        for field, message in LABEL_ERRORS.items():
+            if not labels[field]:
+                errors[field] = Message(message)
     if errors:
         raise InvalidScenarioSet(errors)
     scenario_set.focal_question = data.focal_question.strip()
     for field, value in poles.items():
         setattr(scenario_set, field, value)
+    if scenario_set.translation_of_id is not None:
+        for field, value in labels.items():
+            setattr(scenario_set, field, value)
     session.flush()
 
 
@@ -168,6 +185,21 @@ def _editable(scenario_set: ScenarioSet) -> None:
         raise InvalidScenarioSet(
             {"set": Message(N_("El conjunto ya está validado: no se puede modificar."))}
         )
+
+
+def _original_of(scenario: Scenario) -> Scenario | None:
+    """En una traducción, el escenario del original con los mismos polos."""
+    source = scenario.scenario_set.translation_of
+    if source is None:
+        return None
+    return next(
+        (
+            sc
+            for sc in source.scenarios
+            if (sc.pole_a, sc.pole_b) == (scenario.pole_a, scenario.pole_b)
+        ),
+        None,
+    )
 
 
 class ScenarioService:
@@ -244,8 +276,9 @@ class ScenarioService:
                     observable=g.observable.strip(),
                     threshold=g.threshold.strip(),
                     tracking_source=g.tracking_source.strip(),
+                    is_key=i == 0,  # por defecto, el primero de cada escenario
                 )
-                for g in p.signposts
+                for i, g in enumerate(p.signposts)
             ]
             scenario.signals = [by_id[i] for i in sorted(set(p.supporting_signal_ids))]
             scenarios.append(scenario)
@@ -272,6 +305,15 @@ class ScenarioService:
         elif plausibility and not justification:
             errors["plausibility_justification"] = Message(
                 N_("La plausibilidad necesita una justificación.")
+            )
+        elif (original := _original_of(scenario)) is not None and (
+            (original.plausibility.value if original.plausibility else "") != plausibility
+        ):
+            errors["plausibility"] = Message(
+                N_(
+                    "La plausibilidad se decide en el conjunto original: la traducción "
+                    "mantiene la misma."
+                )
             )
         if errors:
             raise InvalidScenarioSet(errors)
@@ -330,6 +372,12 @@ class ScenarioService:
                 tracking_source=tracking_source.strip(),
             )
         )
+        self._session.flush()
+
+    def set_key(self, signpost: ScenarioSignpost, key: bool) -> None:
+        """Marca o desmarca un indicador como clave (va al cuerpo del informe; FR-026)."""
+        _editable(signpost.scenario.scenario_set)
+        signpost.is_key = key
         self._session.flush()
 
     def delete_signpost(self, signpost: ScenarioSignpost) -> None:

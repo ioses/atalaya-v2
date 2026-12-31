@@ -2,7 +2,8 @@
 FR-033, SC-008).
 
 Copia lo que el informe usó tal como estaba al generarlo: señales con sus evidencias revisadas,
-drivers, ejes y polos, escenarios con supuestos e indicadores, fecha de corte, proveedor, modelo
+drivers, ejes y polos, escenarios con supuestos e indicadores (en el idioma del informe: el
+conjunto original o su traducción validada), fecha de corte, proveedor, modelo
 y esfuerzo configurados para cada propósito, modelo real de cada elemento, versiones de los
 prompts, umbrales calibrados y versión de la app. La base rechaza cualquier `UPDATE`.
 """
@@ -33,10 +34,17 @@ from atalaya.llm.prompts import (
     propose_drivers,
     propose_scenarios,
     propose_signals,
+    translate_scenarios,
 )
 from atalaya.reports.verification import rules_from
 
-SNAPSHOT_PURPOSES = (Purpose.SIGNALS, Purpose.DRIVERS, Purpose.SCENARIOS, Purpose.REPORT)
+SNAPSHOT_PURPOSES = (
+    Purpose.SIGNALS,
+    Purpose.DRIVERS,
+    Purpose.SCENARIOS,
+    Purpose.TRANSLATE,
+    Purpose.REPORT,
+)
 
 
 def _iso(value: datetime | None) -> str | None:
@@ -128,17 +136,19 @@ def build_payload(
         ],
         "scenario_set": {
             "id": s.id,
+            "language": s.language,
+            "translation_of_id": s.translation_of_id,
             "focal_question": s.focal_question,
             "horizon_year": s.horizon_year,
             "axis_a": {
                 "driver_id": s.axis_a_driver_id,
-                "name": s.axis_a.name,
+                "name": s.axis_a_name,
                 "pole_1": s.axis_a_pole_1,
                 "pole_2": s.axis_a_pole_2,
             },
             "axis_b": {
                 "driver_id": s.axis_b_driver_id,
-                "name": s.axis_b.name,
+                "name": s.axis_b_name,
                 "pole_1": s.axis_b_pole_1,
                 "pole_2": s.axis_b_pole_2,
             },
@@ -164,6 +174,7 @@ def build_payload(
                             "observable": g.observable,
                             "threshold": g.threshold,
                             "tracking_source": g.tracking_source,
+                            "key": g.is_key,
                         }
                         for g in sc.signposts
                     ],
@@ -177,6 +188,7 @@ def build_payload(
             Purpose.COMPARE.value: compare_documents.PROMPT_VERSION,
             Purpose.DRIVERS.value: propose_drivers.PROMPT_VERSION,
             Purpose.SCENARIOS.value: propose_scenarios.PROMPT_VERSION,
+            Purpose.TRANSLATE.value: translate_scenarios.PROMPT_VERSION,
             Purpose.REPORT.value: generate_report.PROMPT_VERSION,
         },
         "thresholds": {

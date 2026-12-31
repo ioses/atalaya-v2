@@ -192,6 +192,7 @@ justificar y se resuelven los puntos que el stack dejaba abiertos.
   | Señales (`propose_signals`) | `ATALAYA_LLM_MODEL_SIGNALS` | `claude-sonnet-5-5` | `ATALAYA_LLM_EFFORT_SIGNALS` | `medium` |
   | Drivers (`propose_drivers`) | `ATALAYA_LLM_MODEL_DRIVERS` | `claude-opus-5-5` | `ATALAYA_LLM_EFFORT_DRIVERS` | `medium` |
   | Escenarios (`propose_scenarios`) | `ATALAYA_LLM_MODEL_SCENARIOS` | `claude-opus-5-5` | `ATALAYA_LLM_EFFORT_SCENARIOS` | `medium` |
+  | Traducción de escenarios (`translate_scenarios`) | `ATALAYA_LLM_MODEL_TRANSLATE` | `claude-sonnet-5-5` | `ATALAYA_LLM_EFFORT_TRANSLATE` | `medium` |
   | Informe (`generate_report`) | `ATALAYA_LLM_MODEL_REPORT` | `claude-opus-5-5` | `ATALAYA_LLM_EFFORT_REPORT` | `medium` |
 
   Límite de salida (incluido el razonamiento): 16 000 tokens en todos los propósitos salvo el

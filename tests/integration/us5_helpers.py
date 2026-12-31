@@ -271,6 +271,7 @@ class ReportWorld:
                         observable=f"Observable de {name} {a}{b}",
                         threshold="Más de 3 casos al año",
                         tracking_source="Diario Oficial",
+                        is_key=True,
                     )
                 ],
             )
@@ -279,6 +280,63 @@ class ReportWorld:
         self.session.add(scenario_set)
         self.session.flush()
         return scenario_set
+
+    def make_translation(
+        self, status: ScenarioSetStatus = ScenarioSetStatus.VALIDATED, language: str = "en"
+    ) -> ScenarioSet:
+        """Traducción del conjunto validado, creada directamente en la base."""
+        validated = status == ScenarioSetStatus.VALIDATED
+        source = self.scenario_set
+        translation = ScenarioSet(
+            topic_id=self.topic.id,
+            language=language,
+            translation_of_id=source.id,
+            focal_question="How will public AI be governed until 2030?",
+            horizon_year=source.horizon_year,
+            axis_a_driver_id=source.axis_a_driver_id,
+            axis_b_driver_id=source.axis_b_driver_id,
+            axis_a_label="Regulatory pressure",
+            axis_b_label="Technological capacity",
+            axis_a_pole_1="More stringency",
+            axis_a_pole_2="Simplification",
+            axis_b_pole_1="Dependence",
+            axis_b_pole_2="Sovereignty",
+            correlation_warning=source.correlation_warning,
+            status=status,
+        )
+        translation.scenarios = [
+            Scenario(
+                pole_a=sc.pole_a,
+                pole_b=sc.pole_b,
+                name=f"World {sc.pole_a}{sc.pole_b}",
+                narrative=f"Narrative of world {sc.pole_a}{sc.pole_b}.",
+                logic=f"Logic of world {sc.pole_a}{sc.pole_b}.",
+                implications=f"Implications of world {sc.pole_a}{sc.pole_b}.",
+                plausibility=sc.plausibility,
+                plausibility_justification=f"Justification of world {sc.pole_a}{sc.pole_b}.",
+                status=ScenarioStatus.VALIDATED if validated else ScenarioStatus.DRAFT,
+                assumptions=[
+                    ScenarioAssumption(
+                        text=f"Assumption of world {sc.pole_a}{sc.pole_b}.",
+                        confidence=a.confidence,
+                    )
+                    for a in sc.assumptions
+                ],
+                signposts=[
+                    ScenarioSignpost(
+                        observable=f"Observable of world {sc.pole_a}{sc.pole_b}",
+                        threshold="More than 3 cases a year",
+                        tracking_source="Official Journal",
+                        is_key=g.is_key,
+                    )
+                    for g in sc.signposts
+                ],
+            )
+            for sc in source.scenarios
+        ]
+        self.session.add(translation)
+        self.session.flush()
+        return translation
 
     # --- consultas --------------------------------------------------------------------
 

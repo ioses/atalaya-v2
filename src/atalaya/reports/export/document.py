@@ -2,7 +2,8 @@
 `ExportDocument`, construido justo después de una verificación correcta (FR-035).
 
 Las referencias se numeran en el orden del informe; los escenarios, indicadores y la
-configuración salen de la instantánea, que es inmutable.
+configuración salen de la instantánea, que es inmutable. El cuerpo y los anexos se reparten como
+dice `atalaya.reports.length` (FR-026).
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -23,6 +25,7 @@ from atalaya.db.models import (
     Report,
     ReportSnapshot,
 )
+from atalaya.reports.length import ANNEX_SECTIONS, key_signposts
 from atalaya.reports.snapshot import source_reliability
 from atalaya.reports.verification import live_claims
 
@@ -67,6 +70,24 @@ class ExportDocument:
     def reliability_of(self, document: Document) -> str:
         """La guardada con el informe; la actual solo si el informe no la guardó."""
         return self.reliability.get(document.source_id, document.source.reliability.value)
+
+    @property
+    def body_sections(self) -> dict[ClaimSection, list[ExportClaim]]:
+        """Secciones del cuerpo (FR-026): todas salvo las que van a anexos."""
+        return {k: v for k, v in self.sections.items() if k not in ANNEX_SECTIONS}
+
+    @property
+    def methodology_claims(self) -> list[ExportClaim]:
+        return self.sections.get(ClaimSection.METHODOLOGY, [])
+
+    @property
+    def scenario_set(self) -> dict[str, Any]:
+        value = self.snapshot.get("scenario_set")
+        return value if isinstance(value, dict) else {}
+
+    @property
+    def key_signposts(self) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+        return key_signposts(self.scenario_set)
 
     @property
     def sources(self) -> list[Document]:

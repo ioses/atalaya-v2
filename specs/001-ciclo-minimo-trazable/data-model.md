@@ -243,7 +243,10 @@ discarded + evidencia nueva ──▶ discarded, new_evidence_since_decision += 
 | axis_a_pole_1, axis_a_pole_2, axis_b_pole_1, axis_b_pole_2 | text | obligatorios y no vacíos — FR-020 |
 | correlation_warning | bool | calculado — FR-021 |
 | status | enum `draft`, `validated` | |
-| model_call_id | fk model_calls | llamada que generó los cuatro escenarios |
+| model_call_id | fk model_calls | llamada que generó los cuatro escenarios (o la traducción) |
+| language | text `es`/`en` | idioma de los textos del analista; los conjuntos anteriores a 0012 son `es` |
+| translation_of_id | fk scenario_sets, nulo | en una traducción, el conjunto original (validado); como mucho una traducción por original e idioma — FR-026a |
+| axis_a_label, axis_b_label | text, nulo | nombres de los ejes en el idioma de una traducción (obligatorios en ella); el original usa el nombre de sus drivers |
 
 Regla FR-021: con S(a) y S(b) las señales de apoyo de cada eje, aviso si
 `|S(a) ∩ S(b)| > |S(a)| / 2` o `|S(a) ∩ S(b)| > |S(b)| / 2`.
@@ -267,6 +270,9 @@ Regla FR-021: con S(a) y S(b) las señales de apoyo de cada eje, aviso si
 ### scenario_signposts (Indicador de alerta temprana)
 
 - `scenario_id`, `observable`, `threshold`, `tracking_source` — los tres obligatorios (FR-024).
+- `is_key` (bool): indicador clave, va al cuerpo del informe (FR-026). Por defecto, el primero de
+  cada escenario (también en los conjuntos anteriores a la migración 0013); el analista lo cambia
+  mientras el conjunto está en borrador. Una traducción copia las marcas del original.
 
 ### scenario_signals
 
@@ -284,7 +290,7 @@ Regla FR-021: con S(a) y S(b) las señales de apoyo de cada eje, aviso si
 | cutoff_at | timestamptz | obligatorio; por defecto el momento de generar — FR-027 |
 | status | enum `draft`, `blocked`, `verified`, `exported` | ver transiciones |
 | snapshot_id | fk report_snapshots | obligatorio tras generar |
-| word_count | int | palabras de las afirmaciones no eliminadas; aviso antes de exportar si queda fuera de 800–2000 (FR-026), sin bloquear |
+| word_count | int | palabras del cuerpo: afirmaciones no eliminadas fuera de la nota metodológica, nombres de los escenarios e indicadores clave; aviso antes de exportar si queda fuera de 800–2000 (FR-026), sin bloquear |
 | dominance_warning | jsonb | `{"topic": {source, percent} \| null, "citations": {source, percent} \| null}`: fuente que supera el 60 % de los documentos del tema al generar y de las citas del informe (se recalcula en cada verificación) — FR-034 |
 | degraded_sources | jsonb | fuentes degradadas del tema al generar — FR-004 |
 | model_call_id | fk model_calls | llamada que generó el borrador |
@@ -356,7 +362,7 @@ Solo `verified` y `exported` permiten descargar exportaciones.
 |---|---|---|
 | provider | text | `anthropic` — FR-038 |
 | model | text | |
-| purpose | enum `propose_signals`, `compare_documents`, `propose_drivers`, `propose_scenarios`, `generate_report` | obligatorio; determina el modelo según la configuración por propósito (`compare_documents` usa la de señales) |
+| purpose | enum `propose_signals`, `compare_documents`, `propose_drivers`, `propose_scenarios`, `translate_scenarios`, `generate_report` | obligatorio; determina el modelo según la configuración por propósito (`compare_documents` usa la de señales) |
 | effort | text | esfuerzo enviado |
 | input_tokens, output_tokens | int | `NULL` si la llamada falló antes de respuesta |
 | estimated_cost_usd | numeric(10,4) | `NULL` si el modelo no está en la tabla de precios |

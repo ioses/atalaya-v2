@@ -149,6 +149,8 @@ def show_topic(request: Request, topic_id: int, session: SessionDep) -> HTMLResp
                 .where(
                     ScenarioSet.topic_id == topic.id,
                     ScenarioSet.status == ScenarioSetStatus.VALIDATED,
+                    # Las traducciones se eligen solas según el idioma del informe (T087).
+                    ScenarioSet.translation_of_id.is_(None),
                 )
                 .order_by(ScenarioSet.id)
             ).all(),

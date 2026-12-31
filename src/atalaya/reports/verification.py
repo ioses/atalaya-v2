@@ -25,6 +25,7 @@ from atalaya.db.models import (
     DocumentSegment,
     DocumentTopic,
     Report,
+    ReportSnapshot,
     ReportStatus,
     Signal,
     SignalEvidence,
@@ -32,6 +33,7 @@ from atalaya.db.models import (
     Source,
     VerificationRun,
 )
+from atalaya.reports.length import body_word_count
 from atalaya.reports.verifier import (
     CitationFacts,
     ClaimFacts,
@@ -187,7 +189,8 @@ def verify_report(session: Session, report: Report, settings: Settings) -> list[
         )
     )
     report.status = ReportStatus.BLOCKED if failures else ReportStatus.VERIFIED
-    report.word_count = sum(len(c.text.split()) for c in claims)
+    snapshot = session.get(ReportSnapshot, report.snapshot_id) if report.snapshot_id else None
+    report.word_count = body_word_count(claims, snapshot.payload if snapshot else {})
     report.dominance_warning = {
         **(report.dominance_warning or {}),
         "citations": _citation_dominance(session, claims),

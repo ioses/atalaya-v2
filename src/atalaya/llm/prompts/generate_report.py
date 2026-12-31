@@ -18,7 +18,8 @@ from atalaya.llm.prompts.propose_drivers import render_signal
 from atalaya.llm.prompts.propose_scenarios import render_driver
 from atalaya.llm.untrusted import UNTRUSTED_NOTICE as DOCUMENTS_NOTICE
 
-PROMPT_VERSION = "generate_report/1"
+# /2: los ejes llevan su nombre en el idioma del conjunto (T087).
+PROMPT_VERSION = "generate_report/2"
 
 LANGUAGE_NAMES = {"es": "español", "en": "inglés"}
 PLAUSIBILITY = {"low": "baja", "medium": "media", "high": "alta"}
@@ -125,9 +126,11 @@ def build_user(
         "",
         f"Pregunta focal: {escape(s.focal_question, quote=False)}",
         f"Horizonte: {s.horizon_year}",
-        f"Eje A: polo 1 «{escape(s.axis_a_pole_1, quote=False)}», "
+        f"Eje A «{escape(s.axis_a_name, quote=False)}»: "
+        f"polo 1 «{escape(s.axis_a_pole_1, quote=False)}», "
         f"polo 2 «{escape(s.axis_a_pole_2, quote=False)}»",
-        f"Eje B: polo 1 «{escape(s.axis_b_pole_1, quote=False)}», "
+        f"Eje B «{escape(s.axis_b_name, quote=False)}»: "
+        f"polo 1 «{escape(s.axis_b_pole_1, quote=False)}», "
         f"polo 2 «{escape(s.axis_b_pole_2, quote=False)}»",
         "",
         f"Drivers validados: {len(drivers)}",

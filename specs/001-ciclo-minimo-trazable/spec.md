@@ -223,7 +223,7 @@ completarlos y comprobar que el sistema impide guardarlos si falta algún elemen
 
 ### User Story 5 - Generar un informe breve y trazable (Priority: P3)
 
-El analista genera un informe de 2 a 4 páginas, en español o en inglés, con resumen ejecutivo,
+El analista genera un informe con un cuerpo de 2 a 4 páginas y anexos, en español o en inglés, con resumen ejecutivo,
 situación actual, señales clave, drivers, escenarios, implicaciones, indicadores que vigilar,
 nota metodológica y fuentes. El informe declara su fecha de corte de la evidencia. Toda
 afirmación factual o de tendencia cita su evidencia con un enlace que funciona y con la cita
@@ -430,9 +430,20 @@ y consultar la instantánea del informe.
 **Informes y verificación**
 
 - **FR-026**: El analista MUST poder generar un informe breve, en español o en inglés, con las
-  secciones de la Historia 5. La extensión objetivo es de 2 a 4 páginas (de 800 a 2000
-  palabras): si el informe queda fuera de ese rango, el sistema MUST avisar antes de exportar,
-  sin impedir la exportación.
+  secciones de la Historia 5. El informe tiene un cuerpo y anexos. El cuerpo lleva las
+  secciones con sus afirmaciones, la matriz 2×2 con una línea por escenario (nombre y
+  plausibilidad) y los indicadores clave (los que marca el analista; por defecto, el primero
+  de cada escenario). Los anexos llevan las
+  narrativas completas con supuestos y justificaciones, todos los indicadores, la nota
+  metodológica, las fuentes y las notas con citas. La extensión objetivo del cuerpo es de 2 a
+  4 páginas (de 800 a 2000 palabras): si el cuerpo queda fuera de ese rango, el sistema MUST
+  avisar antes de exportar, sin impedir la exportación. Los anexos no cuentan para la
+  extensión.
+- **FR-026a**: Un informe en un idioma distinto del de su conjunto de escenarios MUST usar una
+  traducción validada de ese conjunto. El sistema MAY proponer la traducción como borrador
+  (mismos ejes, polos, señales de apoyo, plausibilidades y confianzas que el original); el
+  analista la revisa, puede editar sus textos y la valida. Sin traducción validada, el informe
+  MUST bloquearse antes de llamar al modelo, con un mensaje que diga qué falta.
 - **FR-027**: Cada informe MUST declarar su fecha de corte de la evidencia, elegida por el
   analista o, por defecto, el momento de la generación; solo puede apoyarse en documentos
   recogidos en esa fecha o antes.
@@ -557,6 +568,12 @@ y consultar la instantánea del informe.
   solas.
 - **SC-016**: El 100 % de las fuentes con 3 recogidas seguidas fallidas aparecen como
   degradadas en su tema y en la nota metodológica de los informes de ese tema.
+- **SC-017**: El cuerpo de cada informe exportado ocupa de 2 a 4 páginas, o el analista vio el
+  aviso de extensión antes de exportarlo; el 100 % de las narrativas completas, los
+  indicadores no clave, la nota metodológica, las fuentes y las notas con citas aparecen en
+  los anexos y no en el cuerpo.
+- **SC-018**: 0 informes en un idioma distinto del de su conjunto de escenarios se generan sin
+  una traducción validada de ese conjunto.
 
 ## Assumptions
 

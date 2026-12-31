@@ -158,3 +158,47 @@ class ClaimDraft(StructuredOutput):
 
 class ReportDraft(StructuredOutput):
     claims: list[ClaimDraft] = Field(min_length=1)
+
+
+# --- Traducción de un conjunto validado (T087; contracts/llm-outputs.md §6) ----------------
+
+
+class SignpostTranslation(StructuredOutput):
+    observable: str = Field(min_length=1)
+    threshold: str = Field(min_length=1)
+    tracking_source: str = Field(min_length=1)
+
+
+class ScenarioTranslation(StructuredOutput):
+    """Un escenario traducido. Sin plausibilidad ni confianzas: se copian del original.
+
+    Supuestos e indicadores van en el mismo orden y en el mismo número que en el original; el
+    sistema lo comprueba al guardar."""
+
+    pole_a: Literal[1, 2]
+    pole_b: Literal[1, 2]
+    name: str = Field(min_length=1, max_length=200)
+    narrative: str = Field(min_length=1)
+    logic: str = Field(min_length=1)
+    implications: str
+    plausibility_justification: str = Field(min_length=1)
+    assumptions: list[str] = Field(min_length=1)
+    signposts: list[SignpostTranslation] = Field(min_length=1)
+
+
+class ScenarioSetTranslation(StructuredOutput):
+    focal_question: str = Field(min_length=1)
+    axis_a_name: str = Field(min_length=1, max_length=200)
+    axis_b_name: str = Field(min_length=1, max_length=200)
+    axis_a_pole_1: str = Field(min_length=1)
+    axis_a_pole_2: str = Field(min_length=1)
+    axis_b_pole_1: str = Field(min_length=1)
+    axis_b_pole_2: str = Field(min_length=1)
+    scenarios: list[ScenarioTranslation] = Field(min_length=4, max_length=4)
+
+    @model_validator(mode="after")
+    def _four_combinations(self) -> ScenarioSetTranslation:
+        combos = {(s.pole_a, s.pole_b) for s in self.scenarios}
+        if combos != {(1, 1), (1, 2), (2, 1), (2, 2)}:
+            raise ValueError("las cuatro combinaciones de polos deben aparecer una vez cada una")
+        return self

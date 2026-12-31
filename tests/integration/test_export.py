@@ -27,6 +27,7 @@ from atalaya.db.models import (
     ReportSnapshot,
     ReportSnapshotAddendum,
     ReportStatus,
+    ScenarioSignpost,
 )
 from atalaya.reports.snapshot import source_reliability
 from tests.conftest import AnthropicMock
@@ -292,6 +293,7 @@ def test_el_texto_del_sistema_sale_en_el_idioma_del_informe(
     """Títulos, marcas y nota metodológica salen en inglés en un informe en inglés, aunque la
     interfaz esté en español (T087)."""
     w = ReportWorld(db_session)
+    w.make_translation()
     english = [
         claim("summary", "Brussels unveiled the regulation.", "fact", [[sid(w.d1, 1)]]),
         claim("drivers", "Regulatory pressure dominates.", "judgment", confidence="high"),
@@ -300,7 +302,7 @@ def test_el_texto_del_sistema_sale_en_el_idioma_del_informe(
     md = client.get(f"/reports/{report.id}/export.md").text
     for expected in (
         "## Executive summary",
-        "## Methodological note",
+        "## C. Methodological note",
         "## Signposts to watch",
         "**Judgment (high confidence):**",
         "Evidence cut-off date",
@@ -311,3 +313,171 @@ def test_el_texto_del_sistema_sale_en_el_idioma_del_informe(
         assert expected in md, expected
     for spanish in ("Resumen ejecutivo", "Nota metodológica", "Juicio", "Fecha de corte"):
         assert spanish not in md, spanish
+
+
+# --- Cuerpo y anexos (FR-026) ---------------------------------------------------------------
+
+
+def test_el_cuerpo_lleva_la_matriz_y_los_indicadores_clave_y_lo_demas_va_a_anexos(
+    app: FastAPI,
+    client: TestClient,
+    db_session: Session,
+    csrf_token: str,
+    anthropic_mock: AnthropicMock,
+) -> None:
+    """Cuerpo: secciones con sus afirmaciones, la matriz 2×2 con una línea por escenario y el
+    primer indicador de cada escenario. Anexos: narrativas completas, todos los indicadores,
+    nota metodológica, fuentes y notas con citas. En el PDF los anexos empiezan en página nueva."""
+    w = ReportWorld(db_session)
+    first = w.scenario_set.scenarios[0]
+    first.signposts.append(
+        ScenarioSignpost(
+            observable="Segundo observable de Mundo 11",
+            threshold="Dos casos",
+            tracking_source="Boletín",
+        )
+    )
+    db_session.flush()
+    claims = [
+        *good_claims(w),
+        claim(
+            "methodology",
+            "La muestra de fuentes es pequeña y sesga el análisis.",
+            "judgment",
+            confidence="high",
+        ),
+    ]
+    report = generated(app, client, w, csrf_token, anthropic_mock, claims)
+    assert report.status == ReportStatus.VERIFIED
+
+    md = client.get(f"/reports/{report.id}/export.md").text
+    body, annexes = md.split("\n# Anexos\n")
+    for expected in (
+        "Bruselas presentó el reglamento.",
+        "| B1 · Dependencia | Mundo 11 · plausibilidad media | Mundo 21 · plausibilidad media |",
+        "Observable de Mundo 11",
+        "Observable de Mundo 22",
+    ):
+        assert expected in body, expected
+    for annexed in (
+        "Narrativa del escenario Mundo 11.",
+        "Justificación de Mundo 21.",
+        "Supuesto de Mundo 12.",
+        "Segundo observable de Mundo 11",
+        "Método: escenarios 2×2",
+        "La muestra de fuentes es pequeña y sesga el análisis.",
+        w.d1.url,
+        "[^1]:",
+    ):
+        assert annexed not in body, annexed
+        assert annexed in annexes, annexed
+    for heading in (
+        "## A. Escenarios completos",
+        "## B. Todos los indicadores",
+        "## C. Nota metodológica",
+        "## D. Fuentes",
+        "## E. Notas con citas",
+    ):
+        assert heading in annexes, heading
+    assert "\n\n\n" not in md
+
+    pdf = client.get(f"/reports/{report.id}/export.pdf")
+    pages = [_flat(p.extract_text() or "") for p in PdfReader(io.BytesIO(pdf.content)).pages]
+    start = next(i for i, p in enumerate(pages) if p.startswith(_flat("Anexos")))
+    body_pdf, annexes_pdf = "".join(pages[:start]), "".join(pages[start:])
+    assert _flat("Bruselas presentó el reglamento.") in body_pdf
+    assert _flat("Observable de Mundo 22") in body_pdf
+    assert _flat("Narrativa del escenario Mundo 11.") not in body_pdf
+    assert _flat("Narrativa del escenario Mundo 11.") in annexes_pdf
+    assert _flat("Segundo observable de Mundo 11") in annexes_pdf
+
+
+def test_el_aviso_de_extension_mide_el_cuerpo(
+    app: FastAPI,
+    client: TestClient,
+    db_session: Session,
+    csrf_token: str,
+    anthropic_mock: AnthropicMock,
+) -> None:
+    """Una nota metodológica larga (anexo) no cuenta para la extensión."""
+    w = ReportWorld(db_session)
+    short = generated(app, client, w, csrf_token, anthropic_mock)
+    long_note = claim(
+        "methodology", " ".join(["palabra"] * 3000) + ".", "judgment", confidence="low"
+    )
+    with_note = generated(app, client, w, csrf_token, anthropic_mock, [*good_claims(w), long_note])
+    assert with_note.word_count == short.word_count < 800
+
+
+def test_los_indicadores_del_cuerpo_son_los_marcados_como_clave(
+    app: FastAPI,
+    client: TestClient,
+    db_session: Session,
+    csrf_token: str,
+    anthropic_mock: AnthropicMock,
+) -> None:
+    w = ReportWorld(db_session)
+    first = w.scenario_set.scenarios[0]
+    first.signposts[0].is_key = False
+    first.signposts.append(
+        ScenarioSignpost(
+            observable="Segundo observable de Mundo 11",
+            threshold="Dos casos",
+            tracking_source="Boletín",
+            is_key=True,
+        )
+    )
+    db_session.flush()
+    report = generated(app, client, w, csrf_token, anthropic_mock)
+    snapshot = db_session.get(ReportSnapshot, report.snapshot_id)
+    assert snapshot is not None
+    keys = [g["key"] for g in snapshot.payload["scenario_set"]["scenarios"][0]["signposts"]]
+    assert keys == [False, True]
+
+    body, annexes = client.get(f"/reports/{report.id}/export.md").text.split("\n# Anexos\n")
+    assert "Segundo observable de Mundo 11" in body
+    assert "Observable de Mundo 11" not in body
+    assert "Observable de Mundo 11" in annexes  # todos los indicadores, en el anexo B
+
+
+def test_un_cuerpo_de_2000_palabras_cabe_en_4_paginas_con_letra_de_10_5_pt(
+    app: FastAPI,
+    client: TestClient,
+    db_session: Session,
+    csrf_token: str,
+    anthropic_mock: AnthropicMock,
+) -> None:
+    """Como un informe real: unas 50 afirmaciones de 35–40 palabras repartidas por las secciones,
+    con notas, la matriz 2×2 y los indicadores clave."""
+    w = ReportWorld(db_session)
+    sentence = (
+        "La administración amplía el registro de sistemas de alto riesgo mientras varios "
+        "gobiernos piden más tiempo, lo que mantiene abierta la incertidumbre sobre el "
+        "calendario de aplicación y sobre la capacidad real de supervisión pública"
+    )
+    sections = ["summary", "current_situation", "key_signals", "drivers", "implications"]
+    padding = [
+        claim(
+            sections[i % len(sections)],
+            f"{sentence} ({i}).",
+            "fact",
+            [[sid(w.d1, 1)]],
+        )
+        for i in range(52)
+    ]
+    report = generated(app, client, w, csrf_token, anthropic_mock, [*good_claims(w), *padding])
+    assert 1950 <= report.word_count <= 2100, report.word_count
+
+    html = client.get(f"/reports/{report.id}/export.pdf")
+    pages = [_flat(p.extract_text() or "") for p in PdfReader(io.BytesIO(html.content)).pages]
+    start = next(i for i, p in enumerate(pages) if p.startswith(_flat("Anexos")))
+    assert start <= 4, f"cuerpo de {start} páginas"
+
+    from atalaya.reports.export.document import build
+    from atalaya.reports.export.pdf import render_print_html
+
+    db_session.expire_all()
+    fresh = db_session.get(Report, report.id)
+    assert fresh is not None
+    css = render_print_html(build(db_session, fresh))
+    assert re.search(r"body \{[^}]*font-size: 10\.5pt", css)

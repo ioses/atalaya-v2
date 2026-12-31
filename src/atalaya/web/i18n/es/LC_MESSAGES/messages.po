@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Atalaya VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 19:02+0000\n"
+"POT-Creation-Date: 2026-12-30 20:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -24,7 +24,7 @@ msgstr ""
 msgid "No hay señales aceptadas en este tema: acepta alguna primero."
 msgstr "No hay señales aceptadas en este tema: acepta alguna primero."
 
-#: src/atalaya/analysis/drivers.py:133 src/atalaya/analysis/scenarios.py:262
+#: src/atalaya/analysis/drivers.py:133 src/atalaya/analysis/scenarios.py:295
 #: src/atalaya/topics/service.py:99 src/atalaya/topics/service.py:223
 msgid "El nombre es obligatorio."
 msgstr "El nombre es obligatorio."
@@ -69,8 +69,8 @@ msgstr "Falta el primer polo del eje B."
 msgid "Falta el segundo polo del eje B."
 msgstr "Falta el segundo polo del eje B."
 
-#: src/atalaya/analysis/scenarios.py:74 src/atalaya/analysis/scenarios.py:138
-#: src/atalaya/analysis/scenarios.py:351
+#: src/atalaya/analysis/scenarios.py:74 src/atalaya/analysis/scenarios.py:147
+#: src/atalaya/analysis/scenarios.py:399
 msgid "La pregunta focal es obligatoria."
 msgstr "La pregunta focal es obligatoria."
 
@@ -90,81 +90,155 @@ msgstr "El eje B debe ser un driver validado de este tema."
 msgid "Elige dos drivers distintos."
 msgstr "Elige dos drivers distintos."
 
-#: src/atalaya/analysis/scenarios.py:134 src/atalaya/analysis/scenarios.py:169
+#: src/atalaya/analysis/scenarios.py:133
+msgid "Falta el nombre del eje A."
+msgstr "Falta el nombre del eje A."
+
+#: src/atalaya/analysis/scenarios.py:134
+msgid "Falta el nombre del eje B."
+msgstr "Falta el nombre del eje B."
+
+#: src/atalaya/analysis/scenarios.py:143 src/atalaya/analysis/scenarios.py:186
 msgid "El conjunto ya está validado: no se puede modificar."
 msgstr "El conjunto ya está validado: no se puede modificar."
 
-#: src/atalaya/analysis/scenarios.py:186
+#: src/atalaya/analysis/scenarios.py:218
 msgid "Este conjunto ya tiene sus cuatro escenarios."
 msgstr "Este conjunto ya tiene sus cuatro escenarios."
 
-#: src/atalaya/analysis/scenarios.py:263
+#: src/atalaya/analysis/scenarios.py:296
 msgid "La narrativa es obligatoria."
 msgstr "La narrativa es obligatoria."
 
-#: src/atalaya/analysis/scenarios.py:264
+#: src/atalaya/analysis/scenarios.py:297
 msgid "La lógica es obligatoria."
 msgstr "La lógica es obligatoria."
 
-#: src/atalaya/analysis/scenarios.py:271
+#: src/atalaya/analysis/scenarios.py:304
 msgid "Elige una plausibilidad: baja, media o alta."
 msgstr "Elige una plausibilidad: baja, media o alta."
 
-#: src/atalaya/analysis/scenarios.py:274
+#: src/atalaya/analysis/scenarios.py:307
 msgid "La plausibilidad necesita una justificación."
 msgstr "La plausibilidad necesita una justificación."
 
-#: src/atalaya/analysis/scenarios.py:290
+#: src/atalaya/analysis/scenarios.py:314
+msgid ""
+"La plausibilidad se decide en el conjunto original: la traducción "
+"mantiene la misma."
+msgstr ""
+"La plausibilidad se decide en el conjunto original: la traducción "
+"mantiene la misma."
+
+#: src/atalaya/analysis/scenarios.py:332
 msgid "El supuesto necesita un texto."
 msgstr "El supuesto necesita un texto."
 
-#: src/atalaya/analysis/scenarios.py:293
+#: src/atalaya/analysis/scenarios.py:335
 msgid "Elige la confianza del supuesto: baja, media o alta."
 msgstr "Elige la confianza del supuesto: baja, media o alta."
 
-#: src/atalaya/analysis/scenarios.py:307
+#: src/atalaya/analysis/scenarios.py:349
 msgid "Un escenario necesita al menos un supuesto."
 msgstr "Un escenario necesita al menos un supuesto."
 
-#: src/atalaya/analysis/scenarios.py:318
+#: src/atalaya/analysis/scenarios.py:360
 msgid "Indica qué se observa."
 msgstr "Indica qué se observa."
 
-#: src/atalaya/analysis/scenarios.py:319
+#: src/atalaya/analysis/scenarios.py:361
 msgid "Indica el umbral."
 msgstr "Indica el umbral."
 
-#: src/atalaya/analysis/scenarios.py:320
+#: src/atalaya/analysis/scenarios.py:362
 msgid "Indica dónde se sigue."
 msgstr "Indica dónde se sigue."
 
-#: src/atalaya/analysis/scenarios.py:340
+#: src/atalaya/analysis/scenarios.py:388
 msgid "Un escenario necesita al menos un indicador."
 msgstr "Un escenario necesita al menos un indicador."
 
-#: src/atalaya/analysis/scenarios.py:353
+#: src/atalaya/analysis/scenarios.py:401
 msgid "Genera primero los cuatro escenarios."
 msgstr "Genera primero los cuatro escenarios."
 
-#: src/atalaya/analysis/scenarios.py:375
+#: src/atalaya/analysis/scenarios.py:423
 #, python-format
 msgid "«%(name)s»: faltan el nombre, la narrativa o la lógica."
 msgstr "«%(name)s»: faltan el nombre, la narrativa o la lógica."
 
-#: src/atalaya/analysis/scenarios.py:376
+#: src/atalaya/analysis/scenarios.py:424
 #, python-format
 msgid "«%(name)s»: falta al menos un supuesto."
 msgstr "«%(name)s»: falta al menos un supuesto."
 
-#: src/atalaya/analysis/scenarios.py:377
+#: src/atalaya/analysis/scenarios.py:425
 #, python-format
 msgid "«%(name)s»: falta al menos un indicador de alerta temprana."
 msgstr "«%(name)s»: falta al menos un indicador de alerta temprana."
 
-#: src/atalaya/analysis/scenarios.py:378
+#: src/atalaya/analysis/scenarios.py:426
 #, python-format
 msgid "«%(name)s»: falta la plausibilidad con su justificación."
 msgstr "«%(name)s»: falta la plausibilidad con su justificación."
+
+#: src/atalaya/analysis/translations.py:51
+msgid "Elige el idioma de la traducción: español o inglés."
+msgstr "Elige el idioma de la traducción: español o inglés."
+
+#: src/atalaya/analysis/translations.py:53
+msgid "Una traducción no se vuelve a traducir: traduce el conjunto original."
+msgstr "Una traducción no se vuelve a traducir: traduce el conjunto original."
+
+#: src/atalaya/analysis/translations.py:55
+msgid "Solo se traduce un conjunto validado."
+msgstr "Solo se traduce un conjunto validado."
+
+#: src/atalaya/analysis/translations.py:57
+msgid "El conjunto ya está en ese idioma."
+msgstr "El conjunto ya está en ese idioma."
+
+#: src/atalaya/analysis/translations.py:59
+msgid "Este conjunto ya tiene una traducción a ese idioma."
+msgstr "Este conjunto ya tiene una traducción a ese idioma."
+
+#: src/atalaya/analysis/translations.py:170
+#, python-format
+msgid ""
+"Un informe en español necesita una traducción validada del conjunto "
+"«%(set)s». Tradúcelo desde la página del conjunto, revisa la traducción y"
+" valídala."
+msgstr ""
+"Un informe en español necesita una traducción validada del conjunto "
+"«%(set)s». Tradúcelo desde la página del conjunto, revisa la traducción y"
+" valídala."
+
+#: src/atalaya/analysis/translations.py:174
+#, python-format
+msgid ""
+"Un informe en inglés necesita una traducción validada del conjunto "
+"«%(set)s». Tradúcelo desde la página del conjunto, revisa la traducción y"
+" valídala."
+msgstr ""
+"Un informe en inglés necesita una traducción validada del conjunto "
+"«%(set)s». Tradúcelo desde la página del conjunto, revisa la traducción y"
+" valídala."
+
+#: src/atalaya/analysis/translations.py:180
+msgid ""
+"La traducción al español de este conjunto está en borrador: revísala y "
+"valídala antes de generar el informe."
+msgstr ""
+"La traducción al español de este conjunto está en borrador: revísala y "
+"valídala antes de generar el informe."
+
+#: src/atalaya/analysis/translations.py:184
+msgid ""
+"La traducción al inglés de este conjunto está en borrador: revísala y "
+"valídala antes de generar el informe."
+msgstr ""
+"La traducción al inglés de este conjunto está en borrador: revísala y "
+"valídala antes de generar el informe."
 
 #: src/atalaya/reports/editing.py:75
 msgid "Elige la sección de la afirmación."
@@ -190,19 +264,19 @@ msgstr "Un juicio necesita su nivel de confianza: baja, media o alta."
 msgid "Esta afirmación ya se eliminó."
 msgstr "Esta afirmación ya se eliminó."
 
-#: src/atalaya/reports/generator.py:129
+#: src/atalaya/reports/generator.py:132
 msgid "Elige el idioma del informe: español o inglés."
 msgstr "Elige el idioma del informe: español o inglés."
 
-#: src/atalaya/reports/generator.py:138
+#: src/atalaya/reports/generator.py:141
 msgid "Elige un conjunto de escenarios validado de este tema."
 msgstr "Elige un conjunto de escenarios validado de este tema."
 
-#: src/atalaya/reports/generator.py:142
+#: src/atalaya/reports/generator.py:145
 msgid "La fecha de corte no es válida."
 msgstr "La fecha de corte no es válida."
 
-#: src/atalaya/reports/generator.py:151
+#: src/atalaya/reports/generator.py:159
 msgid ""
 "No hay evidencia revisada recogida en la fecha de corte o antes: no se "
 "genera el informe."
@@ -369,9 +443,9 @@ msgstr "Escenarios"
 #: src/atalaya/web/templates/reports/detail.html:2
 #: src/atalaya/web/templates/reports/detail.html:5
 #: src/atalaya/web/templates/reports/document.html:4
-#: src/atalaya/web/templates/reports/export.md:8
-#: src/atalaya/web/templates/reports/print.html:8
-#: src/atalaya/web/templates/reports/print.html:29
+#: src/atalaya/web/templates/reports/export.md:11
+#: src/atalaya/web/templates/reports/print.html:14
+#: src/atalaya/web/templates/reports/print.html:39
 #: src/atalaya/web/templates/reports/snapshot.html:6
 msgid "Informe"
 msgstr "Informe"
@@ -399,7 +473,7 @@ msgstr "Cortada por límite de tokens"
 msgid "No se ha podido generar el informe: %(error)s. No se ha guardado nada."
 msgstr "No se ha podido generar el informe: %(error)s. No se ha guardado nada."
 
-#: src/atalaya/web/routes/scenarios.py:145
+#: src/atalaya/web/routes/scenarios.py:148
 #, python-format
 msgid ""
 "No se han podido generar los escenarios: %(error)s. No se ha guardado "
@@ -407,6 +481,11 @@ msgid ""
 msgstr ""
 "No se han podido generar los escenarios: %(error)s. No se ha guardado "
 "nada."
+
+#: src/atalaya/web/routes/scenarios.py:173
+#, python-format
+msgid "No se ha podido traducir el conjunto: %(error)s. No se ha guardado nada."
+msgstr "No se ha podido traducir el conjunto: %(error)s. No se ha guardado nada."
 
 #: src/atalaya/web/templates/_macros.html:9
 #: src/atalaya/web/templates/sources/form.html:50
@@ -440,8 +519,8 @@ msgstr "F · No se puede juzgar"
 
 #: src/atalaya/web/templates/_macros.html:20
 #: src/atalaya/web/templates/collection/documents.html:24
-#: src/atalaya/web/templates/reports/export.md:58
-#: src/atalaya/web/templates/reports/print.html:71
+#: src/atalaya/web/templates/reports/export.md:79
+#: src/atalaya/web/templates/reports/print.html:92
 #: src/atalaya/web/templates/signals/detail.html:57
 msgid "desconocida"
 msgstr "desconocida"
@@ -469,8 +548,6 @@ msgid "Temas"
 msgstr "Temas"
 
 #: src/atalaya/web/templates/base.html:15
-#: src/atalaya/web/templates/reports/export.md:56
-#: src/atalaya/web/templates/reports/print.html:68
 #: src/atalaya/web/templates/sources/list.html:3
 #: src/atalaya/web/templates/sources/list.html:5
 #: src/atalaya/web/templates/topics/detail.html:41
@@ -486,8 +563,9 @@ msgstr "Uso de modelos"
 
 #: src/atalaya/web/templates/base.html:20
 #: src/atalaya/web/templates/collection/documents.html:14
-#: src/atalaya/web/templates/reports/export.md:10
-#: src/atalaya/web/templates/reports/print.html:30
+#: src/atalaya/web/templates/reports/export.md:13
+#: src/atalaya/web/templates/reports/print.html:40
+#: src/atalaya/web/templates/scenarios/set.html:8
 #: src/atalaya/web/templates/sources/list.html:13
 #: src/atalaya/web/templates/topics/detail.html:47
 msgid "Idioma"
@@ -675,7 +753,7 @@ msgid "Propuesto"
 msgstr "Propuesto"
 
 #: src/atalaya/web/templates/drivers/_driver.html:2
-#: src/atalaya/web/templates/scenarios/set.html:6
+#: src/atalaya/web/templates/scenarios/set.html:8
 msgid "Validado"
 msgstr "Validado"
 
@@ -707,7 +785,7 @@ msgid "Editar"
 msgstr "Editar"
 
 #: src/atalaya/web/templates/drivers/_driver.html:17
-#: src/atalaya/web/templates/scenarios/_scenario.html:43
+#: src/atalaya/web/templates/scenarios/_scenario.html:49
 #: src/atalaya/web/templates/sources/form.html:10
 #: src/atalaya/web/templates/sources/list.html:11
 #: src/atalaya/web/templates/topics/detail.html:45
@@ -737,8 +815,8 @@ msgid "Justificación de la incertidumbre"
 msgstr "Justificación de la incertidumbre"
 
 #: src/atalaya/web/templates/drivers/_driver.html:29
-#: src/atalaya/web/templates/scenarios/_scenario.html:59
-#: src/atalaya/web/templates/scenarios/set.html:28
+#: src/atalaya/web/templates/scenarios/_scenario.html:65
+#: src/atalaya/web/templates/scenarios/set.html:38
 #: src/atalaya/web/templates/sources/form.html:62
 #: src/atalaya/web/templates/topics/form.html:58
 msgid "Guardar"
@@ -783,9 +861,9 @@ msgstr "Valida al menos dos drivers para elegir los ejes."
 
 #: src/atalaya/web/templates/drivers/list.html:28
 #: src/atalaya/web/templates/reports/_body.html:36
-#: src/atalaya/web/templates/reports/export.md:16
-#: src/atalaya/web/templates/reports/print.html:35
-#: src/atalaya/web/templates/scenarios/set.html:23
+#: src/atalaya/web/templates/reports/export.md:19
+#: src/atalaya/web/templates/reports/print.html:45
+#: src/atalaya/web/templates/scenarios/set.html:29
 msgid "Pregunta focal"
 msgstr "Pregunta focal"
 
@@ -794,25 +872,25 @@ msgid "Horizonte (año)"
 msgstr "Horizonte (año)"
 
 #: src/atalaya/web/templates/drivers/list.html:32
-#: src/atalaya/web/templates/reports/export.md:24
-#: src/atalaya/web/templates/reports/print.html:44
+#: src/atalaya/web/templates/reports/export.md:27
+#: src/atalaya/web/templates/reports/print.html:54
 #: src/atalaya/web/templates/reports/snapshot.html:46
-#: src/atalaya/web/templates/scenarios/set.html:24
-#: src/atalaya/web/templates/scenarios/set.html:25
+#: src/atalaya/web/templates/scenarios/set.html:34
+#: src/atalaya/web/templates/scenarios/set.html:35
 msgid "Eje A"
 msgstr "Eje A"
 
 #: src/atalaya/web/templates/drivers/list.html:32
-#: src/atalaya/web/templates/reports/export.md:24
-#: src/atalaya/web/templates/reports/print.html:44
+#: src/atalaya/web/templates/reports/export.md:27
+#: src/atalaya/web/templates/reports/print.html:54
 #: src/atalaya/web/templates/reports/snapshot.html:46
-#: src/atalaya/web/templates/scenarios/set.html:26
-#: src/atalaya/web/templates/scenarios/set.html:27
+#: src/atalaya/web/templates/scenarios/set.html:36
+#: src/atalaya/web/templates/scenarios/set.html:37
 msgid "Eje B"
 msgstr "Eje B"
 
 #: src/atalaya/web/templates/drivers/list.html:35
-#: src/atalaya/web/templates/scenarios/set.html:11
+#: src/atalaya/web/templates/scenarios/set.html:17
 msgid "Incertidumbre crítica"
 msgstr "Incertidumbre crítica"
 
@@ -822,16 +900,16 @@ msgid "impacto %(i)s, incertidumbre %(u)s"
 msgstr "impacto %(i)s, incertidumbre %(u)s"
 
 #: src/atalaya/web/templates/drivers/list.html:44
-#: src/atalaya/web/templates/scenarios/set.html:11
-#: src/atalaya/web/templates/scenarios/set.html:24
-#: src/atalaya/web/templates/scenarios/set.html:26
+#: src/atalaya/web/templates/scenarios/set.html:17
+#: src/atalaya/web/templates/scenarios/set.html:34
+#: src/atalaya/web/templates/scenarios/set.html:36
 msgid "Polo 1"
 msgstr "Polo 1"
 
 #: src/atalaya/web/templates/drivers/list.html:46
-#: src/atalaya/web/templates/scenarios/set.html:11
-#: src/atalaya/web/templates/scenarios/set.html:25
-#: src/atalaya/web/templates/scenarios/set.html:27
+#: src/atalaya/web/templates/scenarios/set.html:17
+#: src/atalaya/web/templates/scenarios/set.html:35
+#: src/atalaya/web/templates/scenarios/set.html:37
 msgid "Polo 2"
 msgstr "Polo 2"
 
@@ -901,24 +979,24 @@ msgid "Exportar"
 msgstr "Exportar"
 
 #: src/atalaya/web/templates/reports/_body.html:36
-#: src/atalaya/web/templates/reports/export.md:16
-#: src/atalaya/web/templates/reports/print.html:35
+#: src/atalaya/web/templates/reports/export.md:19
+#: src/atalaya/web/templates/reports/print.html:45
 #: src/atalaya/web/templates/reports/snapshot.html:45
 msgid "horizonte"
 msgstr "horizonte"
 
 #: src/atalaya/web/templates/reports/_body.html:39
-#: src/atalaya/web/templates/reports/export.md:33
-#: src/atalaya/web/templates/reports/print.html:49
+#: src/atalaya/web/templates/reports/export.md:57
+#: src/atalaya/web/templates/reports/print.html:76
 #: src/atalaya/web/templates/reports/snapshot.html:48
 #: src/atalaya/web/templates/scenarios/_scenario.html:11
-#: src/atalaya/web/templates/scenarios/_scenario.html:50
+#: src/atalaya/web/templates/scenarios/_scenario.html:56
 msgid "Plausibilidad"
 msgstr "Plausibilidad"
 
 #: src/atalaya/web/templates/reports/_body.html:51
 #: src/atalaya/web/templates/reports/export.md:6
-#: src/atalaya/web/templates/reports/print.html:62
+#: src/atalaya/web/templates/reports/print.html:5
 msgid "(analista)"
 msgstr "(analista)"
 
@@ -994,7 +1072,7 @@ msgstr "Señales clave"
 
 #: src/atalaya/web/templates/reports/_labels.html:9
 #: src/atalaya/web/templates/scenarios/_scenario.html:10
-#: src/atalaya/web/templates/scenarios/_scenario.html:49
+#: src/atalaya/web/templates/scenarios/_scenario.html:55
 msgid "Implicaciones"
 msgstr "Implicaciones"
 
@@ -1012,13 +1090,13 @@ msgstr "Hecho"
 
 #: src/atalaya/web/templates/reports/_labels.html:17
 #: src/atalaya/web/templates/reports/export.md:6
-#: src/atalaya/web/templates/reports/print.html:62
+#: src/atalaya/web/templates/reports/print.html:5
 msgid "Tendencia"
 msgstr "Tendencia"
 
 #: src/atalaya/web/templates/reports/_labels.html:17
 #: src/atalaya/web/templates/reports/export.md:6
-#: src/atalaya/web/templates/reports/print.html:62
+#: src/atalaya/web/templates/reports/print.html:5
 msgid "Juicio"
 msgstr "Juicio"
 
@@ -1059,7 +1137,8 @@ msgid "sin asignar"
 msgstr "sin asignar"
 
 #: src/atalaya/web/templates/reports/_labels.html:32
-#: src/atalaya/web/templates/scenarios/set.html:6
+#: src/atalaya/web/templates/scenarios/set.html:8
+#: src/atalaya/web/templates/scenarios/set.html:81
 #: src/atalaya/web/templates/topics/detail.html:84
 msgid "Borrador"
 msgstr "Borrador"
@@ -1188,15 +1267,15 @@ msgid "Idioma del informe"
 msgstr "Idioma del informe"
 
 #: src/atalaya/web/templates/reports/detail.html:8
-#: src/atalaya/web/templates/reports/export.md:10
-#: src/atalaya/web/templates/reports/print.html:30
+#: src/atalaya/web/templates/reports/export.md:13
+#: src/atalaya/web/templates/reports/print.html:40
 #: src/atalaya/web/templates/reports/snapshot.html:11
 msgid "Fecha de corte de la evidencia"
 msgstr "Fecha de corte de la evidencia"
 
 #: src/atalaya/web/templates/reports/detail.html:9
-#: src/atalaya/web/templates/reports/export.md:10
-#: src/atalaya/web/templates/reports/print.html:30
+#: src/atalaya/web/templates/reports/export.md:13
+#: src/atalaya/web/templates/reports/print.html:40
 msgid "Generado"
 msgstr "Generado"
 
@@ -1214,10 +1293,10 @@ msgid "Frases del documento"
 msgstr "Frases del documento"
 
 #: src/atalaya/web/templates/reports/document.html:6
-#: src/atalaya/web/templates/reports/export.md:58
-#: src/atalaya/web/templates/reports/export.md:61
-#: src/atalaya/web/templates/reports/print.html:71
-#: src/atalaya/web/templates/reports/print.html:78
+#: src/atalaya/web/templates/reports/export.md:79
+#: src/atalaya/web/templates/reports/export.md:84
+#: src/atalaya/web/templates/reports/print.html:92
+#: src/atalaya/web/templates/reports/print.html:99
 #: src/atalaya/web/templates/reports/snapshot.html:33
 msgid "recogido"
 msgstr "recogido"
@@ -1244,41 +1323,90 @@ msgstr ""
 "Copia los identificadores de las frases que quieras citar (de 1 a 3 "
 "contiguas) en el campo «Citas» de la afirmación."
 
-#: src/atalaya/web/templates/reports/export.md:29
-#: src/atalaya/web/templates/reports/print.html:47
-msgid "Escenario validado por el analista; es una hipótesis, no una previsión."
-msgstr "Escenario validado por el analista; es una hipótesis, no una previsión."
-
-#: src/atalaya/web/templates/reports/export.md:35
-#: src/atalaya/web/templates/reports/print.html:50
-#: src/atalaya/web/templates/scenarios/_scenario.html:66
-msgid "Supuesto"
-msgstr "Supuesto"
-
-#: src/atalaya/web/templates/reports/export.md:41
-#: src/atalaya/web/templates/reports/print.html:54
+#: src/atalaya/web/templates/reports/export.md:9
+#: src/atalaya/web/templates/reports/print.html:8
 msgid "umbral"
 msgstr "umbral"
 
-#: src/atalaya/web/templates/reports/export.md:41
-#: src/atalaya/web/templates/reports/print.html:54
+#: src/atalaya/web/templates/reports/export.md:9
+#: src/atalaya/web/templates/reports/print.html:8
 msgid "seguimiento"
 msgstr "seguimiento"
 
-#: src/atalaya/web/templates/reports/export.md:58
+#: src/atalaya/web/templates/reports/export.md:24
+#: src/atalaya/web/templates/reports/print.html:50
+msgid "plausibilidad"
+msgstr "plausibilidad"
+
+#: src/atalaya/web/templates/reports/export.md:29
+#: src/atalaya/web/templates/reports/print.html:55
+msgid ""
+"Escenarios validados por el analista: son hipótesis, no previsiones. "
+"Narrativas, supuestos y justificaciones en el anexo A."
+msgstr ""
+"Escenarios validados por el analista: son hipótesis, no previsiones. "
+"Narrativas, supuestos y justificaciones en el anexo A."
+
+#: src/atalaya/web/templates/reports/export.md:36
+#: src/atalaya/web/templates/reports/print.html:59
+msgid "Indicador clave de cada escenario; todos los indicadores en el anexo B."
+msgstr "Indicador clave de cada escenario; todos los indicadores en el anexo B."
+
+#: src/atalaya/web/templates/reports/export.md:45
+#: src/atalaya/web/templates/reports/print.html:69
+msgid "Anexos"
+msgstr "Anexos"
+
+#: src/atalaya/web/templates/reports/export.md:48
 #: src/atalaya/web/templates/reports/print.html:71
+msgid "A. Escenarios completos"
+msgstr "A. Escenarios completos"
+
+#: src/atalaya/web/templates/reports/export.md:53
+#: src/atalaya/web/templates/reports/print.html:74
+msgid "Escenario validado por el analista; es una hipótesis, no una previsión."
+msgstr "Escenario validado por el analista; es una hipótesis, no una previsión."
+
+#: src/atalaya/web/templates/reports/export.md:59
+#: src/atalaya/web/templates/reports/print.html:77
+#: src/atalaya/web/templates/scenarios/_scenario.html:72
+msgid "Supuesto"
+msgstr "Supuesto"
+
+#: src/atalaya/web/templates/reports/export.md:63
+#: src/atalaya/web/templates/reports/print.html:80
+msgid "B. Todos los indicadores"
+msgstr "B. Todos los indicadores"
+
+#: src/atalaya/web/templates/reports/export.md:69
+#: src/atalaya/web/templates/reports/print.html:84
+msgid "C. Nota metodológica"
+msgstr "C. Nota metodológica"
+
+#: src/atalaya/web/templates/reports/export.md:77
+#: src/atalaya/web/templates/reports/print.html:89
+msgid "D. Fuentes"
+msgstr "D. Fuentes"
+
+#: src/atalaya/web/templates/reports/export.md:79
+#: src/atalaya/web/templates/reports/print.html:92
 msgid "publicado"
 msgstr "publicado"
 
-#: src/atalaya/web/templates/reports/export.md:58
-#: src/atalaya/web/templates/reports/print.html:71
+#: src/atalaya/web/templates/reports/export.md:79
+#: src/atalaya/web/templates/reports/print.html:92
 msgid "licencia"
 msgstr "licencia"
 
-#: src/atalaya/web/templates/reports/export.md:58
-#: src/atalaya/web/templates/reports/print.html:71
+#: src/atalaya/web/templates/reports/export.md:79
+#: src/atalaya/web/templates/reports/print.html:92
 msgid "fiabilidad"
 msgstr "fiabilidad"
+
+#: src/atalaya/web/templates/reports/export.md:82
+#: src/atalaya/web/templates/reports/print.html:96
+msgid "E. Notas con citas"
+msgstr "E. Notas con citas"
 
 #: src/atalaya/web/templates/reports/not_generated.html:2
 msgid "Informe no generado"
@@ -1291,10 +1419,6 @@ msgstr "No se ha generado el informe"
 #: src/atalaya/web/templates/reports/not_generated.html:9
 msgid "Volver al tema para cambiar la petición o reintentar"
 msgstr "Volver al tema para cambiar la petición o reintentar"
-
-#: src/atalaya/web/templates/reports/print.html:75
-msgid "Referencias"
-msgstr "Referencias"
 
 #: src/atalaya/web/templates/reports/snapshot.html:2
 #: src/atalaya/web/templates/reports/snapshot.html:7
@@ -1380,7 +1504,7 @@ msgid "Contenido completo (JSON)"
 msgstr "Contenido completo (JSON)"
 
 #: src/atalaya/web/templates/scenarios/_scenario.html:9
-#: src/atalaya/web/templates/scenarios/_scenario.html:47
+#: src/atalaya/web/templates/scenarios/_scenario.html:53
 msgid "Lógica"
 msgstr "Lógica"
 
@@ -1398,7 +1522,7 @@ msgid "confianza %(level)s"
 msgstr "confianza %(level)s"
 
 #: src/atalaya/web/templates/scenarios/_scenario.html:22
-#: src/atalaya/web/templates/scenarios/_scenario.html:33
+#: src/atalaya/web/templates/scenarios/_scenario.html:39
 msgid "Eliminar"
 msgstr "Eliminar"
 
@@ -1407,46 +1531,62 @@ msgid "Indicadores de alerta temprana"
 msgstr "Indicadores de alerta temprana"
 
 #: src/atalaya/web/templates/scenarios/_scenario.html:29
-#: src/atalaya/web/templates/scenarios/_scenario.html:79
+#: src/atalaya/web/templates/scenarios/_scenario.html:85
 msgid "Qué se observa"
 msgstr "Qué se observa"
 
 #: src/atalaya/web/templates/scenarios/_scenario.html:29
-#: src/atalaya/web/templates/scenarios/_scenario.html:81
+#: src/atalaya/web/templates/scenarios/_scenario.html:87
 msgid "Umbral"
 msgstr "Umbral"
 
 #: src/atalaya/web/templates/scenarios/_scenario.html:29
-#: src/atalaya/web/templates/scenarios/_scenario.html:83
+#: src/atalaya/web/templates/scenarios/_scenario.html:89
 msgid "Dónde se sigue"
 msgstr "Dónde se sigue"
 
-#: src/atalaya/web/templates/scenarios/_scenario.html:40
+#: src/atalaya/web/templates/scenarios/_scenario.html:29
+msgid "Clave (va al cuerpo del informe)"
+msgstr "Clave (va al cuerpo del informe)"
+
+#: src/atalaya/web/templates/scenarios/_scenario.html:33
+msgid "clave"
+msgstr "clave"
+
+#: src/atalaya/web/templates/scenarios/_scenario.html:37
+msgid "Quitar la marca"
+msgstr "Quitar la marca"
+
+#: src/atalaya/web/templates/scenarios/_scenario.html:37
+msgid "Marcar como clave"
+msgstr "Marcar como clave"
+
+#: src/atalaya/web/templates/scenarios/_scenario.html:46
 msgid "Editar el escenario y su plausibilidad"
 msgstr "Editar el escenario y su plausibilidad"
 
-#: src/atalaya/web/templates/scenarios/_scenario.html:45
+#: src/atalaya/web/templates/scenarios/_scenario.html:51
 msgid "Narrativa"
 msgstr "Narrativa"
 
-#: src/atalaya/web/templates/scenarios/_scenario.html:57
+#: src/atalaya/web/templates/scenarios/_scenario.html:63
 msgid "Justificación de la plausibilidad"
 msgstr "Justificación de la plausibilidad"
 
-#: src/atalaya/web/templates/scenarios/_scenario.html:63
+#: src/atalaya/web/templates/scenarios/_scenario.html:69
 msgid "Añadir un supuesto"
 msgstr "Añadir un supuesto"
 
-#: src/atalaya/web/templates/scenarios/_scenario.html:68
+#: src/atalaya/web/templates/scenarios/_scenario.html:74
 msgid "Confianza"
 msgstr "Confianza"
 
-#: src/atalaya/web/templates/scenarios/_scenario.html:72
-#: src/atalaya/web/templates/scenarios/_scenario.html:85
+#: src/atalaya/web/templates/scenarios/_scenario.html:78
+#: src/atalaya/web/templates/scenarios/_scenario.html:91
 msgid "Añadir"
 msgstr "Añadir"
 
-#: src/atalaya/web/templates/scenarios/_scenario.html:76
+#: src/atalaya/web/templates/scenarios/_scenario.html:82
 msgid "Añadir un indicador"
 msgstr "Añadir un indicador"
 
@@ -1460,12 +1600,46 @@ msgid "Drivers de %(topic)s"
 msgstr "Drivers de %(topic)s"
 
 #: src/atalaya/web/templates/scenarios/set.html:6
+msgid "español"
+msgstr "español"
+
+#: src/atalaya/web/templates/scenarios/set.html:6
+msgid "inglés"
+msgstr "inglés"
+
+#: src/atalaya/web/templates/scenarios/set.html:7
+msgid "Traducción al español"
+msgstr "Traducción al español"
+
+#: src/atalaya/web/templates/scenarios/set.html:7
+msgid "Traducción al inglés"
+msgstr "Traducción al inglés"
+
+#: src/atalaya/web/templates/scenarios/set.html:8
 #: src/atalaya/web/templates/topics/detail.html:29
 #: src/atalaya/web/templates/topics/list.html:11
 msgid "Horizonte"
 msgstr "Horizonte"
 
-#: src/atalaya/web/templates/scenarios/set.html:8
+#: src/atalaya/web/templates/scenarios/set.html:10
+msgid "Traducción al español del conjunto"
+msgstr "Traducción al español del conjunto"
+
+#: src/atalaya/web/templates/scenarios/set.html:10
+msgid "Traducción al inglés del conjunto"
+msgstr "Traducción al inglés del conjunto"
+
+#: src/atalaya/web/templates/scenarios/set.html:11
+msgid ""
+"La propuso el modelo: revisa y corrige los textos antes de validarla. La "
+"plausibilidad se mantiene la del original. Un informe en este idioma solo"
+" la usa validada."
+msgstr ""
+"La propuso el modelo: revisa y corrige los textos antes de validarla. La "
+"plausibilidad se mantiene la del original. Un informe en este idioma solo"
+" la usa validada."
+
+#: src/atalaya/web/templates/scenarios/set.html:14
 msgid ""
 "Los dos ejes comparten más de la mitad de las señales de apoyo de uno de "
 "ellos: los cuatro escenarios pueden reducirse a dos. Puedes continuar o "
@@ -1475,15 +1649,23 @@ msgstr ""
 "ellos: los cuatro escenarios pueden reducirse a dos. Puedes continuar o "
 "elegir otros ejes."
 
-#: src/atalaya/web/templates/scenarios/set.html:11
+#: src/atalaya/web/templates/scenarios/set.html:17
 msgid "Eje"
 msgstr "Eje"
 
-#: src/atalaya/web/templates/scenarios/set.html:20
+#: src/atalaya/web/templates/scenarios/set.html:26
 msgid "Corregir la pregunta focal y los polos"
 msgstr "Corregir la pregunta focal y los polos"
 
-#: src/atalaya/web/templates/scenarios/set.html:42
+#: src/atalaya/web/templates/scenarios/set.html:31
+msgid "Nombre del eje A"
+msgstr "Nombre del eje A"
+
+#: src/atalaya/web/templates/scenarios/set.html:32
+msgid "Nombre del eje B"
+msgstr "Nombre del eje B"
+
+#: src/atalaya/web/templates/scenarios/set.html:52
 msgid ""
 "El sistema propone los cuatro escenarios, sin plausibilidad: la asignas "
 "tú con una justificación."
@@ -1491,15 +1673,37 @@ msgstr ""
 "El sistema propone los cuatro escenarios, sin plausibilidad: la asignas "
 "tú con una justificación."
 
-#: src/atalaya/web/templates/scenarios/set.html:43
+#: src/atalaya/web/templates/scenarios/set.html:53
 msgid "Generar los cuatro escenarios"
 msgstr "Generar los cuatro escenarios"
 
-#: src/atalaya/web/templates/scenarios/set.html:46
+#: src/atalaya/web/templates/scenarios/set.html:56
 msgid "Matriz 2×2"
 msgstr "Matriz 2×2"
 
-#: src/atalaya/web/templates/scenarios/set.html:70
+#: src/atalaya/web/templates/scenarios/set.html:79
+msgid "Traducciones"
+msgstr "Traducciones"
+
+#: src/atalaya/web/templates/scenarios/set.html:81
+msgid "Validada"
+msgstr "Validada"
+
+#: src/atalaya/web/templates/scenarios/set.html:87
+msgid ""
+"Un informe en otro idioma necesita una traducción validada de este "
+"conjunto. El sistema la propone como borrador; la revisas y la validas "
+"tú."
+msgstr ""
+"Un informe en otro idioma necesita una traducción validada de este "
+"conjunto. El sistema la propone como borrador; la revisas y la validas "
+"tú."
+
+#: src/atalaya/web/templates/scenarios/set.html:88
+msgid "proponer"
+msgstr "proponer"
+
+#: src/atalaya/web/templates/scenarios/set.html:97
 msgid "Validar el conjunto"
 msgstr "Validar el conjunto"
 

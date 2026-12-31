@@ -3,9 +3,10 @@
 Documento único de estado (constitución, principio X). Debe coincidir con el código: si dice
 algo que no se puede demostrar, es un defecto. Cada entrada indica con qué se verificó.
 
-Última actualización: 2026-12-30 · Funcionalidad en curso: 001 (ciclo mínimo trazable),
+Última actualización: 2026-12-31 · Funcionalidad en curso: 001 (ciclo mínimo trazable),
 rama `001-ciclo-minimo-trazable`. Hechas: Preparación (T001–T010), Base común (T011–T030),
-Historias 1 a 4 y el código de la Historia 5 (T075–T086). Pendiente: Pulido (T087 en adelante).
+Historias 1 a 4 y el código de la Historia 5 (T075–T086). Pendiente: Pulido (T087 en adelante;
+de T087 falta traducir y validar los conjuntos reales).
 
 ## Verificado (con evidencia)
 
@@ -349,22 +350,72 @@ Historias 1 a 4 y el código de la Historia 5 (T075–T086). Pendiente: Pulido (
 - **Selector de frases**: `GET /documents/{id}?for_report=` muestra las frases con sus
   identificadores para copiarlos; no hay selección con un clic.
 
+- **Decisión del analista: traducción de escenarios (T087, 2026-12-30)**: propósito nuevo
+  `translate_scenarios` (Sonnet, `claude-sonnet-5-5`, esfuerzo `medium`, configurable con
+  `ATALAYA_LLM_MODEL_TRANSLATE` y `ATALAYA_LLM_EFFORT_TRANSLATE`) que traduce un conjunto
+  validado a otro idioma como conjunto nuevo en borrador (`POST /scenario-sets/{id}/translations`;
+  mismos ejes, polos, señales de apoyo, plausibilidades y confianzas; nombres de los ejes
+  traducidos). El analista lo revisa y lo edita con las rutas y la pantalla de cualquier conjunto
+  (la plausibilidad no se cambia: se decide en el original) y lo valida. Un informe en otro
+  idioma usa solo la traducción validada; sin ella, `422` sin llamar al modelo y con mensaje
+  claro (FR-026a, SC-018). Migración `0012` (idioma, `translation_of_id`, nombres de los ejes,
+  una traducción por original e idioma; los conjuntos 1–3 quedan en `es`). Test primero
+  (tests/integration/test_translations.py, 7 tests, rojo antes del código). Aún no se ha
+  traducido ningún conjunto real: la llamada espera la confirmación del analista.
+- **Decisión del analista: cuerpo y anexos del informe (FR-026, 2026-12-30)**: las 2–4 páginas
+  se refieren al cuerpo. El cuerpo lleva las secciones con sus afirmaciones, la matriz 2×2 con
+  una línea por escenario (nombre y plausibilidad) y los indicadores clave (el primero de cada
+  escenario). Anexos A–E: escenarios completos, todos los indicadores, nota metodológica,
+  fuentes y notas con citas; en el PDF empiezan en página nueva. El aviso de extensión mide el
+  cuerpo (`reports.word_count`: afirmaciones fuera de la nota metodológica, nombres de los
+  escenarios e indicadores clave). spec.md (FR-026, SC-017) y contracts/report-export.md
+  actualizados. Test primero (2 tests nuevos en test_export.py y el de extensión de
+  test_reports.py, en rojo antes del código).
+- **PDF regenerados sin llamadas al modelo (2026-12-30)**: informes 1–3 por
+  `GET /reports/{id}/export.pdf` y `.md` (cada exportación volvió a verificar sin fallos; la
+  última llamada al modelo sigue siendo la 225). Páginas del cuerpo, contadas con pypdf hasta la
+  página que empieza por "Anexos": informe 1 (Cuba) 4 de 16, informe 2 (Programa Marco) 4 de
+  14, informe 3 (IA) 5 de 15. Palabras del cuerpo: 1 304, 1 240 y 1 418. En `exports/`.
+- **Verificación conjunta (2026-12-30)**: 279 passed, 2 deselected; ruff "All checks passed!";
+  mypy "Success: no issues found in 88 source files"; catálogos con 449 mensajes en es y en,
+  ninguno sin traducir.
+
+- **Traducción real del conjunto 3 (Cuba) al inglés (2026-12-31)**: confirmada por el analista
+  con tope de 0,15 $; límite de salida acotado a 12 000 tokens para el peor caso (nuevo
+  `ATALAYA_LLM_MAX_TOKENS_TRANSLATE`, 16 000 por defecto, test primero). Por la ruta real
+  `POST /scenario-sets/3/translations`: 303 al conjunto 4. Llamada 226, `claude-sonnet-5-5`,
+  esfuerzo `medium`, 7 709 tokens de entrada y 4 292 de salida, **0,0583 $**, resultado `ok`.
+  El conjunto 4 está en `en`, en borrador, con los 4 escenarios y las plausibilidades del
+  original (baja, media, media, baja); se revisa en http://127.0.0.1:8765/scenario-sets/4. Los
+  conjuntos 1 y 2 no se han traducido (decisión del analista).
+- **Maqueta compacta del PDF (2026-12-31)**: letra del cuerpo a 10,5 pt, interlineado 1,3,
+  márgenes de 1,5–1,7 cm y espaciado de títulos y listas ajustado. Test primero: un informe con
+  un cuerpo de unas 2 000 palabras (52 afirmaciones con nota, matriz e indicadores) ocupaba 5
+  páginas de cuerpo (rojo) y ahora como mucho 4; el test comprueba también los 10,5 pt.
+  PDF regenerados sin llamadas al modelo (la última sigue siendo la 226; cada exportación volvió
+  a verificar sin fallos). Páginas del cuerpo: informe 1 (Cuba) 4 de 14 (la cuarta con 67
+  palabras), informe 2 (Programa Marco) 3 de 11, informe 3 (IA) 4 de 12 (la cuarta con 132).
+  Las páginas llenas tienen unas 500–570 palabras.
+- **Indicadores clave editables (2026-12-31)**: marca `is_key` en cada indicador (migración
+  `0013`; por defecto, el primero de cada escenario, también en los conjuntos 1–4: 4 claves en
+  cada uno). El analista marca o desmarca cualquiera en la pantalla del conjunto
+  (`POST /signposts/{id}/key`, solo en borrador; `422` si está validado); la generación marca el
+  primero, un indicador añadido entra sin marca y la traducción copia las marcas. El cuerpo del
+  informe muestra los marcados; la instantánea guarda la marca, y las instantáneas anteriores
+  (informes 1–3) usan el primero de cada escenario. Test primero (test_scenarios.py,
+  test_export.py, test_translations.py y tests/unit/test_report_length.py, en rojo antes).
+  Los conjuntos 1–3 están validados: sus marcas ya no se pueden cambiar.
+- **Verificación conjunta (2026-12-31)**: 285 passed, 2 deselected; ruff "All checks passed!";
+  mypy "Success: no issues found in 88 source files"; 453 mensajes en es y en, ninguno sin
+  traducir.
+
 ## Conocido como roto
 
-- **Extensión de los PDF**: los tres informes ocupan 13–15 páginas, frente a las 2–4 de FR-026. El
-  aviso de extensión solo cuenta las palabras de las afirmaciones (1 150–1 293, dentro de 800–
-  2000); las narrativas de los cuatro escenarios, los indicadores y las notas con las citas
-  completas no cuentan. Hay que decidir si el informe resume los escenarios, si las notas
-  recortan las citas largas o si el aviso mide la extensión total.
-
-
-- **Informe en inglés con contenido del analista en español (resto de T087, bloquea el cierre)**:
-  el texto del sistema ya sale en el idioma del informe (títulos, marcas, nota metodológica; test
-  en test_export.py), pero el contenido validado por el analista que sale de la instantánea
-  (pregunta focal, polos, nombres y narrativas de los escenarios, supuestos, justificaciones de
-  plausibilidad e indicadores) está escrito en español y así aparece en un informe en inglés.
-  Traducirlo exige o una llamada al modelo (de pago) o textos del analista en los dos idiomas:
-  decisión pendiente del analista.
+- **Informes en inglés todavía sin traducción validada (resto de T087, bloquea el cierre)**: el
+  conjunto 4 (traducción de Cuba) espera la revisión y la validación del analista; los
+  conjuntos 1 y 2 no están traducidos, así que sus informes en inglés se bloquean con el mensaje
+  de falta de traducción. Falta además generar un informe real en inglés. Los drivers que no
+  son ejes siguen en español en la instantánea (no salen en el informe exportado).
 
 - **Conjuntos de escenarios 1–3 con texto dañado (2026-12-29)**: la pregunta focal y los polos se
   enviaron con curl desde Git Bash como argumentos y las letras con tilde se guardaron como

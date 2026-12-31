@@ -151,6 +151,28 @@ Entrada: solo elementos validados, solo evidencias revisadas y recogidas en la f
 antes. Después, el borrador pasa por el verificador; si falla, el informe se guarda como
 `blocked` con sus fallos visibles (no es un error del modelo).
 
+## 6. `translate_scenarios` (Sonnet; una llamada por conjunto e idioma)
+
+```text
+ScenarioSetTranslation
+  focal_question, axis_a_name, axis_b_name: str
+  axis_a_pole_1, axis_a_pole_2, axis_b_pole_1, axis_b_pole_2: str
+  scenarios: list[ScenarioTranslation] (exactamente 4, una por combinación de polos)
+ScenarioTranslation
+  pole_a, pole_b: Literal[1, 2]
+  name, narrative, logic, plausibility_justification: str
+  implications: str
+  assumptions: list[str]                 # mismo número y orden que en el original
+  signposts: list[{observable, threshold, tracking_source}]   # ídem
+```
+
+Entrada: el conjunto validado en JSON dentro de `<conjunto_no_fiable>` (contenido redactado a
+partir de señales externas: se trata como dato). Sin plausibilidades ni confianzas: el sistema
+las copia del original, con los ejes, los polos y las señales de apoyo. Si el número de
+supuestos o de indicadores no coincide, la llamada se registra como `error` con
+`invalid_structure` y no se guarda nada. La traducción se guarda como conjunto en borrador
+(`translation_of_id`) y solo la usa un informe cuando el analista la valida (FR-026a).
+
 ## Registro
 
 Cada llamada crea una fila en `model_calls` (ver [data-model.md](../data-model.md)) con el

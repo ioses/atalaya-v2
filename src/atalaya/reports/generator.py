@@ -1,6 +1,7 @@
 """Generación del informe trazable (T081; FR-026–FR-034, FR-037a; contracts/llm-outputs.md §5).
 
-1. Valida la petición sin llamar al modelo: idioma, conjunto validado del tema y fecha de corte.
+1. Valida la petición sin llamar al modelo: idioma, conjunto validado del tema (en el idioma del
+   informe: el original o su traducción validada; si no la hay, se bloquea) y fecha de corte.
 2. Filtra las entradas: señales aceptadas con evidencia revisada recogida en la fecha de corte o
    antes (sin documentos pendientes de revisión), drivers validados y el conjunto validado.
    Sin evidencia → `InvalidReportRequest` (422), sin llamada.
@@ -20,6 +21,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from atalaya.analysis.drivers import accepted_signals
+from atalaya.analysis.scenarios import InvalidScenarioSet
+from atalaya.analysis.translations import set_for_language
 from atalaya.config import Purpose, Settings
 from atalaya.db.models import (
     Claim,
@@ -142,6 +145,11 @@ class ReportGenerator:
             errors["cutoff"] = Message(N_("La fecha de corte no es válida."))
         if errors or scenario_set is None or cutoff_at is None:
             raise InvalidReportRequest(errors)
+        # Los textos del analista van en el idioma del informe: original o traducción validada.
+        try:
+            scenario_set = set_for_language(self._session, scenario_set, request.language)
+        except InvalidScenarioSet as exc:
+            raise InvalidReportRequest(exc.errors) from exc
         inputs = eligible_inputs(self._session, topic, cutoff_at)
         if not inputs.documents:
             raise InvalidReportRequest(

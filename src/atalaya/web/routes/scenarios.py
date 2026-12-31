@@ -20,6 +20,7 @@ from atalaya.analysis.scenarios import (
     ScenarioSetEdit,
     edit_scenario_set,
 )
+from atalaya.analysis.translations import translate_set
 from atalaya.db.models import (
     Scenario,
     ScenarioAssumption,
@@ -41,6 +42,8 @@ SET_EDIT_FIELDS = (
     "axis_a_pole_2",
     "axis_b_pole_1",
     "axis_b_pole_2",
+    "axis_a_label",
+    "axis_b_label",
 )
 EDIT_FIELDS = (
     "name",
@@ -150,6 +153,31 @@ def generate_scenarios(request: Request, set_id: int, session: SessionDep) -> Re
     return RedirectResponse(f"/scenario-sets/{scenario_set.id}", status_code=303)
 
 
+@router.post("/scenario-sets/{set_id}/translations")
+async def translate_scenario_set(request: Request, set_id: int, session: SessionDep) -> Response:
+    """Traduce un conjunto validado a otro idioma, como borrador que revisa el analista (T087)."""
+    scenario_set: ScenarioSet = _get(session, ScenarioSet, set_id)
+    form = await request.form()
+    try:
+        model_router = build_router(
+            session, request.app.state.settings, request.app.state.anthropic_client
+        )
+        translation = translate_set(session, scenario_set, _text(form, "language"), model_router)
+    except InvalidScenarioSet as exc:
+        return _set_page(request, session, scenario_set, exc.errors, 422)
+    except ModelUnavailableError as exc:
+        # La llamada fallida queda registrada en model_calls; no se guarda ninguna traducción.
+        session.commit()
+        session.refresh(scenario_set)
+        message = Message(
+            N_("No se ha podido traducir el conjunto: %(error)s. No se ha guardado nada."),
+            {"error": str(exc)},
+        )
+        return _set_page(request, session, scenario_set, {"translate": message}, 503)
+    session.commit()
+    return RedirectResponse(f"/scenario-sets/{translation.id}", status_code=303)
+
+
 @router.post("/scenario-sets/{set_id}/validate")
 def validate_scenario_set(request: Request, set_id: int, session: SessionDep) -> Response:
     scenario_set: ScenarioSet = _get(session, ScenarioSet, set_id)
@@ -212,6 +240,20 @@ def delete_assumption(request: Request, assumption_id: int, session: SessionDep)
     scenario = assumption.scenario
     try:
         ScenarioService(session).delete_assumption(assumption)
+    except InvalidScenarioSet as exc:
+        return _scenario_response(request, scenario, exc.errors, 422)
+    session.commit()
+    return _scenario_response(request, scenario)
+
+
+@router.post("/signposts/{signpost_id}/key")
+async def set_signpost_key(request: Request, signpost_id: int, session: SessionDep) -> Response:
+    """Marca (`key` no vacío) o desmarca un indicador como clave."""
+    signpost: ScenarioSignpost = _get(session, ScenarioSignpost, signpost_id)
+    scenario = signpost.scenario
+    form = await request.form()
+    try:
+        ScenarioService(session).set_key(signpost, bool(_text(form, "key").strip()))
     except InvalidScenarioSet as exc:
         return _scenario_response(request, scenario, exc.errors, 422)
     session.commit()

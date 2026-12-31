@@ -611,11 +611,32 @@ class ScenarioSet(TimestampedTable, Base):
             name="ck_scenario_sets_poles",
         ),
         CheckConstraint("btrim(focal_question) <> ''", name="ck_scenario_sets_focal_question"),
+        CheckConstraint("language IN ('es', 'en')", name="ck_scenario_sets_language"),
+        CheckConstraint(
+            "translation_of_id IS NULL OR (btrim(coalesce(axis_a_label, '')) <> '' "
+            "AND btrim(coalesce(axis_b_label, '')) <> '')",
+            name="ck_scenario_sets_translation_labels",
+        ),
+        Index(
+            "uq_scenario_sets_translation_language",
+            "translation_of_id",
+            "language",
+            unique=True,
+            postgresql_where=text("translation_of_id IS NOT NULL"),
+        ),
     )
 
     topic_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("topics.id", ondelete="CASCADE"), nullable=False
     )
+    # Idioma de los textos del analista. Una traducción apunta a su original (T087) y lleva
+    # los nombres de los ejes traducidos; el original usa los nombres de sus drivers.
+    language: Mapped[str] = mapped_column(Text, nullable=False, server_default="es")
+    translation_of_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("scenario_sets.id", ondelete="RESTRICT"), nullable=True
+    )
+    axis_a_label: Mapped[str | None] = mapped_column(Text, nullable=True)
+    axis_b_label: Mapped[str | None] = mapped_column(Text, nullable=True)
     focal_question: Mapped[str] = mapped_column(Text, nullable=False)
     horizon_year: Mapped[int] = mapped_column(Integer, nullable=False)
     axis_a_driver_id: Mapped[int] = mapped_column(
@@ -643,6 +664,21 @@ class ScenarioSet(TimestampedTable, Base):
         cascade="all, delete-orphan",
         order_by="(Scenario.pole_a, Scenario.pole_b)",
     )
+    translation_of: Mapped[ScenarioSet | None] = relationship(
+        remote_side="ScenarioSet.id", back_populates="translations"
+    )
+    translations: Mapped[list[ScenarioSet]] = relationship(
+        back_populates="translation_of", order_by="ScenarioSet.id"
+    )
+
+    @property
+    def axis_a_name(self) -> str:
+        """Nombre del eje A en el idioma del conjunto."""
+        return self.axis_a_label or self.axis_a.name
+
+    @property
+    def axis_b_name(self) -> str:
+        return self.axis_b_label or self.axis_b.name
 
 
 # --- Escenarios (Historia 4; data-model.md §4) --------------------------------------------
@@ -740,6 +776,11 @@ class ScenarioSignpost(TimestampedTable, Base):
     observable: Mapped[str] = mapped_column(Text, nullable=False)
     threshold: Mapped[str] = mapped_column(Text, nullable=False)
     tracking_source: Mapped[str] = mapped_column(Text, nullable=False)
+    # Indicador clave: va al cuerpo del informe (FR-026). Por defecto, el primero de cada
+    # escenario; el analista lo cambia mientras el conjunto está en borrador.
+    is_key: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
 
     scenario: Mapped[Scenario] = relationship(back_populates="signposts")
 

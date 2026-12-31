@@ -3,15 +3,21 @@
 {% block content %}
   <p><a href="/topics/{{ topic.id }}/drivers">← {{ _("Drivers de %(topic)s", topic=topic.name) }}</a></p>
   <h1>{{ scenario_set.focal_question }}</h1>
-  <p>{{ _("Horizonte") }}: {{ scenario_set.horizon_year }} · {{ _("Borrador") if scenario_set.status.value == "draft" else _("Validado") }}</p>
+  {% set language_names = {"es": _("español"), "en": _("inglés")} %}
+  {% set translation_names = {"es": _("Traducción al español"), "en": _("Traducción al inglés")} %}
+  <p>{{ _("Horizonte") }}: {{ scenario_set.horizon_year }} · {{ _("Idioma") }}: {{ language_names[scenario_set.language] }} · {{ _("Borrador") if scenario_set.status.value == "draft" else _("Validado") }}</p>
+  {% if scenario_set.translation_of %}
+  {% set translation_of_names = {"es": _("Traducción al español del conjunto"), "en": _("Traducción al inglés del conjunto")} %}
+  <p class="aviso">{{ translation_of_names[scenario_set.language] }} <a href="/scenario-sets/{{ scenario_set.translation_of.id }}">«{{ scenario_set.translation_of.focal_question }}»</a>. {{ _("La propuso el modelo: revisa y corrige los textos antes de validarla. La plausibilidad se mantiene la del original. Un informe en este idioma solo la usa validada.") }}</p>
+  {% endif %}
   {% if scenario_set.correlation_warning %}
   <p class="aviso" role="alert">{{ _("Los dos ejes comparten más de la mitad de las señales de apoyo de uno de ellos: los cuatro escenarios pueden reducirse a dos. Puedes continuar o elegir otros ejes.") }}</p>
   {% endif %}
   <table>
     <thead><tr><th>{{ _("Eje") }}</th><th>{{ _("Incertidumbre crítica") }}</th><th>{{ _("Polo 1") }}</th><th>{{ _("Polo 2") }}</th></tr></thead>
     <tbody>
-      <tr><td>A</td><td>{{ scenario_set.axis_a.name }}</td><td>{{ scenario_set.axis_a_pole_1 }}</td><td>{{ scenario_set.axis_a_pole_2 }}</td></tr>
-      <tr><td>B</td><td>{{ scenario_set.axis_b.name }}</td><td>{{ scenario_set.axis_b_pole_1 }}</td><td>{{ scenario_set.axis_b_pole_2 }}</td></tr>
+      <tr><td>A</td><td>{{ scenario_set.axis_a_name }}</td><td>{{ scenario_set.axis_a_pole_1 }}</td><td>{{ scenario_set.axis_a_pole_2 }}</td></tr>
+      <tr><td>B</td><td>{{ scenario_set.axis_b_name }}</td><td>{{ scenario_set.axis_b_pole_1 }}</td><td>{{ scenario_set.axis_b_pole_2 }}</td></tr>
     </tbody>
   </table>
 
@@ -21,6 +27,10 @@
     <form method="post" action="/scenario-sets/{{ scenario_set.id }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <label>{{ _("Pregunta focal") }} <textarea name="focal_question" required>{{ scenario_set.focal_question }}</textarea></label>
+      {% if scenario_set.translation_of %}
+      <label>{{ _("Nombre del eje A") }} <input name="axis_a_label" value="{{ scenario_set.axis_a_label }}" required></label>
+      <label>{{ _("Nombre del eje B") }} <input name="axis_b_label" value="{{ scenario_set.axis_b_label }}" required></label>
+      {% endif %}
       <label>{{ _("Eje A") }} · {{ _("Polo 1") }} <input name="axis_a_pole_1" value="{{ scenario_set.axis_a_pole_1 }}" required></label>
       <label>{{ _("Eje A") }} · {{ _("Polo 2") }} <input name="axis_a_pole_2" value="{{ scenario_set.axis_a_pole_2 }}" required></label>
       <label>{{ _("Eje B") }} · {{ _("Polo 1") }} <input name="axis_b_pole_1" value="{{ scenario_set.axis_b_pole_1 }}" required></label>
@@ -63,6 +73,23 @@
   {% for scenario in scenario_set.scenarios %}
     {% include "scenarios/_scenario.html" %}
   {% endfor %}
+
+  {% if scenario_set.status.value == "validated" and not scenario_set.translation_of %}
+  <section>
+    <h2>{{ _("Traducciones") }}</h2>
+    {% if scenario_set.translations %}
+    <ul>{% for t in scenario_set.translations %}<li><a href="/scenario-sets/{{ t.id }}">{{ translation_names[t.language] }}</a> · {{ _("Borrador") if t.status.value == "draft" else _("Validada") }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% for code, label in language_names.items() if code != scenario_set.language and code not in scenario_set.translations | map(attribute="language") | list %}
+    <form method="post" action="/scenario-sets/{{ scenario_set.id }}/translations">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="language" value="{{ code }}">
+      <p>{{ _("Un informe en otro idioma necesita una traducción validada de este conjunto. El sistema la propone como borrador; la revisas y la validas tú.") }}</p>
+      <button type="submit">{{ translation_names[code] }}: {{ _("proponer") }}</button>
+    </form>
+    {% endfor %}
+  </section>
+  {% endif %}
 
   {% if scenario_set.status.value == "draft" %}
   <form method="post" action="/scenario-sets/{{ scenario_set.id }}/validate">

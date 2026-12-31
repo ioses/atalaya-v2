@@ -618,3 +618,67 @@ def test_se_editan_la_pregunta_focal_y_los_polos_de_un_conjunto_en_borrador(
     assert locked.status_code == 422 and "ya está validado" in locked.text
     db_session.expire_all()
     assert s.axis_b_pole_2 == "Infraestructura soberana"
+
+
+# --- Indicadores clave (FR-026) -------------------------------------------------------------
+
+
+def test_el_primer_indicador_es_clave_y_el_analista_cambia_la_marca(
+    app: FastAPI,
+    client: TestClient,
+    db_session: Session,
+    csrf_token: str,
+    anthropic_mock: AnthropicMock,
+) -> None:
+    """Por defecto, el primer indicador de cada escenario es clave; el analista marca o desmarca
+    cualquiera mientras el conjunto está en borrador. Los indicadores clave van al cuerpo."""
+    world = World(db_session)
+    ids = [s.id for s in world.signals]
+
+    def two_signposts(a: int, b: int) -> dict[str, Any]:
+        scenario = _scenario(a, b, ids[:1])
+        scenario["signposts"].append(
+            {"observable": f"Otro de Mundo {a}{b}", "threshold": "2", "tracking_source": "BOE"}
+        )
+        return scenario
+
+    _llm(app, anthropic_mock).respond_with(
+        lambda _b: _message([two_signposts(a, b) for a, b in COMBOS])
+    )
+    assert _generate(client, world, csrf_token).status_code == 303
+    db_session.expire_all()
+    scenarios = world.scenarios()
+    for sc in scenarios:
+        assert [g.is_key for g in sc.signposts] == [True, False]
+
+    first, second = scenarios[0].signposts
+    assert (
+        client.post(
+            f"/signposts/{second.id}/key", data={"csrf_token": csrf_token, "key": "true"}
+        ).status_code
+        == 200
+    )
+    page = client.post(f"/signposts/{first.id}/key", data={"csrf_token": csrf_token, "key": ""})
+    assert page.status_code == 200 and "clave" in page.text
+    db_session.expire_all()
+    assert (first.is_key, second.is_key) == (False, True)
+
+    added = client.post(
+        f"/scenarios/{scenarios[1].id}/signposts",
+        data={
+            "csrf_token": csrf_token,
+            "observable": "Nuevo",
+            "threshold": "1",
+            "tracking_source": "BOE",
+        },
+    )
+    assert added.status_code == 200
+    db_session.expire_all()
+    assert [g.is_key for g in scenarios[1].signposts] == [True, False, False]
+
+    world.scenario_set.status = ScenarioSetStatus.VALIDATED
+    db_session.flush()
+    locked = client.post(f"/signposts/{second.id}/key", data={"csrf_token": csrf_token, "key": ""})
+    assert locked.status_code == 422 and "ya está validado" in locked.text
+    db_session.expire_all()
+    assert second.is_key is True
