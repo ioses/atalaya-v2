@@ -6,7 +6,7 @@ algo que no se puede demostrar, es un defecto. Cada entrada indica con qué se v
 Última actualización: 2026-12-31 · Funcionalidad en curso: 001 (ciclo mínimo trazable),
 rama `001-ciclo-minimo-trazable`. Hechas: Preparación (T001–T010), Base común (T011–T030),
 Historias 1 a 4 y el código de la Historia 5 (T075–T086). Pendiente: Pulido (T087 en adelante;
-de T087 falta traducir y validar los conjuntos reales).
+de T087 faltan el título del informe y las licencias en inglés y traducir los conjuntos 1 y 2).
 
 ## Verificado (con evidencia)
 
@@ -405,17 +405,38 @@ de T087 falta traducir y validar los conjuntos reales).
   (informes 1–3) usan el primero de cada escenario. Test primero (test_scenarios.py,
   test_export.py, test_translations.py y tests/unit/test_report_length.py, en rojo antes).
   Los conjuntos 1–3 están validados: sus marcas ya no se pueden cambiar.
+- **Revisión y validación del conjunto 4 por el analista (2026-12-31)**: textos enviados desde un
+  archivo JSON UTF-8 por las rutas reales (`POST /scenarios/{id}` y `POST /signposts/{id}/key`,
+  todas 303): A1/B1 renombrado a "Negotiated Exit Under the Squeeze" con dos cambios en su
+  narrativa; nueva justificación de plausibilidad de "Transition Under Fire"; en ese escenario
+  la marca clave pasa del indicador de ataques aéreos al de deserciones. Comprobado en la base.
+  El analista validó después el conjunto 4.
+- **Primer informe real en inglés: informe 4, Cuba (2026-12-31)**: confirmado por el analista con
+  tope de 0,45 $; prompt medido antes (unos 48 000 tokens, calibrado con la llamada 187) y
+  límite de salida acotado a 11 000 tokens (peor caso 0,41 $). Por la ruta real
+  `POST /topics/3/reports` (conjunto 3, idioma `en`, corte = ahora): 303 a `/reports/4`; el
+  informe usa el conjunto 4 (traducción validada). Llamada 227, `claude-opus-5-5`, esfuerzo
+  `medium`, 47 388 tokens de entrada y 7 549 de salida, **0,3405 $**, resultado `ok`. Verificador:
+  ejecución 21, `passed=true`, sin fallos; 41 afirmaciones, 69 citas a 14 documentos; corte
+  2026-12-31 09:07 UTC; 1 300 palabras de cuerpo. Exportado a Markdown y PDF
+  (`exports/informe-movimientos-de-ee-uu-respecto-a-cuba-en-2026-12-31.*`; cuerpo de 4 páginas
+  de 14). Revisión de idioma fuera de las citas: cuerpo, matriz, anexos A–C y etiquetas en
+  inglés, sin títulos de señales; quedan en español el nombre del tema en el título (y en el
+  nombre del archivo, que además empieza por "informe-"), las licencias de las fuentes
+  ("Derechos reservados (uso privado y cita)", "Dominio público") y los títulos originales de
+  los documentos en el anexo D (dato bibliográfico, como las citas).
 - **Verificación conjunta (2026-12-31)**: 285 passed, 2 deselected; ruff "All checks passed!";
   mypy "Success: no issues found in 88 source files"; 453 mensajes en es y en, ninguno sin
   traducir.
 
 ## Conocido como roto
 
-- **Informes en inglés todavía sin traducción validada (resto de T087, bloquea el cierre)**: el
-  conjunto 4 (traducción de Cuba) espera la revisión y la validación del analista; los
-  conjuntos 1 y 2 no están traducidos, así que sus informes en inglés se bloquean con el mensaje
-  de falta de traducción. Falta además generar un informe real en inglés. Los drivers que no
-  son ejes siguen en español en la instantánea (no salen en el informe exportado).
+- **Restos de español en informes en inglés (resto de T087, bloquea el cierre)**: en el informe 4
+  el título usa el nombre del tema en español ("Report: Movimientos de EE. UU. respecto a
+  Cuba", también en los metadatos del PDF), el archivo se llama "informe-…" y las licencias de
+  las fuentes salen en español. Los conjuntos 1 y 2 no están traducidos (no autorizado), así
+  que sus informes en inglés se bloquean con el mensaje de falta de traducción. Los drivers que
+  no son ejes siguen en español en la instantánea (no salen en el informe exportado).
 
 - **Conjuntos de escenarios 1–3 con texto dañado (2026-12-29)**: la pregunta focal y los polos se
   enviaron con curl desde Git Bash como argumentos y las letras con tilde se guardaron como
